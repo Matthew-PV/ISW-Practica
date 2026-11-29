@@ -25,7 +25,7 @@ flowchart TB
         restablecer["Restablecer contraseña<br/>/paginas/acceso/restablecer.html<br/>(implementada)"]
         ayuda["Ayuda<br/>ayuda.html<br/>(diseño futuro)"]
         terminos["Términos y privacidad<br/>terminos.html<br/>(diseño futuro)"]
-        no_encontrada["Página no encontrada (404)<br/>no-encontrada.html<br/>(diseño futuro)"]
+            no_encontrada["Página no encontrada (404)<br/>/no-encontrada.html<br/>(implementada)"]
     end
     subgraph g_1["Inicio y descubrir"]
         bienvenida["Inicio<br/>/paginas/cuenta/bienvenida.html<br/>(implementada)"]

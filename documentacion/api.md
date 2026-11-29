@@ -12,7 +12,7 @@
 | Formato | Las peticiones y respuestas van en JSON, salvo la subida de la foto (`multipart/form-data`). |
 | Sesión | Se guarda en MySQL; el navegador solo tiene una cookie `HttpOnly` con su identificador. Las rutas marcadas con **Sesión: sí** pasan antes por `requiereSesion`, que responde 401 «No hay sesión iniciada» si no hay sesión o si su usuario ya no existe. |
 | Quién soy | El usuario que hace algo sale siempre de la sesión, nunca del cuerpo ni de la URL. Por eso no hay rutas del tipo «editar el perfil del usuario 7». |
-| Errores | Todas las respuestas de error son `{ "error": "mensaje en español" }`. Un JSON roto o demasiado grande da 400 «La petición no es válida»; una ruta `/api` que no existe, 404 «Recurso no encontrado»; un fallo inesperado, 500 «Error interno del servidor», sin detalles. |
+| Errores | Todas las respuestas de error son `{ "error": "mensaje en español" }`. Un JSON roto o demasiado grande da 400 «La petición no es válida»; una ruta `/api` que no existe, 404 «Recurso no encontrado» (cualquier otra dirección que no existe recibe la página `/no-encontrada.html` con 404, CS-76); un fallo inesperado, 500 «Error interno del servidor», sin detalles. |
 | Identificadores | Un id de la URL o del cuerpo debe ser un entero entre 1 y 2147483647 (en la URL, escrito solo con dígitos, sin ceros a la izquierda); si no, 400 «El identificador ... no es válido». |
 | Datos públicos | Cuando una respuesta incluye a otro usuario, solo lleva `{ id, nombreUsuario, foto }`, nunca su email. Si no tiene foto, `foto` es la imagen por defecto. |
 | Contenido no disponible | Una experiencia que no existe y una que el usuario no puede ver responden igual: 404 «Contenido no disponible». Así no se revela que existe. |
