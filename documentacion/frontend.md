@@ -25,7 +25,7 @@ flowchart TB
         restablecer["Restablecer contraseña<br/>/paginas/acceso/restablecer.html<br/>(implementada)"]
         ayuda["Ayuda<br/>ayuda.html<br/>(diseño futuro)"]
         terminos["Términos y privacidad<br/>terminos.html<br/>(diseño futuro)"]
-            no_encontrada["Página no encontrada (404)<br/>/no-encontrada.html<br/>(implementada)"]
+        no_encontrada["Página no encontrada (404)<br/>/no-encontrada.html<br/>(implementada)"]
     end
     subgraph g_1["Inicio y descubrir"]
         bienvenida["Inicio<br/>/paginas/cuenta/bienvenida.html<br/>(implementada)"]
@@ -147,6 +147,7 @@ Cada página carga primero `js/shared/api.js`, después los módulos compartidos
 | Página | Script | CSS propio | Módulos compartidos | Llamadas a la API | Historias |
 |---|---|---|---|---|---|
 | `index.html` | `landing/landing.js` | `landing.css` | `api`, `movimiento` | `GET /auth/yo` | CS-66 |
+| `no-encontrada.html` | ninguno | ninguno | `movimiento` | ninguna | CS-76 |
 | `/paginas/acceso/iniciar-sesion.html` | `iniciar-sesion.js` | `acceso.css` | `api` | `POST /auth/login` | CS-59 |
 | `/paginas/acceso/registro.html` | `registro.js` | `acceso.css` | `api`, `password` y Turnstile | `GET /auth/captcha`, `POST /auth/registro` | CS-59, CS-64 |
 | `/paginas/acceso/recuperar.html` | `recuperar.js` | `acceso.css` | `api` | `POST /auth/recuperar` | CS-64 |
@@ -234,6 +235,12 @@ Antes de la cabecera, cada una de estas páginas (y la landing) lleva el enlace 
 Página pública y estática: su único JavaScript es el botón de pausa del movimiento (`shared/movimiento.js`); no comprueba la sesión y no llama a la API. Su cabecera solo ofrece «Iniciar sesión» y «Crear cuenta». Presenta la frase «Comparte y descubre planes por tu ciudad» con una ilustración rodeada de pegatinas, las categorías, tres bloques de valor, los tres pasos de uso (cada uno con su dibujo SVG) y una banda de cierre con onda con los dos accesos. Es la página que sirve `/`. Lleva una capa decorativa de movimiento solo con CSS (ruta que se dibuja con el scroll, manchas y pines flotantes), descrita en `arte.md`.
 
 Pruebas: `landing.test.js`.
+
+### `no-encontrada.html`: página no encontrada
+
+Página estática que el servidor (`app.js`) devuelve con el código 404 para cualquier dirección que no existe fuera de `/api` (CS-76). No comprueba la sesión ni llama a la API, así que sirve con y sin sesión. Cabecera solo con el logo, que lleva a `/`; estado vacío con `vacio-error.svg`, el mensaje y dos botones: «Ir al inicio» (`/`) y «Explorar planes». Como se muestra en cualquier dirección, todos sus enlaces y recursos empiezan por `/`.
+
+Pruebas: `noEncontrada.test.js` y, en el servidor, `routes/paginaNoEncontrada.test.js`.
 
 ### `/paginas/acceso/iniciar-sesion.html`: iniciar sesión
 
