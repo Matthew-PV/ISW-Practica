@@ -16,6 +16,15 @@
   overflow-wrap: anywhere;
 }
 
+/* Reservan su línea antes de que lleguen los datos, para que el resto no baje al rellenarlas */
+#nombre-perfil {
+  min-height: 1.2em;
+}
+
+#ciudad-perfil {
+  min-height: 1.5em;
+}
+
 .cabecera-perfil img {
   width: 96px;
   height: 96px;
