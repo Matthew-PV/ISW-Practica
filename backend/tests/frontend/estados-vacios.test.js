@@ -15,15 +15,18 @@ const leer = (archivo) => fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
 const ILUSTRACIONES = ['planes', 'personas', 'solicitudes', 'error'];
 
 describe('ilustraciones de estados vacíos', () => {
-  test.each(ILUSTRACIONES)('vacio-%s.svg está animada, es decorativa y respeta prefers-reduced-motion', (nombre) => {
-    const svg = leer(`img/vacio-${nombre}.svg`);
-    expect(svg).toMatch(/<svg[^>]+viewBox=/);
-    expect(svg).toMatch(/aria-hidden="true"/);
-    expect(svg).not.toMatch(/<script/i);
-    expect(svg).not.toMatch(/<text/i);
-    expect(svg).toMatch(/@keyframes/);
-    expect(svg).toMatch(/prefers-reduced-motion:\s*reduce/);
-  });
+  test.each(ILUSTRACIONES)(
+    'vacio-%s.svg está animada, es decorativa y respeta prefers-reduced-motion',
+    (nombre) => {
+      const svg = leer(`img/vacio-${nombre}.svg`);
+      expect(svg).toMatch(/<svg[^>]+viewBox=/);
+      expect(svg).toMatch(/aria-hidden="true"/);
+      expect(svg).not.toMatch(/<script/i);
+      expect(svg).not.toMatch(/<text/i);
+      expect(svg).toMatch(/@keyframes/);
+      expect(svg).toMatch(/prefers-reduced-motion:\s*reduce/);
+    },
+  );
 
   test('.estado-vacio muestra la ilustración en grande', () => {
     const css = leer('css/nucleo/componentes.css');

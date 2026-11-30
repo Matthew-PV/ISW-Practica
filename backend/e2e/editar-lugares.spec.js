@@ -5,224 +5,186 @@ const catalogo = require('../data/lugares-madrid.json');
 const baseURL = 'http://localhost:3010';
 
 test('Un usuario puede editar, reordenar y eliminar lugares de un plan', async ({ page }) => {
+  test.setTimeout(90000);
 
-    test.setTimeout(90000);
+  const titulo = 'Editar lugares E2E ' + Date.now();
+  const notaNueva = 'Nuevo punto de encuentro.';
 
-    const titulo = 'Editar lugares E2E ' + Date.now();
-    const notaNueva = 'Nuevo punto de encuentro.';
+  // 1. Iniciar sesión
 
-    // 1. Iniciar sesión
+  await page.goto(baseURL + '/paginas/acceso/iniciar-sesion.html');
 
-    await page.goto(
-        baseURL + '/paginas/acceso/iniciar-sesion.html'
-    );
+  await page.getByLabel('Email').fill('demo_ana@planb.local');
 
-    await page.getByLabel('Email')
-        .fill('demo_ana@planb.local');
+  await page.getByLabel('Contraseña', { exact: true }).fill(passwordDemo);
 
-    await page.getByLabel('Contraseña', { exact: true })
-        .fill(passwordDemo);
+  await page
+    .getByRole('button', {
+      name: 'Entrar',
+      exact: true,
+    })
+    .click();
 
-    await page.getByRole('button', {
-        name: 'Entrar',
-        exact: true
-    }).click();
+  await expect(page.locator('#nombre-usuario')).toHaveText('demo_ana');
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_ana');
+  // 2. Obtener la ciudad de Madrid
 
-    // 2. Obtener la ciudad de Madrid
+  const respuestaCiudades = await page.request.get(baseURL + '/api/ciudades');
 
-    const respuestaCiudades = await page.request.get(
-        baseURL + '/api/ciudades'
-    );
+  expect(respuestaCiudades.ok()).toBe(true);
 
-    expect(respuestaCiudades.ok()).toBe(true);
+  const ciudades = await respuestaCiudades.json();
 
-    const ciudades = await respuestaCiudades.json();
+  const madrid = ciudades.find((ciudad) => ciudad.nombre === 'Madrid');
 
-    const madrid = ciudades.find(
-        ciudad => ciudad.nombre === 'Madrid'
-    );
+  expect(madrid).toBeDefined();
 
-    expect(madrid).toBeDefined();
+  // 3. Preparar los lugares originales
 
-    // 3. Preparar los lugares originales
+  const ids = ['demo-plaza-mayor', 'demo-puerta-del-sol', 'demo-museo-prado'];
 
-    const ids = [
-        'demo-plaza-mayor',
-        'demo-puerta-del-sol',
-        'demo-museo-prado'
-    ];
+  const lugares = ids.map((id) => {
+    const lugar = catalogo.lugares.find((elemento) => elemento.proveedorId === id);
 
-    const lugares = ids.map(id => {
+    expect(lugar).toBeDefined();
 
-        const lugar = catalogo.lugares.find(
-            elemento => elemento.proveedorId === id
-        );
+    return {
+      ...lugar,
+      nota: 'Nota original de ' + lugar.nombre,
+    };
+  });
 
-        expect(lugar).toBeDefined();
+  // 4. Crear un plan mediante la API
 
-        return {
-            ...lugar,
-            nota: 'Nota original de ' + lugar.nombre
-        };
+  const respuestaCreacion = await page.request.post(baseURL + '/api/experiencias', {
+    data: {
+      titulo,
+      descripcion: 'Plan cultural con tres lugares.',
+      ciudadId: madrid.id,
+      tipo: 'Cultura',
+      duracionMinutos: 180,
+      tarifa: 15,
+      visibilidad: 'PUBLICA',
+      lugares,
+    },
+  });
 
-    });
+  expect(respuestaCreacion.status()).toBe(201);
 
-    // 4. Crear un plan mediante la API
+  const plan = await respuestaCreacion.json();
 
-    const respuestaCreacion = await page.request.post(
-        baseURL + '/api/experiencias',
-        {
-            data: {
-                titulo,
-                descripcion: 'Plan cultural con tres lugares.',
-                ciudadId: madrid.id,
-                tipo: 'Cultura',
-                duracionMinutos: 180,
-                tarifa: 15,
-                visibilidad: 'PUBLICA',
-                lugares
-            }
-        }
-    );
+  // 5. Abrir el detalle
 
-    expect(respuestaCreacion.status()).toBe(201);
+  await page.goto(baseURL + '/paginas/experiencias/experiencia.html?id=' + plan.id);
 
-    const plan = await respuestaCreacion.json();
+  await expect(page.locator('#detalle-titulo')).toHaveText(titulo);
 
-    // 5. Abrir el detalle
+  await expect(page.locator('#lista-lugares .ficha-lugar-nombre')).toHaveText([
+    'Plaza Mayor',
+    'Puerta del Sol',
+    'Museo del Prado',
+  ]);
 
-    await page.goto(
-        baseURL +
-        '/paginas/experiencias/experiencia.html?id=' +
-        plan.id
-    );
+  // 6. Entrar en el formulario de edición
 
-    await expect(page.locator('#detalle-titulo'))
-        .toHaveText(titulo);
+  await page.locator('#boton-editar').click();
 
-    await expect(
-        page.locator('#lista-lugares .ficha-lugar-nombre')
-    ).toHaveText([
-        'Plaza Mayor',
-        'Puerta del Sol',
-        'Museo del Prado'
-    ]);
+  await expect(page.locator('#dialogo-experiencia')).toBeVisible();
 
-    // 6. Entrar en el formulario de edición
+  const elegidos = page.locator('#lugares-elegidos');
 
-    await page.locator('#boton-editar').click();
+  await expect(elegidos.locator('.ficha-lugar-nombre')).toHaveText([
+    'Plaza Mayor',
+    'Puerta del Sol',
+    'Museo del Prado',
+  ]);
 
-    await expect(page.locator('#dialogo-experiencia'))
-        .toBeVisible();
+  await expect(
+    page.getByLabel('Nota sobre Plaza Mayor', {
+      exact: true,
+    }),
+  ).toHaveValue('Nota original de Plaza Mayor');
 
-    const elegidos = page.locator('#lugares-elegidos');
+  // 7. Cambiar el orden
 
-    await expect(elegidos.locator('.ficha-lugar-nombre'))
-        .toHaveText([
-            'Plaza Mayor',
-            'Puerta del Sol',
-            'Museo del Prado'
-        ]);
+  await elegidos
+    .getByRole('button', {
+      name: 'Subir Puerta del Sol',
+      exact: true,
+    })
+    .click();
 
-    await expect(page.getByLabel('Nota sobre Plaza Mayor', {
-        exact: true
-    })).toHaveValue('Nota original de Plaza Mayor');
+  await expect(elegidos.locator('.ficha-lugar-nombre')).toHaveText([
+    'Puerta del Sol',
+    'Plaza Mayor',
+    'Museo del Prado',
+  ]);
 
-    // 7. Cambiar el orden
+  // 8. Modificar una nota
 
-    await elegidos.getByRole('button', {
-        name: 'Subir Puerta del Sol',
-        exact: true
-    }).click();
+  await page
+    .getByLabel('Nota sobre Puerta del Sol', {
+      exact: true,
+    })
+    .fill(notaNueva);
 
-    await expect(elegidos.locator('.ficha-lugar-nombre'))
-        .toHaveText([
-            'Puerta del Sol',
-            'Plaza Mayor',
-            'Museo del Prado'
-        ]);
+  // 9. Eliminar el museo
 
-    // 8. Modificar una nota
+  await elegidos
+    .getByRole('button', {
+      name: 'Quitar Museo del Prado',
+      exact: true,
+    })
+    .click();
 
-    await page.getByLabel('Nota sobre Puerta del Sol', {
-        exact: true
-    }).fill(notaNueva);
+  await expect(elegidos.locator('.ficha-lugar-nombre')).toHaveText([
+    'Puerta del Sol',
+    'Plaza Mayor',
+  ]);
 
-    // 9. Eliminar el museo
+  // 10. Guardar los cambios
 
-    await elegidos.getByRole('button', {
-        name: 'Quitar Museo del Prado',
-        exact: true
-    }).click();
+  await page
+    .getByRole('button', {
+      name: 'Guardar cambios',
+      exact: true,
+    })
+    .click();
 
-    await expect(elegidos.locator('.ficha-lugar-nombre'))
-        .toHaveText([
-            'Puerta del Sol',
-            'Plaza Mayor'
-        ]);
+  await expect(page).toHaveURL(/\/paginas\/experiencias\/experiencia\.html/);
 
-    // 10. Guardar los cambios
+  const lista = page.locator('#lista-lugares');
 
-    await page.getByRole('button', {
-        name: 'Guardar cambios',
-        exact: true
-    }).click();
+  await expect(lista.locator('.ficha-lugar-nombre')).toHaveText(['Puerta del Sol', 'Plaza Mayor']);
 
-    await expect(page).toHaveURL(
-        /\/paginas\/experiencias\/experiencia\.html/
-    );
+  await expect(lista.locator('.ficha-lugar-nota')).toHaveText([
+    notaNueva,
+    'Nota original de Plaza Mayor',
+  ]);
 
-    const lista = page.locator('#lista-lugares');
+  // 11. Comprobar la persistencia
 
-    await expect(lista.locator('.ficha-lugar-nombre'))
-        .toHaveText([
-            'Puerta del Sol',
-            'Plaza Mayor'
-        ]);
+  await page.reload();
 
-    await expect(lista.locator('.ficha-lugar-nota'))
-        .toHaveText([
-            notaNueva,
-            'Nota original de Plaza Mayor'
-        ]);
+  await expect(lista.locator('.ficha-lugar-nombre')).toHaveText(['Puerta del Sol', 'Plaza Mayor']);
 
-    // 11. Comprobar la persistencia
+  await expect(lista.locator('.ficha-lugar-nota')).toHaveText([
+    notaNueva,
+    'Nota original de Plaza Mayor',
+  ]);
 
-    await page.reload();
+  // 12. Verificar los datos guardados mediante la API
 
-    await expect(lista.locator('.ficha-lugar-nombre'))
-        .toHaveText([
-            'Puerta del Sol',
-            'Plaza Mayor'
-        ]);
+  const respuestaFinal = await page.request.get(baseURL + '/api/experiencias/' + plan.id);
 
-    await expect(lista.locator('.ficha-lugar-nota'))
-        .toHaveText([
-            notaNueva,
-            'Nota original de Plaza Mayor'
-        ]);
+  expect(respuestaFinal.ok()).toBe(true);
 
-    // 12. Verificar los datos guardados mediante la API
+  const actualizado = await respuestaFinal.json();
 
-    const respuestaFinal = await page.request.get(
-        baseURL + '/api/experiencias/' + plan.id
-    );
+  expect(actualizado.lugares.map((lugar) => lugar.proveedorId)).toEqual([
+    'demo-puerta-del-sol',
+    'demo-plaza-mayor',
+  ]);
 
-    expect(respuestaFinal.ok()).toBe(true);
-
-    const actualizado = await respuestaFinal.json();
-
-    expect(actualizado.lugares.map(
-        lugar => lugar.proveedorId
-    )).toEqual([
-        'demo-puerta-del-sol',
-        'demo-plaza-mayor'
-    ]);
-
-    expect(actualizado.lugares[0].nota)
-        .toBe(notaNueva);
-
+  expect(actualizado.lugares[0].nota).toBe(notaNueva);
 });

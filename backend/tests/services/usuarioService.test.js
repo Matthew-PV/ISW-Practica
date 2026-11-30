@@ -21,15 +21,18 @@ test('busca el texto sin los espacios de los extremos y excluye al usuario de la
   expect(usuarioRepository.buscarPorNombre).toHaveBeenCalledWith('ana', 1);
 });
 
-test.each([['vacío', ''], ['solo con espacios', '   '], ['que no es texto', ['a', 'b']], ['ausente', undefined]])(
-  'un texto %s responde 400 sin consultar la base de datos',
-  async (_descripcion, texto) => {
-    await expect(buscarUsuarios(1, texto)).rejects.toMatchObject({
-      status: 400, message: 'Escribe un nombre de usuario para buscar',
-    });
-    expect(usuarioRepository.buscarPorNombre).not.toHaveBeenCalled();
-  }
-);
+test.each([
+  ['vacío', ''],
+  ['solo con espacios', '   '],
+  ['que no es texto', ['a', 'b']],
+  ['ausente', undefined],
+])('un texto %s responde 400 sin consultar la base de datos', async (_descripcion, texto) => {
+  await expect(buscarUsuarios(1, texto)).rejects.toMatchObject({
+    status: 400,
+    message: 'Escribe un nombre de usuario para buscar',
+  });
+  expect(usuarioRepository.buscarPorNombre).not.toHaveBeenCalled();
+});
 
 // B3: cada resultado trae su ciudad y la relación de quien busca con él, pedida en bloque
 test('cada resultado incluye ciudad y relación con quien busca', async () => {

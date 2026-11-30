@@ -30,8 +30,13 @@ let actuando = false;
 async function actuar(ruta, opciones) {
   if (actuando) return;
   actuando = true;
-  const botones = [...botonesAmistad.querySelectorAll('button'), ...botonSeguir.querySelectorAll('button')];
-  botones.forEach((boton) => { boton.disabled = true; });
+  const botones = [
+    ...botonesAmistad.querySelectorAll('button'),
+    ...botonSeguir.querySelectorAll('button'),
+  ];
+  botones.forEach((boton) => {
+    boton.disabled = true;
+  });
   ocultarMensaje(cajaError);
   try {
     await api(ruta, opciones);
@@ -40,14 +45,19 @@ async function actuar(ruta, opciones) {
     if (ruta.startsWith('/amistades')) {
       await recargarExperiencias();
     }
-    desactivarUnInstante([...botonesAmistad.querySelectorAll('button'), ...botonSeguir.querySelectorAll('button')]);
+    desactivarUnInstante([
+      ...botonesAmistad.querySelectorAll('button'),
+      ...botonSeguir.querySelectorAll('button'),
+    ]);
   } catch (err) {
     mostrarMensaje(cajaError, err.message);
     // La relación puede haber cambiado (por ejemplo, ya estaba enviada): se vuelve a pedir
     await cargarPerfil();
   } finally {
     actuando = false;
-    botones.forEach((boton) => { boton.disabled = false; });
+    botones.forEach((boton) => {
+      boton.disabled = false;
+    });
   }
 }
 
@@ -56,10 +66,12 @@ function mostrarBotonesAmistad(perfil) {
   botonesAmistad.replaceChildren();
   const { amistad, amistadId } = perfil.relacion;
   const ruta = `/amistades/${amistadId}`;
-  const responder = (aceptar) => actuar(ruta, { method: 'PATCH', body: JSON.stringify({ aceptar }) });
+  const responder = (aceptar) =>
+    actuar(ruta, { method: 'PATCH', body: JSON.stringify({ aceptar }) });
 
   const acciones = {
-    pedir: () => actuar('/amistades', { method: 'POST', body: JSON.stringify({ destinatarioId: perfil.id }) }),
+    pedir: () =>
+      actuar('/amistades', { method: 'POST', body: JSON.stringify({ destinatarioId: perfil.id }) }),
     cancelar: () => actuar(ruta, { method: 'DELETE' }),
     aceptar: () => responder(true),
     rechazar: () => responder(false),
@@ -73,7 +85,9 @@ function mostrarBotonesAmistad(perfil) {
   botonesAmistad.append(...crearBotonesAmistad(amistad, (accion) => acciones[accion]()));
 }
 
-document.getElementById('cancelar-eliminar-amigo').addEventListener('click', () => dialogoEliminar.close());
+document
+  .getElementById('cancelar-eliminar-amigo')
+  .addEventListener('click', () => dialogoEliminar.close());
 document.getElementById('confirmar-eliminar-amigo').addEventListener('click', () => {
   dialogoEliminar.close();
   eliminarConfirmado();
@@ -83,8 +97,18 @@ document.getElementById('confirmar-eliminar-amigo').addEventListener('click', ()
 function mostrarBotonSeguir(perfil) {
   botonSeguir.replaceChildren();
   const { texto, clase, ruta, opciones } = perfil.relacion.siguiendo
-    ? { texto: 'Dejar de seguir', clase: 'btn-outline-secondary', ruta: `/seguimientos/${perfil.id}`, opciones: { method: 'DELETE' } }
-    : { texto: 'Seguir', clase: 'btn-outline-primary', ruta: '/seguimientos', opciones: { method: 'POST', body: JSON.stringify({ seguidoId: perfil.id }) } };
+    ? {
+        texto: 'Dejar de seguir',
+        clase: 'btn-outline-secondary',
+        ruta: `/seguimientos/${perfil.id}`,
+        opciones: { method: 'DELETE' },
+      }
+    : {
+        texto: 'Seguir',
+        clase: 'btn-outline-primary',
+        ruta: '/seguimientos',
+        opciones: { method: 'POST', body: JSON.stringify({ seguidoId: perfil.id }) },
+      };
   crearBoton(botonSeguir, texto, clase, () => actuar(ruta, opciones));
 }
 

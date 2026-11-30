@@ -10,7 +10,8 @@ const { cargarScripts } = require('../helpers/pantalla');
 const FRONTEND = path.join(__dirname, '..', '..', '..', 'frontend');
 const leer = (archivo) => fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const visible = (selector) => !$(selector).classList.contains('d-none');
 const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -39,16 +40,24 @@ const cuerpoEnviado = () => JSON.parse(window.fetch.mock.calls.at(-1)[1].body);
 test('el inicio de sesión enlaza a «¿Has olvidado tu contraseña?»', () => {
   document.documentElement.innerHTML = leer('/paginas/acceso/iniciar-sesion.html');
 
-  const enlace = [...document.querySelectorAll('a')].find((a) => a.textContent.includes('¿Has olvidado tu contraseña?'));
+  const enlace = [...document.querySelectorAll('a')].find((a) =>
+    a.textContent.includes('¿Has olvidado tu contraseña?'),
+  );
   expect(enlace.getAttribute('href')).toBe('/paginas/acceso/recuperar.html');
 });
 
 describe('/paginas/acceso/recuperar.html', () => {
   const SCRIPTS = ['js/shared/api.js', 'js/acceso/recuperar.js'];
-  const MENSAJE = 'Si el email está registrado, te hemos enviado un enlace para restablecer la contraseña.';
+  const MENSAJE =
+    'Si el email está registrado, te hemos enviado un enlace para restablecer la contraseña.';
 
   test('envía el email y muestra la respuesta del servidor, la misma exista o no', async () => {
-    await abrir('/paginas/acceso/recuperar.html', SCRIPTS, { 'POST /api/auth/recuperar': [200, { mensaje: MENSAJE }] }, '/paginas/acceso/recuperar.html');
+    await abrir(
+      '/paginas/acceso/recuperar.html',
+      SCRIPTS,
+      { 'POST /api/auth/recuperar': [200, { mensaje: MENSAJE }] },
+      '/paginas/acceso/recuperar.html',
+    );
     $('#email').value = 'ana@ejemplo.com';
 
     await enviar('#form-recuperar');
@@ -59,24 +68,45 @@ describe('/paginas/acceso/recuperar.html', () => {
   });
 
   test('si falla, muestra el error y no se pierde el email', async () => {
-    await abrir('/paginas/acceso/recuperar.html', SCRIPTS, {
-      'POST /api/auth/recuperar': [429, { error: 'Demasiados intentos. Vuelve a intentarlo dentro de unos minutos.' }],
-    }, '/paginas/acceso/recuperar.html');
+    await abrir(
+      '/paginas/acceso/recuperar.html',
+      SCRIPTS,
+      {
+        'POST /api/auth/recuperar': [
+          429,
+          { error: 'Demasiados intentos. Vuelve a intentarlo dentro de unos minutos.' },
+        ],
+      },
+      '/paginas/acceso/recuperar.html',
+    );
     $('#email').value = 'ana@ejemplo.com';
 
     await enviar('#form-recuperar');
 
-    expect($('#error-recuperar').textContent).toBe('Demasiados intentos. Vuelve a intentarlo dentro de unos minutos.');
+    expect($('#error-recuperar').textContent).toBe(
+      'Demasiados intentos. Vuelve a intentarlo dentro de unos minutos.',
+    );
     expect($('#email').value).toBe('ana@ejemplo.com');
   });
 });
 
 describe('/paginas/acceso/restablecer.html', () => {
   const SCRIPTS = ['js/shared/api.js', 'js/shared/password.js', 'js/acceso/restablecer.js'];
-  const abrirConToken = (rutas = {}) => abrir('/paginas/acceso/restablecer.html', SCRIPTS, rutas, '/paginas/acceso/restablecer.html?token=abc123');
+  const abrirConToken = (rutas = {}) =>
+    abrir(
+      '/paginas/acceso/restablecer.html',
+      SCRIPTS,
+      rutas,
+      '/paginas/acceso/restablecer.html?token=abc123',
+    );
 
   test('sin token en la dirección, el aviso enlaza a pedir un enlace nuevo', async () => {
-    await abrir('/paginas/acceso/restablecer.html', SCRIPTS, {}, '/paginas/acceso/restablecer.html');
+    await abrir(
+      '/paginas/acceso/restablecer.html',
+      SCRIPTS,
+      {},
+      '/paginas/acceso/restablecer.html',
+    );
 
     const aviso = $('#error-restablecer');
     expect(aviso.classList.contains('d-none')).toBe(false);
@@ -89,7 +119,9 @@ describe('/paginas/acceso/restablecer.html', () => {
 
     escribir('#password-nueva', 'Nueva12345');
 
-    const cumplidos = [...document.querySelectorAll('#requisitos-password li')].filter((li) => li.dataset.cumple === 'true');
+    const cumplidos = [...document.querySelectorAll('#requisitos-password li')].filter(
+      (li) => li.dataset.cumple === 'true',
+    );
     expect(cumplidos).toHaveLength(5);
   });
 
@@ -105,7 +137,12 @@ describe('/paginas/acceso/restablecer.html', () => {
   });
 
   test('envía el token de la dirección y la nueva contraseña, y después enlaza al inicio de sesión', async () => {
-    await abrirConToken({ 'POST /api/auth/restablecer': [200, { mensaje: 'Contraseña cambiada. Ya puedes iniciar sesión con la nueva.' }] });
+    await abrirConToken({
+      'POST /api/auth/restablecer': [
+        200,
+        { mensaje: 'Contraseña cambiada. Ya puedes iniciar sesión con la nueva.' },
+      ],
+    });
     escribir('#password-nueva', 'Nueva12345');
     escribir('#password-repetida', 'Nueva12345');
 
@@ -113,23 +150,34 @@ describe('/paginas/acceso/restablecer.html', () => {
 
     expect(cuerpoEnviado()).toEqual({ token: 'abc123', nueva: 'Nueva12345' });
     expect($('#exito-restablecer').textContent).toContain('Contraseña cambiada.');
-    expect($('#exito-restablecer a').getAttribute('href')).toBe('/paginas/acceso/iniciar-sesion.html');
+    expect($('#exito-restablecer a').getAttribute('href')).toBe(
+      '/paginas/acceso/iniciar-sesion.html',
+    );
     expect(visible('#form-restablecer')).toBe(false);
   });
 
   test('un enlace usado, caducado o inventado muestra el mensaje del servidor', async () => {
-    await abrirConToken({ 'POST /api/auth/restablecer': [400, { error: 'El enlace no es válido o ha caducado' }] });
+    await abrirConToken({
+      'POST /api/auth/restablecer': [400, { error: 'El enlace no es válido o ha caducado' }],
+    });
     escribir('#password-nueva', 'Nueva12345');
     escribir('#password-repetida', 'Nueva12345');
 
     await enviar('#form-restablecer');
 
-    expect($('#error-restablecer').textContent).toBe('El enlace no es válido o ha caducado. Pide uno nuevo.');
+    expect($('#error-restablecer').textContent).toBe(
+      'El enlace no es válido o ha caducado. Pide uno nuevo.',
+    );
     expect($('#error-restablecer a').getAttribute('href')).toBe('/paginas/acceso/recuperar.html');
   });
 
   test('sin token en la dirección avisa y no muestra el formulario', async () => {
-    await abrir('/paginas/acceso/restablecer.html', SCRIPTS, {}, '/paginas/acceso/restablecer.html');
+    await abrir(
+      '/paginas/acceso/restablecer.html',
+      SCRIPTS,
+      {},
+      '/paginas/acceso/restablecer.html',
+    );
 
     expect(visible('#form-restablecer')).toBe(false);
     expect($('#error-restablecer').textContent).toBe('El enlace no es válido. Pide uno nuevo.');
@@ -144,7 +192,9 @@ describe.each([
   test('tiene la marca a la izquierda, un único h1 en el formulario y un único botón principal', () => {
     document.documentElement.innerHTML = leer(pagina);
 
-    expect(document.querySelector('.pantalla-dividida-marca a').getAttribute('href')).toBe('/index.html');
+    expect(document.querySelector('.pantalla-dividida-marca a').getAttribute('href')).toBe(
+      '/index.html',
+    );
     expect(document.querySelector('.pantalla-dividida-formulario h1').textContent).toBe(titulo);
     expect(document.querySelectorAll('h1')).toHaveLength(1);
     expect(document.querySelectorAll('.btn-primary')).toHaveLength(1);
@@ -154,9 +204,14 @@ describe.each([
 
 describe('estado de espera (R11)', () => {
   test('recuperar: «Enviar enlace» pasa a «Enviando…» con aria-busy y se restaura', async () => {
-    await abrir('/paginas/acceso/recuperar.html', ['js/shared/api.js', 'js/acceso/recuperar.js'], {
-      'POST /api/auth/recuperar': [200, { mensaje: 'Enviado' }],
-    }, '/paginas/acceso/recuperar.html');
+    await abrir(
+      '/paginas/acceso/recuperar.html',
+      ['js/shared/api.js', 'js/acceso/recuperar.js'],
+      {
+        'POST /api/auth/recuperar': [200, { mensaje: 'Enviado' }],
+      },
+      '/paginas/acceso/recuperar.html',
+    );
     const boton = $('#form-recuperar button[type="submit"]');
     expect(boton.textContent).toBe('Enviar enlace');
     $('#email').value = 'ana@ejemplo.com';
@@ -173,9 +228,14 @@ describe('estado de espera (R11)', () => {
   });
 
   test('restablecer: «Guardar contraseña» pasa a «Guardando…» con aria-busy y se restaura si falla', async () => {
-    await abrir('/paginas/acceso/restablecer.html', ['js/shared/api.js', 'js/shared/password.js', 'js/acceso/restablecer.js'], {
-      'POST /api/auth/restablecer': [400, { error: 'El enlace no es válido o ha caducado' }],
-    }, '/paginas/acceso/restablecer.html?token=abc123');
+    await abrir(
+      '/paginas/acceso/restablecer.html',
+      ['js/shared/api.js', 'js/shared/password.js', 'js/acceso/restablecer.js'],
+      {
+        'POST /api/auth/restablecer': [400, { error: 'El enlace no es válido o ha caducado' }],
+      },
+      '/paginas/acceso/restablecer.html?token=abc123',
+    );
     const boton = $('#form-restablecer button[type="submit"]');
     expect(boton.textContent).toBe('Guardar contraseña');
     escribir('#password-nueva', 'Nueva12345');

@@ -6,10 +6,26 @@
 // Sustituye a navegacion.test.js, que comprobaba la barra anterior.
 const { leer, cargarScripts } = require('../helpers/pantalla');
 
-const PAGINAS = ['bienvenida', 'explorar', 'mis-planes', 'amigos', 'perfil', 'ajustes', 'usuario', 'experiencia'];
+const PAGINAS = [
+  'bienvenida',
+  'explorar',
+  'mis-planes',
+  'amigos',
+  'perfil',
+  'ajustes',
+  'usuario',
+  'experiencia',
+];
 // Enlace de la cabecera que lleva aria-current="page" en cada página (ninguno en el resto)
 const ACTUAL = {
-  bienvenida: 'Inicio', explorar: 'Explorar', 'mis-planes': 'Mis planes', amigos: 'Amigos', perfil: 'Mi perfil', ajustes: 'Ajustes', usuario: null, experiencia: null,
+  bienvenida: 'Inicio',
+  explorar: 'Explorar',
+  'mis-planes': 'Mis planes',
+  amigos: 'Amigos',
+  perfil: 'Mi perfil',
+  ajustes: 'Ajustes',
+  usuario: null,
+  experiencia: null,
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -22,7 +38,9 @@ describe.each(PAGINAS)('cabecera de %s.html', (pagina) => {
   beforeEach(() => cargar(pagina));
 
   test('tiene la navegación principal con la marca, «Inicio», «Explorar», «Mis planes» y «Amigos»', () => {
-    const enlaces = [...document.querySelectorAll('header.cabecera nav[aria-label="Principal"] a')].map((a) => [
+    const enlaces = [
+      ...document.querySelectorAll('header.cabecera nav[aria-label="Principal"] a'),
+    ].map((a) => [
       a.textContent.trim() || a.querySelector('img')?.getAttribute('alt'),
       a.getAttribute('href'),
     ]);
@@ -40,7 +58,9 @@ describe.each(PAGINAS)('cabecera de %s.html', (pagina) => {
   test('tiene el buscador de planes y personas', () => {
     if (pagina === 'explorar') expect($('header.cabecera form[role="search"]')).toBeNull();
     const zona = pagina === 'explorar' ? 'main .barra-explorar' : 'header.cabecera';
-    const formulario = $(`${zona} form[role="search"][action="/paginas/experiencias/explorar.html"][method="get"]`);
+    const formulario = $(
+      `${zona} form[role="search"][action="/paginas/experiencias/explorar.html"][method="get"]`,
+    );
     expect(formulario).not.toBeNull();
 
     const campo = formulario.querySelector('input[type="search"][name="q"]');
@@ -78,7 +98,9 @@ describe.each(PAGINAS)('cabecera de %s.html', (pagina) => {
   });
 
   test('tiene el enlace «Saltar al contenido» y el contenido principal', () => {
-    const saltar = [...document.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Saltar al contenido');
+    const saltar = [...document.querySelectorAll('a')].find(
+      (a) => a.textContent.trim() === 'Saltar al contenido',
+    );
     expect(saltar.getAttribute('href')).toBe('#contenido');
     expect(document.querySelector('main#contenido')).not.toBeNull();
   });
@@ -87,7 +109,9 @@ describe.each(PAGINAS)('cabecera de %s.html', (pagina) => {
     const marcados = [...document.querySelectorAll('header.cabecera [aria-current]')];
 
     expect(marcados.every((e) => e.getAttribute('aria-current') === 'page')).toBe(true);
-    expect(marcados.map((e) => e.textContent.trim())).toEqual(ACTUAL[pagina] ? [ACTUAL[pagina]] : []);
+    expect(marcados.map((e) => e.textContent.trim())).toEqual(
+      ACTUAL[pagina] ? [ACTUAL[pagina]] : [],
+    );
   });
 });
 
@@ -108,7 +132,8 @@ test('la cabecera es idéntica en todas las pantallas con sesión (salvo aria-cu
 
 describe('comportamiento de js/shared/cabecera.js', () => {
   const locationReal = window.location;
-  const respuesta204 = () => Promise.resolve({ ok: true, status: 204, json: () => Promise.reject(new Error('sin cuerpo')) });
+  const respuesta204 = () =>
+    Promise.resolve({ ok: true, status: 204, json: () => Promise.reject(new Error('sin cuerpo')) });
   const cerrar = () => $('#cerrar-sesion');
   const menu = () => $('details.menu-cuenta');
 
@@ -126,7 +151,11 @@ describe('comportamiento de js/shared/cabecera.js', () => {
   });
 
   afterEach(() => {
-    Object.defineProperty(window, 'location', { value: locationReal, configurable: true, writable: true });
+    Object.defineProperty(window, 'location', {
+      value: locationReal,
+      configurable: true,
+      writable: true,
+    });
   });
 
   test('«Cerrar sesión» hace una sola llamada POST a /api/auth/logout', async () => {
@@ -201,7 +230,9 @@ describe('comportamiento de js/shared/cabecera.js', () => {
   test('Escape cierra el menú y devuelve el foco al resumen', () => {
     menu().open = true;
 
-    menu().querySelector('summary').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    menu()
+      .querySelector('summary')
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
     expect(menu().open).toBe(false);
     expect(document.activeElement).toBe(menu().querySelector('summary'));
@@ -236,7 +267,8 @@ describe('avatar del menú de cuenta', () => {
     cargarScripts(['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/cabecera.js']);
     await terminar();
   };
-  const json = (datos) => () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(datos) });
+  const json = (datos) => () =>
+    Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(datos) });
 
   test('pide el perfil propio al cargar y muestra su foto', async () => {
     await cargarCon(json({ foto: 'https://cdn.example/ana.jpg' }));
@@ -259,11 +291,18 @@ describe('avatar del menú de cuenta', () => {
 });
 
 describe('campana de notificaciones', () => {
-  const json = (datos) => () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(datos) });
-  const SOLICITUDES = [{ id: 3, solicitante: { id: 5, nombreUsuario: 'luis', foto: '/img/foto-por-defecto.svg' } }];
+  const json = (datos) => () =>
+    Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(datos) });
+  const SOLICITUDES = [
+    { id: 3, solicitante: { id: 5, nombreUsuario: 'luis', foto: '/img/foto-por-defecto.svg' } },
+  ];
   const cargarCon = async (respuesta) => {
     cargar('bienvenida');
-    window.fetch = jest.fn().mockImplementation((ruta) => (ruta === '/api/amistades/solicitudes' ? respuesta() : json({})()));
+    window.fetch = jest
+      .fn()
+      .mockImplementation((ruta) =>
+        ruta === '/api/amistades/solicitudes' ? respuesta() : json({})(),
+      );
     cargarScripts(['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/cabecera.js']);
     await terminar();
   };
@@ -273,7 +312,9 @@ describe('campana de notificaciones', () => {
 
     expect($('#contador-notificaciones').textContent).toBe('1');
     expect($('#contador-notificaciones').classList.contains('d-none')).toBe(false);
-    expect($('#lista-notificaciones a').getAttribute('href')).toBe('/paginas/social/usuario.html?nombre=luis');
+    expect($('#lista-notificaciones a').getAttribute('href')).toBe(
+      '/paginas/social/usuario.html?nombre=luis',
+    );
     expect($('#lista-notificaciones').textContent).toContain('luis quiere ser tu amigo');
     expect($('#sin-notificaciones').classList.contains('d-none')).toBe(true);
   });
@@ -289,12 +330,17 @@ describe('campana de notificaciones', () => {
     cargarScripts(['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/cabecera.js']);
     await terminar();
   };
-  const botonNotificacion = (texto) => [...document.querySelectorAll('#lista-notificaciones button')].find((b) => b.textContent === texto);
+  const botonNotificacion = (texto) =>
+    [...document.querySelectorAll('#lista-notificaciones button')].find(
+      (b) => b.textContent === texto,
+    );
 
   test('cada notificación tiene «Aceptar» y «Rechazar»', async () => {
     await cargarCon(json(SOLICITUDES));
 
-    expect([...document.querySelectorAll('#lista-notificaciones button')].map((b) => b.textContent)).toEqual(['Aceptar', 'Rechazar']);
+    expect(
+      [...document.querySelectorAll('#lista-notificaciones button')].map((b) => b.textContent),
+    ).toEqual(['Aceptar', 'Rechazar']);
   });
 
   test('«Aceptar» responde la solicitud, confirma «Ahora sois amigos», baja el contador y da el foco al mensaje', async () => {
@@ -307,7 +353,9 @@ describe('campana de notificaciones', () => {
     expect(ruta).toBe('/api/amistades/3');
     expect(JSON.parse(opciones.body)).toEqual({ aceptar: true });
     expect($('#lista-notificaciones').textContent).toContain('Ahora sois amigos de luis');
-    expect($('#lista-notificaciones a[href="/paginas/social/usuario.html?nombre=luis"]')).not.toBeNull();
+    expect(
+      $('#lista-notificaciones a[href="/paginas/social/usuario.html?nombre=luis"]'),
+    ).not.toBeNull();
     expect($('#contador-notificaciones').classList.contains('d-none')).toBe(true);
     expect(document.activeElement.textContent).toContain('Ahora sois amigos');
   });
@@ -325,18 +373,32 @@ describe('campana de notificaciones', () => {
   });
 
   test('si falla la respuesta muestra el error y deja volver a intentarlo', async () => {
-    await cargarYResponder(() => Promise.resolve({ ok: false, status: 500, json: async () => ({ error: 'La solicitud de amistad ya no está pendiente' }) }));
+    await cargarYResponder(() =>
+      Promise.resolve({
+        ok: false,
+        status: 500,
+        json: async () => ({ error: 'La solicitud de amistad ya no está pendiente' }),
+      }),
+    );
 
     botonNotificacion('Aceptar').click();
     await terminar();
 
-    expect($('#lista-notificaciones').textContent).toContain('La solicitud de amistad ya no está pendiente');
+    expect($('#lista-notificaciones').textContent).toContain(
+      'La solicitud de amistad ya no está pendiente',
+    );
     expect(botonNotificacion('Aceptar').disabled).toBe(false);
     expect($('#contador-notificaciones').textContent).toBe('1');
   });
 
   test('si la solicitud ya no se puede responder, dice por qué y deja de contar como pendiente', async () => {
-    await cargarYResponder(() => Promise.resolve({ ok: false, status: 404, json: async () => ({ error: 'Solicitud no encontrada' }) }));
+    await cargarYResponder(() =>
+      Promise.resolve({
+        ok: false,
+        status: 404,
+        json: async () => ({ error: 'Solicitud no encontrada' }),
+      }),
+    );
 
     botonNotificacion('Aceptar').click();
     await terminar();
@@ -406,10 +468,14 @@ describe('estado de las notificaciones', () => {
   });
 
   test('si falla, lo dice', async () => {
-    expect(await abrir(async () => ({ ok: false, status: 500, json: async () => ({}) }))).toBe('No se han podido cargar las notificaciones.');
+    expect(await abrir(async () => ({ ok: false, status: 500, json: async () => ({}) }))).toBe(
+      'No se han podido cargar las notificaciones.',
+    );
   });
 
   test('vacía solo tras una respuesta correcta', async () => {
-    expect(await abrir(async () => ({ ok: true, status: 200, json: async () => [] }))).toBe('No tienes notificaciones nuevas.');
+    expect(await abrir(async () => ({ ok: true, status: 200, json: async () => [] }))).toBe(
+      'No tienes notificaciones nuevas.',
+    );
   });
 });

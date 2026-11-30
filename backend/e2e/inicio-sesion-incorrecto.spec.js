@@ -4,148 +4,125 @@ const { passwordDemo } = require('./credenciales.cjs');
 const baseURL = 'http://localhost:3010';
 
 test('El sistema rechaza credenciales incorrectas y permite reintentar', async ({ page }) => {
+  test.setTimeout(60000);
 
-    test.setTimeout(60000);
+  // 1. Abrir la página de inicio de sesión
 
-    // 1. Abrir la página de inicio de sesión
+  await page.goto(baseURL + '/paginas/acceso/iniciar-sesion.html');
 
-    await page.goto(
-        baseURL + '/paginas/acceso/iniciar-sesion.html'
-    );
+  const email = page.getByLabel('Email');
 
-    const email = page.getByLabel('Email');
+  const password = page.getByLabel('Contraseña', {
+    exact: true,
+  });
 
-    const password = page.getByLabel('Contraseña', {
-        exact: true
-    });
+  const botonEntrar = page.getByRole('button', {
+    name: 'Entrar',
+    exact: true,
+  });
 
-    const botonEntrar = page.getByRole('button', {
-        name: 'Entrar',
-        exact: true
-    });
+  const aviso = page.locator('#error-login');
 
-    const aviso = page.locator('#error-login');
+  // 2. Introducir un correo válido y una contraseña incorrecta
 
-    // 2. Introducir un correo válido y una contraseña incorrecta
+  await email.fill('demo_ana@planb.local');
 
-    await email.fill('demo_ana@planb.local');
+  await password.fill(passwordDemo + '-incorrecta');
 
-    await password.fill(passwordDemo + '-incorrecta');
+  const [primerIntento] = await Promise.all([
+    page.waitForResponse(
+      (respuesta) =>
+        new URL(respuesta.url()).pathname === '/api/auth/login' &&
+        respuesta.request().method() === 'POST',
+    ),
 
-    const [primerIntento] = await Promise.all([
+    botonEntrar.click(),
+  ]);
 
-        page.waitForResponse(respuesta =>
-            new URL(respuesta.url()).pathname === '/api/auth/login'
-            && respuesta.request().method() === 'POST'
-        ),
+  // 3. Comprobar que el inicio de sesión es rechazado
 
-        botonEntrar.click()
+  expect(primerIntento.status()).toBe(401);
 
-    ]);
+  await expect(aviso).toBeVisible();
 
-    // 3. Comprobar que el inicio de sesión es rechazado
+  await expect(aviso).toHaveText('Email o contraseña incorrectos');
 
-    expect(primerIntento.status()).toBe(401);
+  await expect(page).toHaveURL(/\/paginas\/acceso\/iniciar-sesion\.html/);
 
-    await expect(aviso).toBeVisible();
+  await expect(botonEntrar).toBeEnabled();
 
-    await expect(aviso)
-        .toHaveText('Email o contraseña incorrectos');
+  // 4. Comprobar que no existe una sesión autenticada
 
-    await expect(page).toHaveURL(
-        /\/paginas\/acceso\/iniciar-sesion\.html/
-    );
+  const sesionIncorrecta = await page.request.get(baseURL + '/api/auth/yo');
 
-    await expect(botonEntrar).toBeEnabled();
+  expect(sesionIncorrecta.status()).toBe(401);
 
-    // 4. Comprobar que no existe una sesión autenticada
+  // 5. Intentar entrar con un correo inexistente
 
-    const sesionIncorrecta = await page.request.get(
-        baseURL + '/api/auth/yo'
-    );
+  await email.fill('inexistente-' + Date.now() + '@planb.local');
 
-    expect(sesionIncorrecta.status()).toBe(401);
+  await password.fill(passwordDemo);
 
-    // 5. Intentar entrar con un correo inexistente
+  const [segundoIntento] = await Promise.all([
+    page.waitForResponse(
+      (respuesta) =>
+        new URL(respuesta.url()).pathname === '/api/auth/login' &&
+        respuesta.request().method() === 'POST',
+    ),
 
-    await email.fill(
-        'inexistente-' + Date.now() + '@planb.local'
-    );
+    botonEntrar.click(),
+  ]);
 
-    await password.fill(passwordDemo);
+  expect(segundoIntento.status()).toBe(401);
 
-    const [segundoIntento] = await Promise.all([
+  // 6. El mensaje debe ser idéntico para evitar
+  // revelar qué correos están registrados
 
-        page.waitForResponse(respuesta =>
-            new URL(respuesta.url()).pathname === '/api/auth/login'
-            && respuesta.request().method() === 'POST'
-        ),
+  await expect(aviso).toBeVisible();
 
-        botonEntrar.click()
+  await expect(aviso).toHaveText('Email o contraseña incorrectos');
 
-    ]);
+  expect(await segundoIntento.json()).toEqual(await primerIntento.json());
 
-    expect(segundoIntento.status()).toBe(401);
+  await expect(botonEntrar).toBeEnabled();
 
-    // 6. El mensaje debe ser idéntico para evitar
-    // revelar qué correos están registrados
+  // 7. Comprobar que sigue sin existir una sesión
 
-    await expect(aviso).toBeVisible();
+  const sesionInexistente = await page.request.get(baseURL + '/api/auth/yo');
 
-    await expect(aviso)
-        .toHaveText('Email o contraseña incorrectos');
+  expect(sesionInexistente.status()).toBe(401);
 
-    expect(await segundoIntento.json())
-        .toEqual(await primerIntento.json());
+  // 8. Introducir las credenciales correctas
 
-    await expect(botonEntrar).toBeEnabled();
+  await email.fill('demo_ana@planb.local');
 
-    // 7. Comprobar que sigue sin existir una sesión
+  await password.fill(passwordDemo);
 
-    const sesionInexistente = await page.request.get(
-        baseURL + '/api/auth/yo'
-    );
+  const [tercerIntento] = await Promise.all([
+    page.waitForResponse(
+      (respuesta) =>
+        new URL(respuesta.url()).pathname === '/api/auth/login' &&
+        respuesta.request().method() === 'POST',
+    ),
 
-    expect(sesionInexistente.status()).toBe(401);
+    botonEntrar.click(),
+  ]);
 
-    // 8. Introducir las credenciales correctas
+  expect(tercerIntento.status()).toBe(200);
 
-    await email.fill('demo_ana@planb.local');
+  // 9. Comprobar que accede a la bienvenida
 
-    await password.fill(passwordDemo);
+  await expect(page).toHaveURL(/\/paginas\/cuenta\/bienvenida\.html/);
 
-    const [tercerIntento] = await Promise.all([
+  await expect(page.locator('#nombre-usuario')).toHaveText('demo_ana');
 
-        page.waitForResponse(respuesta =>
-            new URL(respuesta.url()).pathname === '/api/auth/login'
-            && respuesta.request().method() === 'POST'
-        ),
+  // 10. Verificar que ahora sí existe una sesión
 
-        botonEntrar.click()
+  const sesionCorrecta = await page.request.get(baseURL + '/api/auth/yo');
 
-    ]);
+  expect(sesionCorrecta.status()).toBe(200);
 
-    expect(tercerIntento.status()).toBe(200);
+  const usuario = await sesionCorrecta.json();
 
-    // 9. Comprobar que accede a la bienvenida
-
-    await expect(page).toHaveURL(
-        /\/paginas\/cuenta\/bienvenida\.html/
-    );
-
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_ana');
-
-    // 10. Verificar que ahora sí existe una sesión
-
-    const sesionCorrecta = await page.request.get(
-        baseURL + '/api/auth/yo'
-    );
-
-    expect(sesionCorrecta.status()).toBe(200);
-
-    const usuario = await sesionCorrecta.json();
-
-    expect(usuario.nombreUsuario).toBe('demo_ana');
-
+  expect(usuario.nombreUsuario).toBe('demo_ana');
 });

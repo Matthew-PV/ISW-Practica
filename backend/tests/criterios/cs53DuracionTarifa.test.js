@@ -1,7 +1,6 @@
-
- // CS-53: duración y tarifa de las experiencias.
- // Pruebas HTTP con repositorios simulados.
- // No modifica ninguna base de datos.
+// CS-53: duración y tarifa de las experiencias.
+// Pruebas HTTP con repositorios simulados.
+// No modifica ninguna base de datos.
 
 jest.mock('../../src/repositories/usuarioRepository');
 jest.mock('../../src/repositories/ciudadRepository');
@@ -82,12 +81,10 @@ beforeEach(() => {
 async function agenteConSesion() {
   const agente = request.agent(app);
 
-  const respuesta = await agente
-    .post('/api/auth/login')
-    .send({
-      email: usuario.email,
-      password: 'secreta123',
-    });
+  const respuesta = await agente.post('/api/auth/login').send({
+    email: usuario.email,
+    password: 'secreta123',
+  });
 
   expect(respuesta.status).toBe(200);
 
@@ -98,21 +95,17 @@ describe('CS-53: crear experiencias con duración y tarifa', () => {
   test('guarda y devuelve duración y tarifa válidas', async () => {
     const agente = await agenteConSesion();
 
-    const creada = await agente
-      .post('/api/experiencias')
-      .send({
-        ...DATOS,
-        duracionMinutos: 180,
-        tarifa: '25.50',
-      });
+    const creada = await agente.post('/api/experiencias').send({
+      ...DATOS,
+      duracionMinutos: 180,
+      tarifa: '25.50',
+    });
 
     expect(creada.status).toBe(201);
     expect(creada.body.duracionMinutos).toBe(180);
     expect(creada.body.tarifa).toBe('25.50');
 
-    const consultada = await agente.get(
-      `/api/experiencias/${creada.body.id}`
-    );
+    const consultada = await agente.get(`/api/experiencias/${creada.body.id}`);
 
     expect(consultada.status).toBe(200);
     expect(consultada.body.duracionMinutos).toBe(180);
@@ -122,13 +115,11 @@ describe('CS-53: crear experiencias con duración y tarifa', () => {
   test('permite una tarifa gratuita de cero euros', async () => {
     const agente = await agenteConSesion();
 
-    const creada = await agente
-      .post('/api/experiencias')
-      .send({
-        ...DATOS,
-        duracionMinutos: 60,
-        tarifa: '0.00',
-      });
+    const creada = await agente.post('/api/experiencias').send({
+      ...DATOS,
+      duracionMinutos: 60,
+      tarifa: '0.00',
+    });
 
     expect(creada.status).toBe(201);
     expect(creada.body.duracionMinutos).toBe(60);
@@ -138,9 +129,7 @@ describe('CS-53: crear experiencias con duración y tarifa', () => {
   test('permite crear experiencias sin duración ni tarifa', async () => {
     const agente = await agenteConSesion();
 
-    const creada = await agente
-      .post('/api/experiencias')
-      .send(DATOS);
+    const creada = await agente.post('/api/experiencias').send(DATOS);
 
     expect(creada.status).toBe(201);
     expect(creada.body.duracionMinutos ?? null).toBeNull();
@@ -152,30 +141,24 @@ describe('CS-53: editar experiencias', () => {
   test('actualiza correctamente duración y tarifa', async () => {
     const agente = await agenteConSesion();
 
-    const creada = await agente
-      .post('/api/experiencias')
-      .send({
-        ...DATOS,
-        duracionMinutos: 180,
-        tarifa: '25.50',
-      });
+    const creada = await agente.post('/api/experiencias').send({
+      ...DATOS,
+      duracionMinutos: 180,
+      tarifa: '25.50',
+    });
 
     expect(creada.status).toBe(201);
 
-    const editada = await agente
-      .patch(`/api/experiencias/${creada.body.id}`)
-      .send({
-        duracionMinutos: 240,
-        tarifa: '30.00',
-      });
+    const editada = await agente.patch(`/api/experiencias/${creada.body.id}`).send({
+      duracionMinutos: 240,
+      tarifa: '30.00',
+    });
 
     expect(editada.status).toBe(200);
     expect(editada.body.duracionMinutos).toBe(240);
     expect(editada.body.tarifa).toBe('30.00');
 
-    const consultada = await agente.get(
-      `/api/experiencias/${creada.body.id}`
-    );
+    const consultada = await agente.get(`/api/experiencias/${creada.body.id}`);
 
     expect(consultada.status).toBe(200);
     expect(consultada.body.duracionMinutos).toBe(240);
@@ -185,22 +168,18 @@ describe('CS-53: editar experiencias', () => {
   test('permite quitar duración y tarifa al editar', async () => {
     const agente = await agenteConSesion();
 
-    const creada = await agente
-      .post('/api/experiencias')
-      .send({
-        ...DATOS,
-        duracionMinutos: 120,
-        tarifa: '15.00',
-      });
+    const creada = await agente.post('/api/experiencias').send({
+      ...DATOS,
+      duracionMinutos: 120,
+      tarifa: '15.00',
+    });
 
     expect(creada.status).toBe(201);
 
-    const editada = await agente
-      .patch(`/api/experiencias/${creada.body.id}`)
-      .send({
-        duracionMinutos: null,
-        tarifa: null,
-      });
+    const editada = await agente.patch(`/api/experiencias/${creada.body.id}`).send({
+      duracionMinutos: null,
+      tarifa: null,
+    });
 
     expect(editada.status).toBe(200);
     expect(editada.body.duracionMinutos).toBeNull();
@@ -210,28 +189,22 @@ describe('CS-53: editar experiencias', () => {
   test('rechaza valores negativos sin modificar la experiencia', async () => {
     const agente = await agenteConSesion();
 
-    const creada = await agente
-      .post('/api/experiencias')
-      .send({
-        ...DATOS,
-        duracionMinutos: 120,
-        tarifa: '20.00',
-      });
+    const creada = await agente.post('/api/experiencias').send({
+      ...DATOS,
+      duracionMinutos: 120,
+      tarifa: '20.00',
+    });
 
     expect(creada.status).toBe(201);
 
-    const rechazada = await agente
-      .patch(`/api/experiencias/${creada.body.id}`)
-      .send({
-        duracionMinutos: -30,
-        tarifa: -10,
-      });
+    const rechazada = await agente.patch(`/api/experiencias/${creada.body.id}`).send({
+      duracionMinutos: -30,
+      tarifa: -10,
+    });
 
     expect(rechazada.status).toBe(400);
 
-    const consultada = await agente.get(
-      `/api/experiencias/${creada.body.id}`
-    );
+    const consultada = await agente.get(`/api/experiencias/${creada.body.id}`);
 
     expect(consultada.body.duracionMinutos).toBe(120);
     expect(consultada.body.tarifa).toBe('20.00');
@@ -253,12 +226,10 @@ describe('CS-53: validación de valores incorrectos', () => {
   ])('rechaza %s con HTTP 400', async (_, cambios) => {
     const agente = await agenteConSesion();
 
-    const respuesta = await agente
-      .post('/api/experiencias')
-      .send({
-        ...DATOS,
-        ...cambios,
-      });
+    const respuesta = await agente.post('/api/experiencias').send({
+      ...DATOS,
+      ...cambios,
+    });
 
     expect(respuesta.status).toBe(400);
     expect(experienciaRepository.crear).not.toHaveBeenCalled();

@@ -22,17 +22,46 @@ beforeAll(async () => {
   const passwordHash = await bcrypt.hash('secreta123', 4);
   for (const nombre of ['autor', 'amigo', 'seguidor', 'pendiente', 'desconocido']) {
     usuarios[nombre] = await prisma.usuario.create({
-      data: { nombreUsuario: `${nombre}_${sufijo}`, email: `${nombre}_${sufijo}@prueba.local`, passwordHash },
+      data: {
+        nombreUsuario: `${nombre}_${sufijo}`,
+        email: `${nombre}_${sufijo}@prueba.local`,
+        passwordHash,
+      },
     });
   }
   const { autor, amigo, seguidor, pendiente } = usuarios;
-  await prisma.amistad.create({ data: { solicitanteId: amigo.id, destinatarioId: autor.id, estado: 'ACEPTADA', parejaClave: pareja(amigo.id, autor.id) } });
-  await prisma.amistad.create({ data: { solicitanteId: pendiente.id, destinatarioId: autor.id, parejaClave: pareja(pendiente.id, autor.id) } });
+  await prisma.amistad.create({
+    data: {
+      solicitanteId: amigo.id,
+      destinatarioId: autor.id,
+      estado: 'ACEPTADA',
+      parejaClave: pareja(amigo.id, autor.id),
+    },
+  });
+  await prisma.amistad.create({
+    data: {
+      solicitanteId: pendiente.id,
+      destinatarioId: autor.id,
+      parejaClave: pareja(pendiente.id, autor.id),
+    },
+  });
   await prisma.seguimiento.create({ data: { seguidorId: seguidor.id, seguidoId: autor.id } });
   // Se crean en este orden: e5 es la más reciente
-  for (const [clave, visibilidad] of [['e1', 'PUBLICA'], ['e2', 'PRIVADA'], ['e3', 'AMIGOS'], ['e4', 'PUBLICA'], ['e5', 'AMIGOS']]) {
+  for (const [clave, visibilidad] of [
+    ['e1', 'PUBLICA'],
+    ['e2', 'PRIVADA'],
+    ['e3', 'AMIGOS'],
+    ['e4', 'PUBLICA'],
+    ['e5', 'AMIGOS'],
+  ]) {
     experiencias[clave] = await prisma.experiencia.create({
-      data: { titulo: `${clave}_${sufijo}`, descripcion: 'Prueba de CS-44', ciudadId: ciudad.id, autorId: autor.id, visibilidad },
+      data: {
+        titulo: `${clave}_${sufijo}`,
+        descripcion: 'Prueba de CS-44',
+        ciudadId: ciudad.id,
+        autorId: autor.id,
+        visibilidad,
+      },
     });
   }
 });
@@ -48,12 +77,15 @@ afterAll(async () => {
 
 async function agente(usuario) {
   const cliente = request.agent(app);
-  const login = await cliente.post('/api/auth/login').send({ email: usuario.email, password: 'secreta123' });
+  const login = await cliente
+    .post('/api/auth/login')
+    .send({ email: usuario.email, password: 'secreta123' });
   expect(login.status).toBe(200);
   return cliente;
 }
 
-const titulos = (respuesta) => respuesta.body.experiencias.map((experiencia) => experiencia.titulo.split('_')[0]);
+const titulos = (respuesta) =>
+  respuesta.body.experiencias.map((experiencia) => experiencia.titulo.split('_')[0]);
 const rutaAutor = (query = '') => `/api/experiencias?autor=${usuarios.autor.nombreUsuario}${query}`;
 
 test('el autor ve todas sus experiencias, también las privadas, de la más reciente a la más antigua', async () => {
@@ -83,7 +115,13 @@ test('pidiendo todas las páginas no se repite ni se salta ninguna, aunque se pu
 
   // Una experiencia nueva entre dos peticiones no desplaza las páginas siguientes
   await prisma.experiencia.create({
-    data: { titulo: `e6_${sufijo}`, descripcion: 'Prueba de CS-44', ciudadId: ciudad.id, autorId: usuarios.autor.id, visibilidad: 'PUBLICA' },
+    data: {
+      titulo: `e6_${sufijo}`,
+      descripcion: 'Prueba de CS-44',
+      ciudadId: ciudad.id,
+      autorId: usuarios.autor.id,
+      visibilidad: 'PUBLICA',
+    },
   });
   const segunda = await cliente.get(rutaAutor(`&limite=2&despuesDe=${primera.body.siguiente}`));
   const tercera = await cliente.get(rutaAutor(`&limite=2&despuesDe=${segunda.body.siguiente}`));
@@ -97,7 +135,9 @@ test('pidiendo todas las páginas no se repite ni se salta ninguna, aunque se pu
 
 test('un usuario sin experiencias recibe una lista vacía, sin error', async () => {
   const cliente = await agente(usuarios.autor);
-  const respuesta = await cliente.get(`/api/experiencias?autor=${usuarios.desconocido.nombreUsuario}`);
+  const respuesta = await cliente.get(
+    `/api/experiencias?autor=${usuarios.desconocido.nombreUsuario}`,
+  );
 
   expect(respuesta.status).toBe(200);
   expect(respuesta.body).toEqual({ experiencias: [], siguiente: null });

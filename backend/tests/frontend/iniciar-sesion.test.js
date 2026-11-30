@@ -9,11 +9,13 @@ const HTML = leer('/paginas/acceso/iniciar-sesion.html');
 const SCRIPTS = ['js/shared/api.js', 'js/acceso/iniciar-sesion.js'];
 
 // Respuesta de fetch con el código y el JSON indicados
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const boton = () => $('#form-login button[type="submit"]');
 const cajaError = () => $('#error-login');
-const errorVisible = () => (cajaError().classList.contains('d-none') ? null : cajaError().textContent);
+const errorVisible = () =>
+  cajaError().classList.contains('d-none') ? null : cajaError().textContent;
 // Deja que terminen las promesas pendientes (la llamada a fetch y lo que viene después)
 const terminar = () => new Promise((r) => setTimeout(r, 0));
 
@@ -92,13 +94,19 @@ test('«Entrar» es el único botón principal y «Crear cuenta» es secundario 
   expect(crear.textContent).toBe('Crear cuenta');
   expect(crear.classList.contains('btn')).toBe(true);
   expect(crear.classList.contains('btn-outline-primary')).toBe(true);
-  expect($('a[href="/paginas/acceso/recuperar.html"]').textContent).toBe('¿Has olvidado tu contraseña?');
+  expect($('a[href="/paginas/acceso/recuperar.html"]').textContent).toBe(
+    '¿Has olvidado tu contraseña?',
+  );
 });
 
 test('mientras se envía, «Entrar» pasa a «Entrando…» con aria-busy y se restaura si falla', async () => {
   expect(boton().textContent).toBe('Entrar');
   let resolver;
-  window.fetch.mockReturnValue(new Promise((r) => { resolver = r; }));
+  window.fetch.mockReturnValue(
+    new Promise((r) => {
+      resolver = r;
+    }),
+  );
 
   boton().click();
   await terminar();

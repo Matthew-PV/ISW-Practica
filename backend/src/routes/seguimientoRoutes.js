@@ -14,7 +14,10 @@ router.use(requiereSesion);
 // POST /api/seguimientos → seguimientoService.seguirUsuario
 // Sigue a un usuario. Cuerpo: { seguidoId }.
 router.post('/', async (req, res) => {
-  const seguimiento = await seguimientoService.seguirUsuario(req.session.usuarioId, req.body?.seguidoId);
+  const seguimiento = await seguimientoService.seguirUsuario(
+    req.session.usuarioId,
+    req.body?.seguidoId,
+  );
   res.status(201).json(seguimiento);
 });
 

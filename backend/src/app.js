@@ -44,7 +44,7 @@ app.use(
     },
     // El origen solo viaja entre páginas de PlanB («← Volver» de una experiencia); nunca a otros sitios
     referrerPolicy: { policy: 'same-origin' },
-  })
+  }),
 );
 
 // Lee el cuerpo JSON de las peticiones y lo deja en req.body
@@ -65,7 +65,7 @@ app.use(
     saveUninitialized: false,
     // sameSite 'lax': el navegador no envía la cookie en peticiones POST desde otras webs
     cookie: { httpOnly: true, sameSite: 'lax' },
-  })
+  }),
 );
 
 // API REST (y 404 en JSON para cualquier ruta /api que no exista)
@@ -79,20 +79,21 @@ app.use('/api', (req, res) => {
 // Caché del navegador: las librerías e imágenes cambian poco; el CSS y el JS, con cada entrega,
 // así que duran minutos. El HTML se revalida siempre
 const FRONTEND = path.join(__dirname, '..', '..', 'frontend');
-app.use(express.static(FRONTEND, {
-  setHeaders: (res, archivo) => {
-    const ruta = path.relative(FRONTEND, archivo);
-    if (/^(vendor|img)[\\/]/.test(ruta)) res.set('Cache-Control', 'public, max-age=604800');
-    else if (/\.(css|js)$/.test(ruta)) res.set('Cache-Control', 'public, max-age=300');
-  },
-}));
+app.use(
+  express.static(FRONTEND, {
+    setHeaders: (res, archivo) => {
+      const ruta = path.relative(FRONTEND, archivo);
+      if (/^(vendor|img)[\\/]/.test(ruta)) res.set('Cache-Control', 'public, max-age=604800');
+      else if (/\.(css|js)$/.test(ruta)) res.set('Cache-Control', 'public, max-age=300');
+    },
+  }),
+);
 
 // CS-76: si ninguna ruta ni archivo ha respondido, la dirección no existe: 404 con la página
 // propia de PlanB en lugar del «Cannot GET» de Express. Las de /api ya respondieron arriba en JSON.
 app.use((req, res) => {
-    res.status(404).sendFile(path.join(FRONTEND, 'no-encontrada.html'));
+  res.status(404).sendFile(path.join(FRONTEND, 'no-encontrada.html'));
 });
-
 
 // Manejador de errores: Express lo reconoce porque recibe 4 parámetros (err primero).
 // Llegan aquí los errores lanzados en cualquier ruta, servicio o middleware.

@@ -70,7 +70,7 @@
   overflow-y: hidden;
 }
 
-#pestanas-perfil [role="tab"] {
+#pestanas-perfil [role='tab'] {
   flex: 0 0 auto;
 }
 
@@ -83,7 +83,7 @@
 }
 
 .fila-persona::after {
-  content: "›";
+  content: '›';
   margin-left: auto;
   font-size: 24px;
   font-weight: 400;

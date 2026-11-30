@@ -13,8 +13,12 @@ const AUTOR = { id: 2, nombreUsuario: 'bea', foto: null, ciudad: null };
 
 beforeEach(() => {
   jest.resetAllMocks();
-  usuarioRepository.buscarPorId.mockImplementation(async (id) => (id === 1 || id === 2 ? { id } : null));
-  usuarioRepository.obtenerPerfilPublico.mockImplementation(async (nombre) => (nombre === 'bea' ? AUTOR : null));
+  usuarioRepository.buscarPorId.mockImplementation(async (id) =>
+    id === 1 || id === 2 ? { id } : null,
+  );
+  usuarioRepository.obtenerPerfilPublico.mockImplementation(async (nombre) =>
+    nombre === 'bea' ? AUTOR : null,
+  );
   amistadService.sonAmigos.mockResolvedValue(false);
   experienciaRepository.listarDeAutor.mockResolvedValue([]);
 });
@@ -31,19 +35,22 @@ test('devuelve la página y el cursor de la siguiente', async () => {
   experienciaRepository.listarDeAutor.mockResolvedValue([{ id: 9 }, { id: 8 }, { id: 7 }]);
 
   await expect(listarDeAutor(1, 'bea', { limite: '2' })).resolves.toEqual({
-    experiencias: [{ id: 9 }, { id: 8 }], siguiente: 8,
+    experiencias: [{ id: 9 }, { id: 8 }],
+    siguiente: 8,
   });
 });
 
-
-test.each([['', 'vacío'], [undefined, 'ausente'], [['bea', 'ana'], 'repetido en la URL']])(
-  'un autor %p (%s) responde 400 sin consultar la base de datos', async (autor) => {
-    await expect(listarDeAutor(1, autor, {})).rejects.toMatchObject({
-      status: 400, message: 'Indica el nombre de usuario del autor',
-    });
-    expect(usuarioRepository.obtenerPerfilPublico).not.toHaveBeenCalled();
-  }
-);
+test.each([
+  ['', 'vacío'],
+  [undefined, 'ausente'],
+  [['bea', 'ana'], 'repetido en la URL'],
+])('un autor %p (%s) responde 400 sin consultar la base de datos', async (autor) => {
+  await expect(listarDeAutor(1, autor, {})).rejects.toMatchObject({
+    status: 400,
+    message: 'Indica el nombre de usuario del autor',
+  });
+  expect(usuarioRepository.obtenerPerfilPublico).not.toHaveBeenCalled();
+});
 
 test('una paginación no válida responde 400 sin consultar la base de datos', async () => {
   await expect(listarDeAutor(1, 'bea', { limite: '51' })).rejects.toMatchObject({ status: 400 });
@@ -51,5 +58,8 @@ test('una paginación no válida responde 400 sin consultar la base de datos', a
 });
 
 test('un autor que no existe responde 404', async () => {
-  await expect(listarDeAutor(1, 'nadie', {})).rejects.toMatchObject({ status: 404, message: 'Usuario no encontrado' });
+  await expect(listarDeAutor(1, 'nadie', {})).rejects.toMatchObject({
+    status: 404,
+    message: 'Usuario no encontrado',
+  });
 });

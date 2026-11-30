@@ -4,171 +4,132 @@ const { passwordDemo } = require('./credenciales.cjs');
 const baseURL = 'http://localhost:3010';
 
 test('Cerrar sesión impide acceder a contenido protegido', async ({ page }) => {
+  test.setTimeout(90000);
 
-    test.setTimeout(90000);
+  // 1. Iniciar sesión
 
-    // 1. Iniciar sesión
+  await page.goto(baseURL + '/paginas/acceso/iniciar-sesion.html');
 
-    await page.goto(
-        baseURL + '/paginas/acceso/iniciar-sesion.html'
-    );
+  await page.getByLabel('Email').fill('demo_ana@planb.local');
 
-    await page.getByLabel('Email')
-        .fill('demo_ana@planb.local');
+  await page.getByLabel('Contraseña', { exact: true }).fill(passwordDemo);
 
-    await page.getByLabel('Contraseña', { exact: true })
-        .fill(passwordDemo);
+  await page
+    .getByRole('button', {
+      name: 'Entrar',
+      exact: true,
+    })
+    .click();
 
-    await page.getByRole('button', {
-        name: 'Entrar',
-        exact: true
-    }).click();
+  await expect(page.locator('#nombre-usuario')).toHaveText('demo_ana');
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_ana');
+  // 2. Comprobar que existe una sesión válida
 
-    // 2. Comprobar que existe una sesión válida
+  const sesionInicial = await page.request.get(baseURL + '/api/auth/yo');
 
-    const sesionInicial = await page.request.get(
-        baseURL + '/api/auth/yo'
-    );
+  expect(sesionInicial.status()).toBe(200);
 
-    expect(sesionInicial.status()).toBe(200);
+  // 3. Acceder al perfil propio
 
-    // 3. Acceder al perfil propio
+  await page.goto(baseURL + '/paginas/cuenta/perfil.html');
 
-    await page.goto(
-        baseURL + '/paginas/cuenta/perfil.html'
-    );
+  await expect(page.locator('#nombre-perfil')).toHaveText('demo_ana');
 
-    await expect(page.locator('#nombre-perfil'))
-        .toHaveText('demo_ana');
+  const perfilInicial = await page.request.get(baseURL + '/api/perfil');
 
-    const perfilInicial = await page.request.get(
-        baseURL + '/api/perfil'
-    );
+  expect(perfilInicial.status()).toBe(200);
 
-    expect(perfilInicial.status()).toBe(200);
+  // 4. Abrir el menú de cuenta
 
-    // 4. Abrir el menú de cuenta
+  await page.locator('details.menu-cuenta summary').click();
 
-    await page.locator('details.menu-cuenta summary')
-        .click();
+  const botonCerrarSesion = page.getByRole('button', {
+    name: 'Cerrar sesión',
+    exact: true,
+  });
 
-    const botonCerrarSesion = page.getByRole('button', {
-        name: 'Cerrar sesión',
-        exact: true
-    });
+  await expect(botonCerrarSesion).toBeVisible();
 
-    await expect(botonCerrarSesion).toBeVisible();
+  // 5. Cerrar sesión
 
-    // 5. Cerrar sesión
+  const [respuestaLogout] = await Promise.all([
+    page.waitForResponse(
+      (respuesta) =>
+        new URL(respuesta.url()).pathname === '/api/auth/logout' &&
+        respuesta.request().method() === 'POST',
+    ),
 
-    const [respuestaLogout] = await Promise.all([
+    botonCerrarSesion.click(),
+  ]);
 
-        page.waitForResponse(respuesta =>
-            new URL(respuesta.url()).pathname === '/api/auth/logout'
-            && respuesta.request().method() === 'POST'
-        ),
+  expect(respuestaLogout.status()).toBe(204);
 
-        botonCerrarSesion.click()
+  // 6. Comprobar que vuelve al inicio de sesión
 
-    ]);
+  await expect(page).toHaveURL(/\/paginas\/acceso\/iniciar-sesion\.html/);
 
-    expect(respuestaLogout.status()).toBe(204);
+  // 7. Comprobar que la sesión ya no es válida
 
-    // 6. Comprobar que vuelve al inicio de sesión
+  const sesionCerrada = await page.request.get(baseURL + '/api/auth/yo');
 
-    await expect(page).toHaveURL(
-        /\/paginas\/acceso\/iniciar-sesion\.html/
-    );
+  expect(sesionCerrada.status()).toBe(401);
 
-    // 7. Comprobar que la sesión ya no es válida
+  expect(await sesionCerrada.json()).toEqual({
+    error: 'No hay sesión iniciada',
+  });
 
-    const sesionCerrada = await page.request.get(
-        baseURL + '/api/auth/yo'
-    );
+  // 8. Intentar consultar datos privados mediante la API
 
-    expect(sesionCerrada.status()).toBe(401);
+  const perfilProtegido = await page.request.get(baseURL + '/api/perfil');
 
-    expect(await sesionCerrada.json()).toEqual({
-        error: 'No hay sesión iniciada'
-    });
+  expect(perfilProtegido.status()).toBe(401);
 
-    // 8. Intentar consultar datos privados mediante la API
+  const planesProtegidos = await page.request.get(baseURL + '/api/experiencias');
 
-    const perfilProtegido = await page.request.get(
-        baseURL + '/api/perfil'
-    );
+  expect(planesProtegidos.status()).toBe(401);
 
-    expect(perfilProtegido.status()).toBe(401);
+  // 9. Intentar acceder directamente al perfil
 
-    const planesProtegidos = await page.request.get(
-        baseURL + '/api/experiencias'
-    );
+  await page.goto(baseURL + '/paginas/cuenta/perfil.html');
 
-    expect(planesProtegidos.status()).toBe(401);
+  await expect(page).toHaveURL(/\/paginas\/acceso\/iniciar-sesion\.html/);
 
-    // 9. Intentar acceder directamente al perfil
+  await expect(page.locator('#nombre-perfil')).toHaveCount(0);
 
-    await page.goto(
-        baseURL + '/paginas/cuenta/perfil.html'
-    );
+  // 10. Intentar acceder directamente a la bienvenida
 
-    await expect(page).toHaveURL(
-        /\/paginas\/acceso\/iniciar-sesion\.html/
-    );
+  await page.goto(baseURL + '/paginas/cuenta/bienvenida.html');
 
-    await expect(page.locator('#nombre-perfil'))
-        .toHaveCount(0);
+  await expect(page).toHaveURL(/\/paginas\/acceso\/iniciar-sesion\.html/);
 
-    // 10. Intentar acceder directamente a la bienvenida
+  // 11. Volver a iniciar sesión
 
-    await page.goto(
-        baseURL + '/paginas/cuenta/bienvenida.html'
-    );
+  await page.getByLabel('Email').fill('demo_ana@planb.local');
 
-    await expect(page).toHaveURL(
-        /\/paginas\/acceso\/iniciar-sesion\.html/
-    );
+  await page.getByLabel('Contraseña', { exact: true }).fill(passwordDemo);
 
-    // 11. Volver a iniciar sesión
+  await page
+    .getByRole('button', {
+      name: 'Entrar',
+      exact: true,
+    })
+    .click();
 
-    await page.getByLabel('Email')
-        .fill('demo_ana@planb.local');
+  await expect(page).toHaveURL(/\/paginas\/cuenta\/bienvenida\.html/);
 
-    await page.getByLabel('Contraseña', { exact: true })
-        .fill(passwordDemo);
+  await expect(page.locator('#nombre-usuario')).toHaveText('demo_ana');
 
-    await page.getByRole('button', {
-        name: 'Entrar',
-        exact: true
-    }).click();
+  // 12. Comprobar que se recupera el acceso
 
-    await expect(page).toHaveURL(
-        /\/paginas\/cuenta\/bienvenida\.html/
-    );
+  const nuevaSesion = await page.request.get(baseURL + '/api/auth/yo');
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_ana');
+  expect(nuevaSesion.status()).toBe(200);
 
-    // 12. Comprobar que se recupera el acceso
+  const usuario = await nuevaSesion.json();
 
-    const nuevaSesion = await page.request.get(
-        baseURL + '/api/auth/yo'
-    );
+  expect(usuario.nombreUsuario).toBe('demo_ana');
 
-    expect(nuevaSesion.status()).toBe(200);
+  await page.goto(baseURL + '/paginas/cuenta/perfil.html');
 
-    const usuario = await nuevaSesion.json();
-
-    expect(usuario.nombreUsuario).toBe('demo_ana');
-
-    await page.goto(
-        baseURL + '/paginas/cuenta/perfil.html'
-    );
-
-    await expect(page.locator('#nombre-perfil'))
-        .toHaveText('demo_ana');
-
+  await expect(page.locator('#nombre-perfil')).toHaveText('demo_ana');
 });

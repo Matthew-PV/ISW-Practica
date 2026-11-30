@@ -8,8 +8,6 @@ const seguimientoRepository = require('../repositories/seguimientoRepository');
 const { leerId } = require('./shared/identificadores');
 const { crearError } = require('../errores');
 
-
-
 // Comprueba que la persona a seguir o dejar de seguir existe.
 async function comprobarUsuarioDestino(usuarioId) {
   leerId(usuarioId, 'del usuario');

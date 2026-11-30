@@ -58,7 +58,9 @@
   background: var(--color-superficie);
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-pildora);
-  transition: border-color var(--duracion-corta), background-color var(--duracion-corta);
+  transition:
+    border-color var(--duracion-corta),
+    background-color var(--duracion-corta);
 }
 
 .cabecera-busqueda input {
@@ -101,7 +103,9 @@
   width: 36px;
   padding: 0;
   font-size: 0;
-  background: var(--color-acento) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") center / 18px no-repeat;
+  background: var(--color-acento)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")
+    center / 18px no-repeat;
   border: 0;
   border-radius: var(--radio-pildora);
 }
@@ -143,7 +147,7 @@
 }
 
 /* Sección activa: negrita y línea gruesa debajo, además de aria-current */
-.cabecera-enlace[aria-current="page"] {
+.cabecera-enlace[aria-current='page'] {
   font-weight: 700;
   border-bottom-color: var(--color-primario);
 }
@@ -180,7 +184,7 @@
 
 /* Flecha hecha con bordes, del color del texto */
 .menu-cuenta summary::after {
-  content: "";
+  content: '';
   width: 8px;
   height: 8px;
   margin-left: var(--espacio-4);
@@ -238,7 +242,7 @@
   background: var(--color-superficie);
 }
 
-.menu-cuenta-lista a[aria-current="page"] {
+.menu-cuenta-lista a[aria-current='page'] {
   font-weight: 700;
   border-bottom-color: var(--color-primario);
 }
@@ -248,7 +252,7 @@
   cursor: default;
 }
 
-.menu-cuenta-lista button[aria-busy="true"] {
+.menu-cuenta-lista button[aria-busy='true'] {
   cursor: progress;
 }
 
@@ -283,7 +287,10 @@
 }
 
 .cabecera-enlace {
-  transition: color var(--duracion-corta), border-color var(--duracion-corta), background-color var(--duracion-corta);
+  transition:
+    color var(--duracion-corta),
+    border-color var(--duracion-corta),
+    background-color var(--duracion-corta);
 }
 
 .cabecera-enlace:hover {
@@ -291,7 +298,7 @@
   border-bottom-color: var(--color-melocoton);
 }
 
-.cabecera-enlace[aria-current="page"]:hover {
+.cabecera-enlace[aria-current='page']:hover {
   border-bottom-color: var(--color-primario);
 }
 

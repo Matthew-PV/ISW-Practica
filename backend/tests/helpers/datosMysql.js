@@ -19,35 +19,67 @@ async function crearUsuarios(nombres) {
   const usuarios = {};
   for (const nombre of nombres) {
     usuarios[nombre] = await prisma.usuario.create({
-      data: { nombreUsuario: `${nombre}_${sufijo}`, email: `${nombre}_${sufijo}@prueba.local`, passwordHash },
+      data: {
+        nombreUsuario: `${nombre}_${sufijo}`,
+        email: `${nombre}_${sufijo}@prueba.local`,
+        passwordHash,
+      },
     });
   }
   return usuarios;
 }
 
 // Amistad entre dos usuarios, ya aceptada o pendiente
-const crearAmistad = (solicitante, destinatario, estado = 'ACEPTADA') => prisma.amistad.create({
-  data: { solicitanteId: solicitante.id, destinatarioId: destinatario.id, estado, parejaClave: pareja(solicitante.id, destinatario.id) },
-});
+const crearAmistad = (solicitante, destinatario, estado = 'ACEPTADA') =>
+  prisma.amistad.create({
+    data: {
+      solicitanteId: solicitante.id,
+      destinatarioId: destinatario.id,
+      estado,
+      parejaClave: pareja(solicitante.id, destinatario.id),
+    },
+  });
 
 // Una experiencia del autor indicado con la primera ciudad del catálogo
 async function crearExperiencia(autor, datos = {}) {
   const ciudad = await prisma.ciudad.findFirst();
   if (!ciudad) throw new Error('No hay ciudades: ejecuta antes `npm run db:seed`');
   return prisma.experiencia.create({
-    data: { titulo: 'Prueba', descripcion: 'Experiencia de prueba', ciudadId: ciudad.id, autorId: autor.id, ...datos },
+    data: {
+      titulo: 'Prueba',
+      descripcion: 'Experiencia de prueba',
+      ciudadId: ciudad.id,
+      autorId: autor.id,
+      ...datos,
+    },
   });
 }
 
 // Borra los usuarios y todo lo que depende de ellos, en el orden que permiten las claves foráneas
 async function borrarUsuarios(usuarios) {
-  const ids = Object.values(usuarios).filter(Boolean).map((usuario) => usuario.id);
+  const ids = Object.values(usuarios)
+    .filter(Boolean)
+    .map((usuario) => usuario.id);
   const deEllos = { in: ids };
-  await prisma.valoracion.deleteMany({ where: { OR: [{ usuarioId: deEllos }, { experiencia: { autorId: deEllos } }] } });
-  await prisma.amistad.deleteMany({ where: { OR: [{ solicitanteId: deEllos }, { destinatarioId: deEllos }] } });
-  await prisma.seguimiento.deleteMany({ where: { OR: [{ seguidorId: deEllos }, { seguidoId: deEllos }] } });
+  await prisma.valoracion.deleteMany({
+    where: { OR: [{ usuarioId: deEllos }, { experiencia: { autorId: deEllos } }] },
+  });
+  await prisma.amistad.deleteMany({
+    where: { OR: [{ solicitanteId: deEllos }, { destinatarioId: deEllos }] },
+  });
+  await prisma.seguimiento.deleteMany({
+    where: { OR: [{ seguidorId: deEllos }, { seguidoId: deEllos }] },
+  });
   await prisma.experiencia.deleteMany({ where: { autorId: deEllos } });
   await prisma.usuario.deleteMany({ where: { id: deEllos } });
 }
 
-module.exports = { prisma, PASSWORD, pareja, crearUsuarios, crearAmistad, crearExperiencia, borrarUsuarios };
+module.exports = {
+  prisma,
+  PASSWORD,
+  pareja,
+  crearUsuarios,
+  crearAmistad,
+  crearExperiencia,
+  borrarUsuarios,
+};

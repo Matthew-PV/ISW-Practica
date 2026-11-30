@@ -1,27 +1,43 @@
 // CS-61, objetivo 6: reglas para enviar solicitudes de amistad.
 jest.mock('../../src/repositories/usuarioRepository', () => ({ buscarPorId: jest.fn() }));
 jest.mock('../../src/repositories/amistadRepository', () => ({
-  buscarEntreUsuarios: jest.fn(), buscarPorId: jest.fn(), crear: jest.fn(),
-  aceptar: jest.fn(), borrar: jest.fn(), listarSolicitudesRecibidas: jest.fn(),
+  buscarEntreUsuarios: jest.fn(),
+  buscarPorId: jest.fn(),
+  crear: jest.fn(),
+  aceptar: jest.fn(),
+  borrar: jest.fn(),
+  listarSolicitudesRecibidas: jest.fn(),
 }));
 
 const usuarioRepository = require('../../src/repositories/usuarioRepository');
 const amistadRepository = require('../../src/repositories/amistadRepository');
-const { enviarSolicitud, responderSolicitud, eliminarAmistad, sonAmigos, listarSolicitudesRecibidas } = require('../../src/services/amistadService');
+const {
+  enviarSolicitud,
+  responderSolicitud,
+  eliminarAmistad,
+  sonAmigos,
+  listarSolicitudesRecibidas,
+} = require('../../src/services/amistadService');
 
 beforeEach(() => {
   jest.resetAllMocks();
-  usuarioRepository.buscarPorId.mockImplementation(async (id) => (id === 1 || id === 2 || id === 3 ? { id } : null));
+  usuarioRepository.buscarPorId.mockImplementation(async (id) =>
+    id === 1 || id === 2 || id === 3 ? { id } : null,
+  );
   amistadRepository.buscarEntreUsuarios.mockResolvedValue(null);
 });
 
 test('crea una solicitud si ambos usuarios existen y no tienen relación previa', async () => {
-  amistadRepository.crear.mockResolvedValue({ id: 10, solicitanteId: 1, destinatarioId: 2, estado: 'PENDIENTE' });
+  amistadRepository.crear.mockResolvedValue({
+    id: 10,
+    solicitanteId: 1,
+    destinatarioId: 2,
+    estado: 'PENDIENTE',
+  });
 
   await expect(enviarSolicitud(1, 2)).resolves.toMatchObject({ id: 10, estado: 'PENDIENTE' });
   expect(amistadRepository.crear).toHaveBeenCalledWith(1, 2);
 });
-
 
 test('rechaza una solicitud a un usuario inexistente', async () => {
   await expect(enviarSolicitud(1, 99)).rejects.toMatchObject({ status: 404 });
@@ -33,14 +49,19 @@ test('rechaza enviarse una solicitud a sí mismo', async () => {
   expect(amistadRepository.crear).not.toHaveBeenCalled();
 });
 
-test.each(['PENDIENTE', 'ACEPTADA'])('rechaza una relación previa en estado %s, incluso en el otro sentido', async (estado) => {
-  amistadRepository.buscarEntreUsuarios.mockResolvedValue({
-    solicitanteId: 2, destinatarioId: 1, estado,
-  });
+test.each(['PENDIENTE', 'ACEPTADA'])(
+  'rechaza una relación previa en estado %s, incluso en el otro sentido',
+  async (estado) => {
+    amistadRepository.buscarEntreUsuarios.mockResolvedValue({
+      solicitanteId: 2,
+      destinatarioId: 1,
+      estado,
+    });
 
-  await expect(enviarSolicitud(1, 2)).rejects.toMatchObject({ status: 400 });
-  expect(amistadRepository.crear).not.toHaveBeenCalled();
-});
+    await expect(enviarSolicitud(1, 2)).rejects.toMatchObject({ status: 400 });
+    expect(amistadRepository.crear).not.toHaveBeenCalled();
+  },
+);
 
 const SOLICITUD = { id: 10, solicitanteId: 1, destinatarioId: 2, estado: 'PENDIENTE' };
 const AMISTAD = { ...SOLICITUD, estado: 'ACEPTADA' };
@@ -83,24 +104,35 @@ test('no permite responder una relación que ya no está pendiente', async () =>
   expect(amistadRepository.aceptar).not.toHaveBeenCalled();
 });
 
-test.each([1, 2])('cualquiera de los participantes puede eliminar una amistad', async (usuarioId) => {
-  amistadRepository.buscarPorId.mockResolvedValue(AMISTAD);
-  amistadRepository.borrar.mockResolvedValue(AMISTAD);
+test.each([1, 2])(
+  'cualquiera de los participantes puede eliminar una amistad',
+  async (usuarioId) => {
+    amistadRepository.buscarPorId.mockResolvedValue(AMISTAD);
+    amistadRepository.borrar.mockResolvedValue(AMISTAD);
 
-  await expect(eliminarAmistad(usuarioId, 10)).resolves.toEqual(AMISTAD);
-  expect(amistadRepository.borrar).toHaveBeenCalledWith(10, AMISTAD.estado);
-});
+    await expect(eliminarAmistad(usuarioId, 10)).resolves.toEqual(AMISTAD);
+    expect(amistadRepository.borrar).toHaveBeenCalledWith(10, AMISTAD.estado);
+  },
+);
 
 test('un tercero recibe 404, como si la amistad no existiera', async () => {
   amistadRepository.buscarPorId.mockResolvedValue(AMISTAD);
 
-  await expect(eliminarAmistad(3, 10)).rejects.toMatchObject({ status: 404, message: 'La amistad no existe' });
+  await expect(eliminarAmistad(3, 10)).rejects.toMatchObject({
+    status: 404,
+    message: 'La amistad no existe',
+  });
   expect(amistadRepository.borrar).not.toHaveBeenCalled();
 });
 
 // A5: el solicitante cancela su solicitud pendiente; el destinatario la rechaza con responderSolicitud
 test('el solicitante puede cancelar su solicitud pendiente', async () => {
-  amistadRepository.buscarPorId.mockResolvedValue({ id: 10, solicitanteId: 1, destinatarioId: 2, estado: 'PENDIENTE' });
+  amistadRepository.buscarPorId.mockResolvedValue({
+    id: 10,
+    solicitanteId: 1,
+    destinatarioId: 2,
+    estado: 'PENDIENTE',
+  });
   amistadRepository.borrar.mockResolvedValue({ id: 10 });
 
   await expect(eliminarAmistad(1, 10)).resolves.toEqual({ id: 10 });
@@ -108,7 +140,12 @@ test('el solicitante puede cancelar su solicitud pendiente', async () => {
 });
 
 test('el destinatario no puede cancelar una solicitud pendiente (403); un tercero recibe 404', async () => {
-  amistadRepository.buscarPorId.mockResolvedValue({ id: 10, solicitanteId: 1, destinatarioId: 2, estado: 'PENDIENTE' });
+  amistadRepository.buscarPorId.mockResolvedValue({
+    id: 10,
+    solicitanteId: 1,
+    destinatarioId: 2,
+    estado: 'PENDIENTE',
+  });
 
   await expect(eliminarAmistad(2, 10)).rejects.toMatchObject({ status: 403 });
   await expect(eliminarAmistad(3, 10)).rejects.toMatchObject({ status: 404 });
@@ -139,25 +176,43 @@ test('si otra petición crea antes la misma pareja, responde 400', async () => {
   amistadRepository.crear.mockResolvedValue(null);
 
   await expect(enviarSolicitud(1, 2)).rejects.toMatchObject({
-    status: 400, message: 'Ya existe una solicitud o amistad entre estos usuarios',
+    status: 400,
+    message: 'Ya existe una solicitud o amistad entre estos usuarios',
   });
 });
 
 test.each([
   ['aceptar', true, 'aceptar'],
   ['rechazar', false, 'borrar'],
-])('si la solicitud desaparece mientras se intenta %s, responde 404', async (_accion, aceptar, metodo) => {
-  amistadRepository.buscarPorId.mockResolvedValue({ id: 10, solicitanteId: 1, destinatarioId: 2, estado: 'PENDIENTE' });
-  amistadRepository[metodo].mockResolvedValue(null);
+])(
+  'si la solicitud desaparece mientras se intenta %s, responde 404',
+  async (_accion, aceptar, metodo) => {
+    amistadRepository.buscarPorId.mockResolvedValue({
+      id: 10,
+      solicitanteId: 1,
+      destinatarioId: 2,
+      estado: 'PENDIENTE',
+    });
+    amistadRepository[metodo].mockResolvedValue(null);
 
-  await expect(responderSolicitud(2, 10, aceptar)).rejects.toMatchObject({
-    status: 404, message: 'La solicitud de amistad no existe',
-  });
-});
+    await expect(responderSolicitud(2, 10, aceptar)).rejects.toMatchObject({
+      status: 404,
+      message: 'La solicitud de amistad no existe',
+    });
+  },
+);
 
 test('si la amistad desaparece mientras se elimina, responde 404', async () => {
-  amistadRepository.buscarPorId.mockResolvedValue({ id: 10, solicitanteId: 1, destinatarioId: 2, estado: 'ACEPTADA' });
+  amistadRepository.buscarPorId.mockResolvedValue({
+    id: 10,
+    solicitanteId: 1,
+    destinatarioId: 2,
+    estado: 'ACEPTADA',
+  });
   amistadRepository.borrar.mockResolvedValue(null);
 
-  await expect(eliminarAmistad(1, 10)).rejects.toMatchObject({ status: 404, message: 'La amistad no existe' });
+  await expect(eliminarAmistad(1, 10)).rejects.toMatchObject({
+    status: 404,
+    message: 'La amistad no existe',
+  });
 });

@@ -24,7 +24,9 @@ beforeEach(() => {
   usuarioRepository.buscarPorEmail.mockResolvedValue(YO);
   usuarioRepository.buscarPorId.mockResolvedValue(YO);
   // Como MySQL: solo existe «ana»; cualquier otro nombre devuelve null
-  usuarioRepository.obtenerPerfilPublico.mockImplementation(async (nombre) => (nombre === 'ana' ? { ...ANA } : null));
+  usuarioRepository.obtenerPerfilPublico.mockImplementation(async (nombre) =>
+    nombre === 'ana' ? { ...ANA } : null,
+  );
   amistadRepository.contarAmigos.mockResolvedValue(3);
   seguimientoRepository.contarSeguidores.mockResolvedValue(5);
   // Por defecto no hay relación alguna entre los dos
@@ -52,8 +54,13 @@ test('muestra nombre, foto por defecto, ciudad y contadores, y nunca el email', 
 
   expect(res.status).toBe(200);
   expect(res.body).toEqual({
-    id: 2, nombreUsuario: 'ana', foto: FOTO_POR_DEFECTO, ciudad: 'Madrid',
-    amigos: 3, seguidores: 5, esPropio: false,
+    id: 2,
+    nombreUsuario: 'ana',
+    foto: FOTO_POR_DEFECTO,
+    ciudad: 'Madrid',
+    amigos: 3,
+    seguidores: 5,
+    esPropio: false,
     relacion: { amistad: 'ninguna', amistadId: null, siguiendo: false },
   });
   expect(res.body).not.toHaveProperty('email');
@@ -70,7 +77,12 @@ test('un usuario que no existe responde 404 «Usuario no encontrado»', async ()
 });
 
 test('al consultar mi propio nombre, aunque sea con otras mayúsculas, el perfil se marca como propio', async () => {
-  usuarioRepository.obtenerPerfilPublico.mockResolvedValue({ id: 1, nombreUsuario: 'luis', foto: null, ciudad: null });
+  usuarioRepository.obtenerPerfilPublico.mockResolvedValue({
+    id: 1,
+    nombreUsuario: 'luis',
+    foto: null,
+    ciudad: null,
+  });
   const agente = await agenteConSesion();
 
   const res = await agente.get('/api/usuarios/LUIS');
@@ -89,7 +101,12 @@ describe('relación con quien consulta', () => {
   });
 
   test('enviada: le envié una solicitud que sigue pendiente', async () => {
-    amistadRepository.buscarEntreUsuarios.mockResolvedValue({ id: 10, solicitanteId: 1, destinatarioId: 2, estado: 'PENDIENTE' });
+    amistadRepository.buscarEntreUsuarios.mockResolvedValue({
+      id: 10,
+      solicitanteId: 1,
+      destinatarioId: 2,
+      estado: 'PENDIENTE',
+    });
     const agente = await agenteConSesion();
 
     const res = await agente.get('/api/usuarios/ana');
@@ -98,7 +115,12 @@ describe('relación con quien consulta', () => {
   });
 
   test('recibida: ella me envió una solicitud pendiente', async () => {
-    amistadRepository.buscarEntreUsuarios.mockResolvedValue({ id: 10, solicitanteId: 2, destinatarioId: 1, estado: 'PENDIENTE' });
+    amistadRepository.buscarEntreUsuarios.mockResolvedValue({
+      id: 10,
+      solicitanteId: 2,
+      destinatarioId: 1,
+      estado: 'PENDIENTE',
+    });
     const agente = await agenteConSesion();
 
     const res = await agente.get('/api/usuarios/ana');
@@ -110,7 +132,11 @@ describe('relación con quien consulta', () => {
     ['la envié yo', { solicitanteId: 1, destinatarioId: 2 }],
     ['la envió ella', { solicitanteId: 2, destinatarioId: 1 }],
   ])('amigos: la amistad está aceptada (%s)', async (_quien, quien) => {
-    amistadRepository.buscarEntreUsuarios.mockResolvedValue({ id: 10, ...quien, estado: 'ACEPTADA' });
+    amistadRepository.buscarEntreUsuarios.mockResolvedValue({
+      id: 10,
+      ...quien,
+      estado: 'ACEPTADA',
+    });
     const agente = await agenteConSesion();
 
     const res = await agente.get('/api/usuarios/ana');

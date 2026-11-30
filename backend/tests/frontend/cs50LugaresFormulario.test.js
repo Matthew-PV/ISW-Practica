@@ -8,7 +8,15 @@
 const { leer, cargarScripts } = require('../helpers/pantalla');
 
 const HTML = leer('paginas/cuenta/mis-planes.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/lugares.js', 'js/shared/mapa.js', 'js/shared/planes.js', 'js/shared/momentos.js', 'js/cuenta/mis-planes.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/lugares.js',
+  'js/shared/mapa.js',
+  'js/shared/planes.js',
+  'js/shared/momentos.js',
+  'js/cuenta/mis-planes.js',
+];
 
 const CIUDADES = [
   { id: 2, nombre: 'Lisbon', pais: 'Portugal' },
@@ -34,7 +42,10 @@ const PALACIO = lugar('p', 'Palacio Real', {
 const GRAN_VIA = lugar('g', 'Gran Vía', { tipo: 'Calle' });
 const TRAMPA = lugar('t', '<img src=x onerror=alert(1)>', { web: 'javascript:alert(1)' });
 
-const DATOS = { ciudad: { nombre: 'Madrid', pais: 'España' }, lugares: [PALACIO, GRAN_VIA, TRAMPA] };
+const DATOS = {
+  ciudad: { nombre: 'Madrid', pais: 'España' },
+  lugares: [PALACIO, GRAN_VIA, TRAMPA],
+};
 const LUGARES_GUARDADOS = [{ ...GRAN_VIA, id: 1, orden: 0, nota: 'De noche' }];
 
 const PLAN = {
@@ -47,7 +58,8 @@ const PLAN = {
   visibilidad: 'PUBLICA',
 };
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const terminar = async () => {
@@ -57,23 +69,31 @@ const escribir = (selector, texto) => {
   $(selector).value = texto;
   $(selector).dispatchEvent(new Event('input', { bubbles: true }));
 };
-const boton = (raiz, texto) => [...raiz.querySelectorAll('button')].find((b) => b.textContent === texto);
+const boton = (raiz, texto) =>
+  [...raiz.querySelectorAll('button')].find((b) => b.textContent === texto);
 const resultados = () => $$('#resultados-lugares .ficha-lugar');
 const elegidos = () => $$('#lugares-elegidos .ficha-lugar');
-const nombres = (fichas) => fichas.map((ficha) => ficha.querySelector('.ficha-lugar-nombre').textContent);
+const nombres = (fichas) =>
+  fichas.map((ficha) => ficha.querySelector('.ficha-lugar-nombre').textContent);
 
 async function abrir({ fallaDetalle = false } = {}) {
   window.history.replaceState({}, '', '/paginas/cuenta/mis-planes.html');
   document.documentElement.innerHTML = HTML;
   for (const dialogo of document.querySelectorAll('dialog')) {
-    dialogo.showModal = jest.fn(() => { dialogo.open = true; });
-    dialogo.close = jest.fn(() => { dialogo.open = false; });
+    dialogo.showModal = jest.fn(() => {
+      dialogo.open = true;
+    });
+    dialogo.close = jest.fn(() => {
+      dialogo.open = false;
+    });
   }
   window.fetch = jest.fn((ruta, opciones = {}) => {
     if (ruta === '/api/perfil') return respuesta(200, { nombreUsuario: 'ana', ciudad: 'Madrid' });
     if (ruta === '/api/ciudades') return respuesta(200, CIUDADES);
-    if (ruta === '/api/experiencias/opciones') return respuesta(200, { categorias: ['Cultura'], momentos: [] });
-    if (ruta === '/api/experiencias?autor=ana') return respuesta(200, { experiencias: [PLAN], siguiente: null });
+    if (ruta === '/api/experiencias/opciones')
+      return respuesta(200, { categorias: ['Cultura'], momentos: [] });
+    if (ruta === '/api/experiencias?autor=ana')
+      return respuesta(200, { experiencias: [PLAN], siguiente: null });
     if (ruta === '/api/experiencias/10' && !opciones.method) {
       return fallaDetalle
         ? respuesta(500, { error: 'No se han podido cargar los lugares.' })
@@ -85,16 +105,23 @@ async function abrir({ fallaDetalle = false } = {}) {
     if (ruta === '/api/experiencias') return respuesta(201, { ...PLAN, id: 99 });
     if (ruta.startsWith('/api/lugares/buscar?')) {
       const consulta = new URL(ruta, 'http://localhost').searchParams;
-      const texto = consulta.get('q').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+      const texto = consulta
+        .get('q')
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .toLowerCase();
       const ciudadId = consulta.get('ciudadId');
       const palabras = texto.split(/\s+/).filter(Boolean);
-      const encontrados = ciudadId === '3'
-        ? DATOS.lugares.filter((lugar) => {
-          const datos = `${lugar.nombre} ${lugar.tipo} ${lugar.direccion}`
-            .normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-          return palabras.every((palabra) => datos.includes(palabra));
-        })
-        : [];
+      const encontrados =
+        ciudadId === '3'
+          ? DATOS.lugares.filter((lugar) => {
+              const datos = `${lugar.nombre} ${lugar.tipo} ${lugar.direccion}`
+                .normalize('NFD')
+                .replace(/\p{Diacritic}/gu, '')
+                .toLowerCase();
+              return palabras.every((palabra) => datos.includes(palabra));
+            })
+          : [];
       return respuesta(200, encontrados.slice(0, 10));
     }
     throw new Error(`Petición inesperada: ${ruta}`);
@@ -151,9 +178,11 @@ describe('CS-50: buscar lugares', () => {
     await buscar('gran via');
 
     expect(window.fetch.mock.calls.map(([ruta]) => ruta)).toContain(
-      '/api/lugares/buscar?q=gran%20via&ciudadId=3'
+      '/api/lugares/buscar?q=gran%20via&ciudadId=3',
     );
-    expect(window.fetch.mock.calls.map(([ruta]) => ruta).some((ruta) => ruta.startsWith('/datos/'))).toBe(false);
+    expect(
+      window.fetch.mock.calls.map(([ruta]) => ruta).some((ruta) => ruta.startsWith('/datos/')),
+    ).toBe(false);
   });
 
   test('la ficha lleva imagen y enlace a la web cuando el lugar los tiene', async () => {
@@ -243,7 +272,9 @@ describe('CS-50: lugares elegidos', () => {
     await enviar();
 
     expect(llamadaDeGuardado()).toBeUndefined();
-    expect($('#mensaje-lugares').textContent).toBe('Estos lugares son de Madrid: quítalos o vuelve a esa ciudad.');
+    expect($('#mensaje-lugares').textContent).toBe(
+      'Estos lugares son de Madrid: quítalos o vuelve a esa ciudad.',
+    );
   });
 
   test('cerrar con lugares sin guardar pide confirmación', () => {

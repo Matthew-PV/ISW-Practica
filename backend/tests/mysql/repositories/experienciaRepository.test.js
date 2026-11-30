@@ -24,12 +24,19 @@ beforeAll(async () => {
     data: { nombreUsuario: `autor_${sufijo}`, email: `autor_${sufijo}@prueba.local`, passwordHash },
   });
   lector = await prisma.usuario.create({
-    data: { nombreUsuario: `lector_${sufijo}`, email: `lector_${sufijo}@prueba.local`, passwordHash },
+    data: {
+      nombreUsuario: `lector_${sufijo}`,
+      email: `lector_${sufijo}@prueba.local`,
+      passwordHash,
+    },
   });
   experiencia = await prisma.experiencia.create({
     data: {
-      titulo: 'Prueba del autor público', descripcion: 'Experiencia temporal de la prueba',
-      ciudadId: ciudad.id, autorId: autor.id, visibilidad: 'PUBLICA',
+      titulo: 'Prueba del autor público',
+      descripcion: 'Experiencia temporal de la prueba',
+      ciudadId: ciudad.id,
+      autorId: autor.id,
+      visibilidad: 'PUBLICA',
     },
   });
 });
@@ -37,19 +44,27 @@ beforeAll(async () => {
 afterAll(async () => {
   // Orden inverso a la creación: las claves foráneas impiden borrar antes al autor
   if (experiencia) await prisma.experiencia.delete({ where: { id: experiencia.id } });
-  await prisma.usuario.deleteMany({ where: { id: { in: [autor?.id, lector?.id].filter(Boolean) } } });
+  await prisma.usuario.deleteMany({
+    where: { id: { in: [autor?.id, lector?.id].filter(Boolean) } },
+  });
   await prisma.$disconnect();
 });
 
 test('buscarPorId devuelve el autor solo con id, nombreUsuario y foto', async () => {
   const encontrada = await experienciaRepository.buscarPorId(experiencia.id);
 
-  expect(encontrada.autor).toEqual({ id: autor.id, nombreUsuario: autor.nombreUsuario, foto: null });
+  expect(encontrada.autor).toEqual({
+    id: autor.id,
+    nombreUsuario: autor.nombreUsuario,
+    foto: null,
+  });
 });
 
 test('GET /api/experiencias/:id no envía el email ni el hash de la contraseña del autor', async () => {
   const agente = request.agent(app);
-  const login = await agente.post('/api/auth/login').send({ email: lector.email, password: 'secreta123' });
+  const login = await agente
+    .post('/api/auth/login')
+    .send({ email: lector.email, password: 'secreta123' });
   expect(login.status).toBe(200);
 
   const res = await agente.get(`/api/experiencias/${experiencia.id}`);

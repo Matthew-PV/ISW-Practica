@@ -64,25 +64,23 @@ const EXPERIENCIAS = {
 beforeEach(() => {
   jest.resetAllMocks();
 
-  usuarioRepository.buscarPorId.mockImplementation(
-    async (id) => (id === 1 || id === 2 ? { id } : null)
+  usuarioRepository.buscarPorId.mockImplementation(async (id) =>
+    id === 1 || id === 2 ? { id } : null,
   );
 
-  experienciaRepository.buscarPorId.mockImplementation(
-    async (id) => (EXPERIENCIAS[id] ? { ...EXPERIENCIAS[id] } : null)
+  experienciaRepository.buscarPorId.mockImplementation(async (id) =>
+    EXPERIENCIAS[id] ? { ...EXPERIENCIAS[id] } : null,
   );
 
   amistadService.sonAmigos.mockResolvedValue(false);
 
-  valoracionRepository.guardar.mockImplementation(
-    async (datos) => ({
-      valoracion: {
-        id: 50,
-        ...datos,
-      },
-      creada: true,
-    })
-  );
+  valoracionRepository.guardar.mockImplementation(async (datos) => ({
+    valoracion: {
+      id: 50,
+      ...datos,
+    },
+    creada: true,
+  }));
 
   valoracionRepository.listar.mockResolvedValue([]);
   valoracionRepository.listarDeRelacionados.mockResolvedValue([]);
@@ -91,14 +89,10 @@ beforeEach(() => {
 
 describe('crear una valoración', () => {
   test('si aún no había valorado la experiencia, se guarda una valoración nueva asociada a ambos', async () => {
-    const resultado = await valorarExperiencia(
-      1,
-      10,
-      {
-        puntuacion: 4,
-        comentario: 'Muy recomendable',
-      }
-    );
+    const resultado = await valorarExperiencia(1, 10, {
+      puntuacion: 4,
+      comentario: 'Muy recomendable',
+    });
 
     expect(resultado.creada).toBe(true);
 
@@ -120,13 +114,9 @@ describe('crear una valoración', () => {
   });
 
   test('el comentario es opcional: sin él se guarda como null', async () => {
-    const resultado = await valorarExperiencia(
-      1,
-      10,
-      {
-        puntuacion: 3,
-      }
-    );
+    const resultado = await valorarExperiencia(1, 10, {
+      puntuacion: 3,
+    });
 
     expect(resultado.creada).toBe(true);
 
@@ -141,24 +131,18 @@ describe('crear una valoración', () => {
 
 describe('modificar una valoración', () => {
   test('si ya la había valorado, se actualiza la existente con los nuevos datos y no se crea otra', async () => {
-    valoracionRepository.guardar.mockImplementation(
-      async (datos) => ({
-        valoracion: {
-          id: 50,
-          ...datos,
-        },
-        creada: false,
-      })
-    );
+    valoracionRepository.guardar.mockImplementation(async (datos) => ({
+      valoracion: {
+        id: 50,
+        ...datos,
+      },
+      creada: false,
+    }));
 
-    const resultado = await valorarExperiencia(
-      1,
-      10,
-      {
-        puntuacion: 2,
-        comentario: 'Ha empeorado',
-      }
-    );
+    const resultado = await valorarExperiencia(1, 10, {
+      puntuacion: 2,
+      comentario: 'Ha empeorado',
+    });
 
     expect(resultado.creada).toBe(false);
 
@@ -180,20 +164,11 @@ describe('modificar una valoración', () => {
 });
 
 describe('la puntuación es un entero del 1 al 5', () => {
-  test.each([1, 5])(
-    'acepta los límites del rango (%p)',
-    async (puntuacion) => {
-      await expect(
-        valorarExperiencia(
-          1,
-          10,
-          { puntuacion }
-        )
-      ).resolves.toMatchObject({
-        creada: true,
-      });
-    }
-  );
+  test.each([1, 5])('acepta los límites del rango (%p)', async (puntuacion) => {
+    await expect(valorarExperiencia(1, 10, { puntuacion })).resolves.toMatchObject({
+      creada: true,
+    });
+  });
 
   test.each([
     ['por debajo del rango', 0],
@@ -201,46 +176,30 @@ describe('la puntuación es un entero del 1 al 5', () => {
     ['decimal', 4.5],
     ['texto', '4'],
     ['ausente', undefined],
-  ])(
-    'rechaza una puntuación %s con 400 y no guarda nada',
-    async (_caso, puntuacion) => {
-      await expect(
-        valorarExperiencia(
-          1,
-          10,
-          { puntuacion }
-        )
-      ).rejects.toMatchObject({
-        status: 400,
-      });
+  ])('rechaza una puntuación %s con 400 y no guarda nada', async (_caso, puntuacion) => {
+    await expect(valorarExperiencia(1, 10, { puntuacion })).rejects.toMatchObject({
+      status: 400,
+    });
 
-      expect(valoracionRepository.guardar).not.toHaveBeenCalled();
-    }
-  );
+    expect(valoracionRepository.guardar).not.toHaveBeenCalled();
+  });
 });
 
 describe('el comentario, si se envía, es texto', () => {
-  test.each([
-    [123],
-    [{ texto: 'hola' }],
-  ])(
+  test.each([[123], [{ texto: 'hola' }]])(
     'rechaza un comentario que no es texto (%p) con 400',
     async (comentario) => {
       await expect(
-        valorarExperiencia(
-          1,
-          10,
-          {
-            puntuacion: 4,
-            comentario,
-          }
-        )
+        valorarExperiencia(1, 10, {
+          puntuacion: 4,
+          comentario,
+        }),
       ).rejects.toMatchObject({
         status: 400,
       });
 
       expect(valoracionRepository.guardar).not.toHaveBeenCalled();
-    }
+    },
   );
 });
 
@@ -251,8 +210,12 @@ describe('el comentario tiene como máximo 1000 caracteres y se guarda limpio', 
     await valorarExperiencia(1, 10, { puntuacion: 4, comentario: 'a'.repeat(1000) });
     expect(guardado()).toHaveLength(1000);
 
-    await expect(valorarExperiencia(1, 10, { puntuacion: 4, comentario: 'a'.repeat(1001) }))
-      .rejects.toMatchObject({ status: 400, message: 'El comentario no puede superar los 1000 caracteres' });
+    await expect(
+      valorarExperiencia(1, 10, { puntuacion: 4, comentario: 'a'.repeat(1001) }),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: 'El comentario no puede superar los 1000 caracteres',
+    });
   });
 
   test('se guarda sin los espacios de los extremos', async () => {
@@ -276,15 +239,8 @@ describe('el comentario tiene como máximo 1000 caracteres y se guarda limpio', 
 });
 
 describe('quién puede valorar', () => {
-
   test('un identificador de experiencia no válido responde 400', async () => {
-    await expect(
-      valorarExperiencia(
-        1,
-        NaN,
-        { puntuacion: 4 }
-      )
-    ).rejects.toMatchObject({
+    await expect(valorarExperiencia(1, NaN, { puntuacion: 4 })).rejects.toMatchObject({
       status: 400,
     });
 
@@ -292,13 +248,7 @@ describe('quién puede valorar', () => {
   });
 
   test('una experiencia inexistente responde 404', async () => {
-    await expect(
-      valorarExperiencia(
-        1,
-        999,
-        { puntuacion: 4 }
-      )
-    ).rejects.toMatchObject({
+    await expect(valorarExperiencia(1, 999, { puntuacion: 4 })).rejects.toMatchObject({
       status: 404,
       message: 'Contenido no disponible',
     });
@@ -307,13 +257,7 @@ describe('quién puede valorar', () => {
   });
 
   test('una experiencia privada de otro usuario responde 404, igual que si no existiera', async () => {
-    await expect(
-      valorarExperiencia(
-        1,
-        11,
-        { puntuacion: 4 }
-      )
-    ).rejects.toMatchObject({
+    await expect(valorarExperiencia(1, 11, { puntuacion: 4 })).rejects.toMatchObject({
       status: 404,
       message: 'Contenido no disponible',
     });
@@ -322,54 +266,30 @@ describe('quién puede valorar', () => {
   });
 
   test('una experiencia de amigos sin ser amigos del autor responde 404', async () => {
-    await expect(
-      valorarExperiencia(
-        1,
-        12,
-        { puntuacion: 4 }
-      )
-    ).rejects.toMatchObject({
+    await expect(valorarExperiencia(1, 12, { puntuacion: 4 })).rejects.toMatchObject({
       status: 404,
     });
 
-    expect(
-      amistadService.sonAmigos
-    ).toHaveBeenCalledWith(1, 2);
+    expect(amistadService.sonAmigos).toHaveBeenCalledWith(1, 2);
 
-    expect(
-      valoracionRepository.guardar
-    ).not.toHaveBeenCalled();
+    expect(valoracionRepository.guardar).not.toHaveBeenCalled();
   });
 
   test('una experiencia de amigos siendo amigo del autor sí se puede valorar', async () => {
     amistadService.sonAmigos.mockResolvedValue(true);
 
-    await expect(
-      valorarExperiencia(
-        1,
-        12,
-        { puntuacion: 4 }
-      )
-    ).resolves.toMatchObject({
+    await expect(valorarExperiencia(1, 12, { puntuacion: 4 })).resolves.toMatchObject({
       creada: true,
     });
   });
 
   test('el autor no puede valorar su propia experiencia: 403', async () => {
-    await expect(
-      valorarExperiencia(
-        2,
-        10,
-        { puntuacion: 5 }
-      )
-    ).rejects.toMatchObject({
+    await expect(valorarExperiencia(2, 10, { puntuacion: 5 })).rejects.toMatchObject({
       status: 403,
       message: 'No puedes valorar tu propio plan',
     });
 
-    expect(
-      valoracionRepository.guardar
-    ).not.toHaveBeenCalled();
+    expect(valoracionRepository.guardar).not.toHaveBeenCalled();
   });
 });
 
@@ -384,24 +304,44 @@ describe('mi valoración - CS-63', () => {
     expect(valoracionRepository.obtenerPorUsuarioYExperiencia).toHaveBeenCalledWith(1, 10);
   });
 
-  test.each([[999, 'inexistente'], [11, 'privada de otro']])('una experiencia %s (%s) responde 404', async (id) => {
-    await expect(obtenerMiValoracion(1, id)).rejects.toMatchObject({ status: 404, message: 'Contenido no disponible' });
+  test.each([
+    [999, 'inexistente'],
+    [11, 'privada de otro'],
+  ])('una experiencia %s (%s) responde 404', async (id) => {
+    await expect(obtenerMiValoracion(1, id)).rejects.toMatchObject({
+      status: 404,
+      message: 'Contenido no disponible',
+    });
     expect(valoracionRepository.obtenerPorUsuarioYExperiencia).not.toHaveBeenCalled();
   });
 });
 
 describe.each([
-  ['todas las valoraciones - CS-63', listarValoraciones, 'listar', (despuesDe, cantidad) => [10, despuesDe, cantidad]],
-  ['valoraciones de amigos y seguidores - CS-48', listarValoracionesRelacionadas, 'listarDeRelacionados', (despuesDe, cantidad) => [10, 1, despuesDe, cantidad]],
+  [
+    'todas las valoraciones - CS-63',
+    listarValoraciones,
+    'listar',
+    (despuesDe, cantidad) => [10, despuesDe, cantidad],
+  ],
+  [
+    'valoraciones de amigos y seguidores - CS-48',
+    listarValoracionesRelacionadas,
+    'listarDeRelacionados',
+    (despuesDe, cantidad) => [10, 1, despuesDe, cantidad],
+  ],
 ])('%s', (_nombre, listarFn, metodo, argumentos) => {
   test('pide al repositorio una fila de más desde el cursor y devuelve la página y el siguiente', async () => {
     // El repositorio devuelve cada valoración con su autor; sin foto, la API da la de por defecto
     const fila = (id) => ({ id, usuario: { id: 3, nombreUsuario: 'carlos', foto: null } });
-    const conFoto = (id) => ({ id, usuario: { id: 3, nombreUsuario: 'carlos', foto: FOTO_POR_DEFECTO } });
+    const conFoto = (id) => ({
+      id,
+      usuario: { id: 3, nombreUsuario: 'carlos', foto: FOTO_POR_DEFECTO },
+    });
     valoracionRepository[metodo].mockResolvedValue([fila(9), fila(8), fila(7)]);
 
     await expect(listarFn(1, 10, { despuesDe: '40', limite: '2' })).resolves.toEqual({
-      valoraciones: [conFoto(9), conFoto(8)], siguiente: 8,
+      valoraciones: [conFoto(9), conFoto(8)],
+      siguiente: 8,
     });
     expect(valoracionRepository[metodo]).toHaveBeenCalledWith(...argumentos(40, 3));
   });
@@ -411,14 +351,19 @@ describe.each([
     expect(valoracionRepository[metodo]).toHaveBeenCalledWith(...argumentos(null, 11));
   });
 
-  test.each([[999], [11], [12]])('la experiencia %i (inexistente o no visible) responde 404', async (id) => {
-    await expect(listarFn(1, id, {})).rejects.toMatchObject({ status: 404, message: 'Contenido no disponible' });
-    expect(valoracionRepository[metodo]).not.toHaveBeenCalled();
-  });
+  test.each([[999], [11], [12]])(
+    'la experiencia %i (inexistente o no visible) responde 404',
+    async (id) => {
+      await expect(listarFn(1, id, {})).rejects.toMatchObject({
+        status: 404,
+        message: 'Contenido no disponible',
+      });
+      expect(valoracionRepository[metodo]).not.toHaveBeenCalled();
+    },
+  );
 
   test('una paginación no válida responde 400 sin consultar las valoraciones', async () => {
     await expect(listarFn(1, 10, { limite: '0' })).rejects.toMatchObject({ status: 400 });
     expect(valoracionRepository[metodo]).not.toHaveBeenCalled();
   });
-
 });

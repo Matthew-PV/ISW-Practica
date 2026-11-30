@@ -4,16 +4,22 @@
 // escribir una contraseña válida.
 
 const REQUISITOS_PASSWORD = [
-  ['entre 8 y 72 caracteres', (password) => {
-    // Se cuentan bytes, como el backend: una letra con tilde o un emoji ocupan más de uno
-    const bytes = new TextEncoder().encode(password).length;
-    return bytes >= 8 && bytes <= 72;
-  }],
+  [
+    'entre 8 y 72 caracteres',
+    (password) => {
+      // Se cuentan bytes, como el backend: una letra con tilde o un emoji ocupan más de uno
+      const bytes = new TextEncoder().encode(password).length;
+      return bytes >= 8 && bytes <= 72;
+    },
+  ],
   ['al menos una mayúscula', (password) => /\p{Lu}/u.test(password)],
   ['al menos una minúscula', (password) => /\p{Ll}/u.test(password)],
   ['al menos un número', (password) => /[0-9]/.test(password)],
-  ['sin el nombre de usuario', (password, nombreUsuario) =>
-    !nombreUsuario || !password.toLowerCase().includes(nombreUsuario.toLowerCase())],
+  [
+    'sin el nombre de usuario',
+    (password, nombreUsuario) =>
+      !nombreUsuario || !password.toLowerCase().includes(nombreUsuario.toLowerCase()),
+  ],
 ];
 
 // Pinta los requisitos en `lista` (un <ul>) y los marca cada vez que cambia `campoPassword`.

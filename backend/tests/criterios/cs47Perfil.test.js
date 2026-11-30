@@ -22,7 +22,12 @@ let usuario;
 let guardado;
 
 beforeAll(async () => {
-  usuario = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', passwordHash: await bcrypt.hash('secreta123', 4) };
+  usuario = {
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
+    passwordHash: await bcrypt.hash('secreta123', 4),
+  };
 });
 
 beforeEach(() => {
@@ -68,7 +73,9 @@ test('con un nombre válido y una foto permitida, al consultar aparecen los dos'
 test('un nombre que ya usa otra persona se rechaza y al consultar sigue el anterior', async () => {
   const agente = await agenteConSesion();
 
-  const res = await agente.put('/api/perfil').send({ nombreUsuario: NOMBRE_OCUPADO, ciudad: 'Madrid' });
+  const res = await agente
+    .put('/api/perfil')
+    .send({ nombreUsuario: NOMBRE_OCUPADO, ciudad: 'Madrid' });
   const perfil = (await agente.get('/api/perfil')).body;
 
   expect(res.status).toBe(400);

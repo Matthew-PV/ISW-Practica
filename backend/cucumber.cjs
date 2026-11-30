@@ -1,6 +1,6 @@
 require('./tests/mysql-local.cjs');
 
-const informe = nombre => ['html', `reports/${nombre}.html`];
+const informe = (nombre) => ['html', `reports/${nombre}.html`];
 
 module.exports = {
   default: {

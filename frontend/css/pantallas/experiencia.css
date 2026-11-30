@@ -92,7 +92,9 @@
   stroke: var(--color-borde-campo);
   stroke-width: 1.5;
   stroke-linejoin: round;
-  transition: fill var(--duracion-corta), transform var(--duracion-corta);
+  transition:
+    fill var(--duracion-corta),
+    transform var(--duracion-corta);
 }
 
 .estrella.on {

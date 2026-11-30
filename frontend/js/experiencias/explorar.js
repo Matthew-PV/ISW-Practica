@@ -86,7 +86,12 @@ function marcarCategoria() {
 }
 
 // Los filtros de ahora, en la URL: al volver o recargar se recuperan
-const CAMPOS_EN_URL = { ciudad: campoCiudad, tarifa: campoTarifa, duracion: campoDuracion, minimo: campoMinimo };
+const CAMPOS_EN_URL = {
+  ciudad: campoCiudad,
+  tarifa: campoTarifa,
+  duracion: campoDuracion,
+  minimo: campoMinimo,
+};
 
 function guardarEnUrl() {
   const tira = parametros.get('tira');
@@ -95,7 +100,8 @@ function guardarEnUrl() {
   if (texto) nuevos.set('q', texto);
   if (categoria) nuevos.set('categoria', categoria);
   for (const momento of momentosElegidos()) nuevos.append('momento', momento);
-  if (momentosElegidos().length && menuMomentos.leerModo() === 'todos') nuevos.set('modoMomento', 'todos');
+  if (momentosElegidos().length && menuMomentos.leerModo() === 'todos')
+    nuevos.set('modoMomento', 'todos');
   for (const [nombre, campo] of Object.entries(CAMPOS_EN_URL)) {
     // En «mi ciudad», «todas las ciudades» también hay que recordarlo
     if (campo.value || (nombre === 'ciudad' && tira === 'ciudad')) nuevos.set(nombre, campo.value);
@@ -106,7 +112,11 @@ function guardarEnUrl() {
   actualizarLimpiar();
   titularPorCiudad();
   const consulta = nuevos.toString();
-  window.history.replaceState(window.history.state, '', `${window.location.pathname}${consulta ? `?${consulta}` : ''}`);
+  window.history.replaceState(
+    window.history.state,
+    '',
+    `${window.location.pathname}${consulta ? `?${consulta}` : ''}`,
+  );
 }
 
 // CS-74: el nombre de la ciudad elegida en el desplegable, o null con «Todas»
@@ -118,17 +128,24 @@ function nombreCiudadElegida() {
 function titularPorCiudad() {
   if (TITULOS_TIRA[parametros.get('tira')] || texto) return;
   const ciudad = nombreCiudadElegida();
-  document.getElementById('titulo-explorar').textContent = ciudad ? `Planes en ${ciudad}` : 'Explorar';
+  document.getElementById('titulo-explorar').textContent = ciudad
+    ? `Planes en ${ciudad}`
+    : 'Explorar';
 }
 
 // CS-74: si la ciudad es el único filtro, el aviso de vacío la nombra
 function explicarVacio() {
-  const otrosFiltros = texto || categoria || campoAmigos.checked || momentosElegidos().length
-    || Object.values(CAMPOS_EN_URL).some((campo) => campo !== campoCiudad && campo.value);
+  const otrosFiltros =
+    texto ||
+    categoria ||
+    campoAmigos.checked ||
+    momentosElegidos().length ||
+    Object.values(CAMPOS_EN_URL).some((campo) => campo !== campoCiudad && campo.value);
   const ciudad = nombreCiudadElegida();
-  avisoVacio.textContent = ciudad && !otrosFiltros
-    ? `Todavía no hay planes en ${ciudad}.`
-    : 'No hay planes con estos filtros.';
+  avisoVacio.textContent =
+    ciudad && !otrosFiltros
+      ? `Todavía no hay planes en ${ciudad}.`
+      : 'No hay planes con estos filtros.';
 }
 
 // CS-74: la ciudad de la URL no está en el catálogo. No se piden planes, que serían de otras ciudades;
@@ -143,7 +160,11 @@ function avisarCiudadDesconocida() {
 
 // «Limpiar filtros» solo aparece si hay alguno puesto
 function actualizarLimpiar() {
-  const hay = categoria || campoAmigos.checked || momentosElegidos().length || Object.values(CAMPOS_EN_URL).some((campo) => campo.value);
+  const hay =
+    categoria ||
+    campoAmigos.checked ||
+    momentosElegidos().length ||
+    Object.values(CAMPOS_EN_URL).some((campo) => campo.value);
   botonLimpiar.classList.toggle('d-none', !hay);
 }
 
@@ -194,7 +215,9 @@ function pintarOpciones({ categorias, momentos }) {
   }
   menuMomentos = crearMenuMomentos(raizMomentos, { momentos, vacio: 'Cualquiera', conModo: true });
   // El botón se lee con su etiqueta: «Momento adecuado, Cualquiera»
-  document.getElementById('filtro-momento-boton').setAttribute('aria-labelledby', 'etiqueta-momento filtro-momento-boton');
+  document
+    .getElementById('filtro-momento-boton')
+    .setAttribute('aria-labelledby', 'etiqueta-momento filtro-momento-boton');
 }
 
 for (const campo of [...Object.values(CAMPOS_EN_URL), campoAmigos, raizMomentos]) {
@@ -232,9 +255,13 @@ async function iniciar() {
     document.getElementById('titulo-explorar').textContent = TITULOS_TIRA[tira][0];
     document.getElementById('subtitulo-explorar').textContent = TITULOS_TIRA[tira][1];
   }
-  campoAmigos.checked = parametros.has('amigos') ? parametros.get('amigos') === 'true' : tira === 'amigos';
+  campoAmigos.checked = parametros.has('amigos')
+    ? parametros.get('amigos') === 'true'
+    : tira === 'amigos';
   // Los planes no esperan a las opciones, salvo que haga falta alguna para saber qué filtrar
-  const esperaOpciones = tira === 'ciudad' || ['categoria', 'momento', 'ciudad'].some((nombre) => parametros.has(nombre));
+  const esperaOpciones =
+    tira === 'ciudad' ||
+    ['categoria', 'momento', 'ciudad'].some((nombre) => parametros.has(nombre));
   categoria = parametros.get('categoria') ?? '';
   for (const nombre of ['tarifa', 'duracion', 'minimo']) {
     if (parametros.has(nombre)) CAMPOS_EN_URL[nombre].value = parametros.get(nombre);
@@ -254,11 +281,13 @@ async function iniciar() {
     api('/ciudades').catch(() => []),
   ]);
   pintarOpciones(opciones);
-  campoCiudad.append(...ciudades.map((ciudad) => {
-    const opcion = crearOpcion(ciudad.id, `${ciudad.nombre} (${ciudad.pais})`);
-    opcion.dataset.nombre = ciudad.nombre;
-    return opcion;
-  }));
+  campoCiudad.append(
+    ...ciudades.map((ciudad) => {
+      const opcion = crearOpcion(ciudad.id, `${ciudad.nombre} (${ciudad.pais})`);
+      opcion.dataset.nombre = ciudad.nombre;
+      return opcion;
+    }),
+  );
   marcarCategoria();
 
   if (!esperaOpciones) return;

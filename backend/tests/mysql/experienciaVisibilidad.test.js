@@ -36,7 +36,9 @@ afterAll(async () => {
 
 async function agente(usuario) {
   const cliente = request.agent(app);
-  const login = await cliente.post('/api/auth/login').send({ email: usuario.email, password: 'secreta123' });
+  const login = await cliente
+    .post('/api/auth/login')
+    .send({ email: usuario.email, password: 'secreta123' });
   expect(login.status).toBe(200);
   return cliente;
 }
@@ -44,7 +46,10 @@ async function agente(usuario) {
 test('la visibilidad se guarda al crear y al editar, se conserva al recargar y decide quién la ve', async () => {
   const [clienteAutor, clienteOtro] = await Promise.all([agente(autor), agente(otro)]);
   const creada = await clienteAutor.post('/api/experiencias').send({
-    titulo: 'Ruta privada', descripcion: 'Solo para mí', ciudadId: ciudad.id, visibilidad: 'PRIVADA',
+    titulo: 'Ruta privada',
+    descripcion: 'Solo para mí',
+    ciudadId: ciudad.id,
+    visibilidad: 'PRIVADA',
   });
   expect(creada.status).toBe(201);
   const ruta = `/api/experiencias/${creada.body.id}`;
@@ -63,7 +68,9 @@ test('la visibilidad se guarda al crear y al editar, se conserva al recargar y d
   expect((await clienteOtro.get(ruta)).status).toBe(404);
   await prisma.amistad.create({
     data: {
-      solicitanteId: autor.id, destinatarioId: otro.id, estado: 'ACEPTADA',
+      solicitanteId: autor.id,
+      destinatarioId: otro.id,
+      estado: 'ACEPTADA',
       parejaClave: `${Math.min(autor.id, otro.id)}-${Math.max(autor.id, otro.id)}`,
     },
   });

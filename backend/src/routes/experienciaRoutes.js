@@ -23,7 +23,9 @@ router.get('/', requiereSesion, async (req, res) => {
     res.json(await experienciaService.buscar(req.session.usuarioId, req.query));
     return;
   }
-  res.json(await experienciaService.listarDeAutor(req.session.usuarioId, autor, { despuesDe, limite }));
+  res.json(
+    await experienciaService.listarDeAutor(req.session.usuarioId, autor, { despuesDe, limite }),
+  );
 });
 
 // GET /api/experiencias/opciones → experienciaService.listarOpciones
@@ -39,7 +41,7 @@ router.get('/:id', requiereSesion, async (req, res) => {
   const experienciaId = idDeUrl(req.params.id);
   const experiencia = await experienciaService.obtenerExperiencia(
     req.session.usuarioId,
-    experienciaId
+    experienciaId,
   );
   res.json(experiencia);
 });
@@ -63,7 +65,7 @@ router.patch('/:id', requiereSesion, async (req, res) => {
   const experiencia = await experienciaService.editarExperiencia(
     req.session.usuarioId,
     experienciaId,
-    req.body
+    req.body,
   );
 
   res.status(200).json(experiencia);

@@ -36,7 +36,8 @@ function activarPestanas(lista) {
     pestana.addEventListener('keydown', (e) => {
       let destino;
       if (e.key === 'ArrowRight') destino = pestanas[(i + 1) % pestanas.length];
-      else if (e.key === 'ArrowLeft') destino = pestanas[(i - 1 + pestanas.length) % pestanas.length];
+      else if (e.key === 'ArrowLeft')
+        destino = pestanas[(i - 1 + pestanas.length) % pestanas.length];
       else if (e.key === 'Home') destino = pestanas[0];
       else if (e.key === 'End') destino = pestanas[pestanas.length - 1];
       if (destino) {

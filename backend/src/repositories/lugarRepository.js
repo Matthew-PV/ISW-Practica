@@ -2,15 +2,18 @@
 // Capa: repositorios (repositories).
 const catalogo = require('../../data/lugares-madrid.json');
 
-const normalizar = (texto) => texto
-  .normalize('NFD')
-  .replace(/\p{Diacritic}/gu, '')
-  .toLowerCase();
+const normalizar = (texto) =>
+  texto
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
 
 function perteneceACiudad(ciudad) {
   if (!ciudad || typeof ciudad.nombre !== 'string' || typeof ciudad.pais !== 'string') return false;
-  return normalizar(ciudad.nombre) === normalizar(catalogo.ciudad.nombre)
-    && normalizar(ciudad.pais) === normalizar(catalogo.ciudad.pais);
+  return (
+    normalizar(ciudad.nombre) === normalizar(catalogo.ciudad.nombre) &&
+    normalizar(ciudad.pais) === normalizar(catalogo.ciudad.pais)
+  );
 }
 
 function buscarPorProveedorIds(proveedorIds) {

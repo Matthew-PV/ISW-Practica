@@ -32,18 +32,17 @@ async function agenteConSesion() {
   return agente;
 }
 
-test.each([
-  '/api/perfil/resumen',
-  '/api/perfil/amigos',
-  '/api/perfil/seguidores',
-])('sin sesión, %s responde 401', async (ruta) => {
-  const res = await request(app).get(ruta);
+test.each(['/api/perfil/resumen', '/api/perfil/amigos', '/api/perfil/seguidores'])(
+  'sin sesión, %s responde 401',
+  async (ruta) => {
+    const res = await request(app).get(ruta);
 
-  expect(res.status).toBe(401);
-  expect(perfilService.obtenerResumenRelaciones).not.toHaveBeenCalled();
-  expect(perfilService.listarAmigosPropios).not.toHaveBeenCalled();
-  expect(perfilService.listarSeguidoresPropios).not.toHaveBeenCalled();
-});
+    expect(res.status).toBe(401);
+    expect(perfilService.obtenerResumenRelaciones).not.toHaveBeenCalled();
+    expect(perfilService.listarAmigosPropios).not.toHaveBeenCalled();
+    expect(perfilService.listarSeguidoresPropios).not.toHaveBeenCalled();
+  },
+);
 
 test('el resumen devuelve los contadores del usuario de la sesión', async () => {
   perfilService.obtenerResumenRelaciones.mockResolvedValue({ amigos: 2, seguidores: 5 });
@@ -64,7 +63,10 @@ test('los amigos se piden con el cursor y el límite de la dirección', async ()
 
   expect(res.status).toBe(200);
   expect(res.body).toEqual(PAGINA_AMIGOS);
-  expect(perfilService.listarAmigosPropios).toHaveBeenCalledWith(1, { despuesDe: '57', limite: '10' });
+  expect(perfilService.listarAmigosPropios).toHaveBeenCalledWith(1, {
+    despuesDe: '57',
+    limite: '10',
+  });
 });
 
 test('sin cursor ni límite, el servicio decide los valores por defecto', async () => {
@@ -74,7 +76,10 @@ test('sin cursor ni límite, el servicio decide los valores por defecto', async 
   const res = await agente.get('/api/perfil/amigos');
 
   expect(res.status).toBe(200);
-  expect(perfilService.listarAmigosPropios).toHaveBeenCalledWith(1, { despuesDe: undefined, limite: undefined });
+  expect(perfilService.listarAmigosPropios).toHaveBeenCalledWith(1, {
+    despuesDe: undefined,
+    limite: undefined,
+  });
 });
 
 test('los seguidores se piden con el cursor y el límite de la dirección', async () => {
@@ -85,11 +90,16 @@ test('los seguidores se piden con el cursor y el límite de la dirección', asyn
 
   expect(res.status).toBe(200);
   expect(res.body).toEqual(PAGINA_SEGUIDORES);
-  expect(perfilService.listarSeguidoresPropios).toHaveBeenCalledWith(1, { despuesDe: '3', limite: '20' });
+  expect(perfilService.listarSeguidoresPropios).toHaveBeenCalledWith(1, {
+    despuesDe: '3',
+    limite: '20',
+  });
 });
 
 test('si la paginación no es válida responde 400 con el mensaje del servicio', async () => {
-  perfilService.listarAmigosPropios.mockRejectedValue(crearError('La paginación no es válida', 400));
+  perfilService.listarAmigosPropios.mockRejectedValue(
+    crearError('La paginación no es válida', 400),
+  );
   const agente = await agenteConSesion();
 
   const res = await agente.get('/api/perfil/amigos?despuesDe=0');

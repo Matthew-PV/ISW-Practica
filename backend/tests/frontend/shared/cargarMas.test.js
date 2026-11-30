@@ -18,7 +18,9 @@ test('listaConCargarMas: una respuesta anterior a reiniciar no se pinta', async 
   const pedir = () => new Promise((resolve) => pendientes.push(resolve));
   const lista = document.getElementById('lista');
   const { cargar, reiniciar } = window.listaConCargarMas({
-    lista, botonMas: document.getElementById('mas'), pedir,
+    lista,
+    botonMas: document.getElementById('mas'),
+    pedir,
     crear: (e) => Object.assign(document.createElement('li'), { textContent: e.nombre }),
     alFallar: () => {},
   });
@@ -34,7 +36,9 @@ test('listaConCargarMas: una respuesta anterior a reiniciar no se pinta', async 
 });
 
 test('api: la petición lleva un plazo máximo', async () => {
-  const fetch = global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+  const fetch = (global.fetch = jest
+    .fn()
+    .mockResolvedValue({ ok: true, status: 200, json: async () => ({}) }));
 
   await window.api('/auth/yo');
 
@@ -42,7 +46,9 @@ test('api: la petición lleva un plazo máximo', async () => {
 });
 
 test('api: si quien llama pasa su propia señal, se respeta', async () => {
-  const fetch = global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+  const fetch = (global.fetch = jest
+    .fn()
+    .mockResolvedValue({ ok: true, status: 200, json: async () => ({}) }));
   const control = new AbortController();
 
   await window.api('/auth/yo', { signal: control.signal });
@@ -54,11 +60,16 @@ test('api: el plazo también cubre la lectura del cuerpo', async () => {
   jest.useFakeTimers();
   try {
     // Cabeceras recibidas, pero el cuerpo no llega nunca salvo que la petición se aborte
-    global.fetch = jest.fn((url, { signal }) => Promise.resolve({
-      ok: true,
-      status: 200,
-      json: () => new Promise((_, rechazar) => signal.addEventListener('abort', () => rechazar(new Error('abortada')))),
-    }));
+    global.fetch = jest.fn((url, { signal }) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          new Promise((_, rechazar) =>
+            signal.addEventListener('abort', () => rechazar(new Error('abortada'))),
+          ),
+      }),
+    );
 
     const llamada = window.api('/auth/yo');
     const resultado = expect(llamada).rejects.toThrow();
@@ -76,7 +87,10 @@ test('listaConCargarMas: mientras llega la primera página hay huecos de carga y
   const lista = document.getElementById('lista');
   const vacio = document.getElementById('vacio');
   const { reiniciar } = window.listaConCargarMas({
-    lista, vacio, botonMas: document.getElementById('mas'), alFallar: () => {},
+    lista,
+    vacio,
+    botonMas: document.getElementById('mas'),
+    alFallar: () => {},
     pedir: () => new Promise((resolve, reject) => pendientes.push({ resolve, reject })),
     crear: () => document.createElement('li'),
   });

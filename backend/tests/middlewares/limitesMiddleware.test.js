@@ -8,7 +8,8 @@ const usuarioRepository = require('../../src/repositories/usuarioRepository');
 
 test('el login fallido 11 veces seguidas responde 429', async () => {
   usuarioRepository.buscarPorEmail.mockResolvedValue(null);
-  const intento = () => request(app).post('/api/auth/login').send({ email: 'ana@ejemplo.com', password: 'mala1234' });
+  const intento = () =>
+    request(app).post('/api/auth/login').send({ email: 'ana@ejemplo.com', password: 'mala1234' });
 
   for (let i = 0; i < 10; i++) {
     expect((await intento()).status).toBe(401);

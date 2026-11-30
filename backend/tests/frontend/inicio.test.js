@@ -6,15 +6,23 @@
 const { leer, cargarScripts } = require('../helpers/pantalla');
 
 const HTML = leer('/paginas/cuenta/bienvenida.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/planes.js', 'js/cuenta/bienvenida.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/planes.js',
+  'js/cuenta/bienvenida.js',
+];
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const terminar = () => new Promise((r) => setTimeout(r, 0));
 
 async function abrir(rutas) {
   document.documentElement.innerHTML = HTML;
-  window.fetch = jest.fn((ruta) => (rutas[ruta] ? rutas[ruta]() : respuesta(404, { error: 'No encontrado' })));
+  window.fetch = jest.fn((ruta) =>
+    rutas[ruta] ? rutas[ruta]() : respuesta(404, { error: 'No encontrado' }),
+  );
   cargarScripts(SCRIPTS);
   await terminar();
   await terminar();
@@ -26,20 +34,35 @@ test('saluda por el nombre y no muestra los planes del usuario', async () => {
   await abrir({ ...SESION, '/api/perfil': () => respuesta(200, { ciudad: 'Sevilla' }) });
 
   expect($('#nombre-usuario').textContent).toBe('ana');
-  expect(window.fetch.mock.calls.map(([ruta]) => ruta)).not.toContain('/api/experiencias?autor=ana');
+  expect(window.fetch.mock.calls.map(([ruta]) => ruta)).not.toContain(
+    '/api/experiencias?autor=ana',
+  );
 });
 
 const plan = (id, extra = {}) => ({
-  id, titulo: `Plan ${id}`, descripcion: 'Descripción', tipo: 'Gastronomía', visibilidad: 'PUBLICA',
-  ciudad: { id: 3, nombre: 'Sevilla', pais: 'España' }, autor: { id: 2, nombreUsuario: 'lucia', foto: null }, ...extra,
+  id,
+  titulo: `Plan ${id}`,
+  descripcion: 'Descripción',
+  tipo: 'Gastronomía',
+  visibilidad: 'PUBLICA',
+  ciudad: { id: 3, nombre: 'Sevilla', pais: 'España' },
+  autor: { id: 2, nombreUsuario: 'lucia', foto: null },
+  ...extra,
 });
-const lista = (...planes) => () => respuesta(200, { experiencias: planes, siguiente: null });
+const lista =
+  (...planes) =>
+  () =>
+    respuesta(200, { experiencias: planes, siguiente: null });
 
 // Rutas de una sesión con perfil en Sevilla y una tira con planes en cada petición
 const rutasBase = (extra = {}) => ({
   ...SESION,
   '/api/perfil': () => respuesta(200, { ciudad: 'Sevilla' }),
-  '/api/ciudades': () => respuesta(200, [{ id: 1, nombre: 'Madrid', pais: 'España' }, { id: 3, nombre: 'Sevilla', pais: 'España' }]),
+  '/api/ciudades': () =>
+    respuesta(200, [
+      { id: 1, nombre: 'Madrid', pais: 'España' },
+      { id: 3, nombre: 'Sevilla', pais: 'España' },
+    ]),
   '/api/experiencias?ciudadId=3&limite=8': lista(plan(1), plan(2)),
   '/api/experiencias?limite=8': lista(plan(3)),
   '/api/experiencias?amigos=true&limite=8': lista(plan(4)),
@@ -60,10 +83,18 @@ test('muestra tres tiras con planes reales y un «Ver más» al explorador', asy
 });
 
 test('cada tarjeta abre el detalle de su plan y muestra su ciudad real', async () => {
-  await abrir(rutasBase({ '/api/experiencias?limite=8': lista(plan(7, { ciudad: { id: 9, nombre: 'Viena', pais: 'Austria' } })) }));
+  await abrir(
+    rutasBase({
+      '/api/experiencias?limite=8': lista(
+        plan(7, { ciudad: { id: 9, nombre: 'Viena', pais: 'Austria' } }),
+      ),
+    }),
+  );
 
   const tarjeta = document.querySelectorAll('.tira')[1].querySelector('.tarjeta-plan');
-  expect(tarjeta.querySelector('a.stretched-link').getAttribute('href')).toBe('/paginas/experiencias/experiencia.html?id=7');
+  expect(tarjeta.querySelector('a.stretched-link').getAttribute('href')).toBe(
+    '/paginas/experiencias/experiencia.html?id=7',
+  );
   expect(tarjeta.textContent).toContain('Viena');
   expect(tarjeta.textContent).toContain('lucia');
   expect(document.body.textContent).not.toContain('Tapas por La Latina');
@@ -84,7 +115,9 @@ test('la tira de la ciudad lleva la ciudad del perfil debajo del título y pide 
   await abrir(rutasBase());
 
   expect($('.tira .tira-subtitulo').textContent).toBe('Sevilla');
-  expect(window.fetch.mock.calls.map(([ruta]) => ruta)).toContain('/api/experiencias?ciudadId=3&limite=8');
+  expect(window.fetch.mock.calls.map(([ruta]) => ruta)).toContain(
+    '/api/experiencias?ciudadId=3&limite=8',
+  );
 });
 
 test('encuentra la ciudad del perfil aunque difieran las mayúsculas y los acentos', async () => {
@@ -99,14 +132,18 @@ test('sin ciudad en el perfil, la tira de la ciudad pide indicarla y no inventa 
   const tira = $('.tira');
   expect(tira.querySelectorAll('.tarjeta-plan')).toHaveLength(0);
   expect(tira.querySelector('.tira-vacia').textContent).toContain('perfil');
-  expect(window.fetch.mock.calls.map(([ruta]) => ruta).filter((r) => r.includes('ciudadId'))).toHaveLength(0);
+  expect(
+    window.fetch.mock.calls.map(([ruta]) => ruta).filter((r) => r.includes('ciudadId')),
+  ).toHaveLength(0);
 });
 
 test('una tira sin planes lo dice, y si una tira falla las demás se siguen viendo', async () => {
-  await abrir(rutasBase({
-    '/api/experiencias?amigos=true&limite=8': lista(),
-    '/api/experiencias?limite=8': () => respuesta(500, { error: 'fallo' }),
-  }));
+  await abrir(
+    rutasBase({
+      '/api/experiencias?amigos=true&limite=8': lista(),
+      '/api/experiencias?limite=8': () => respuesta(500, { error: 'fallo' }),
+    }),
+  );
 
   const tiras = [...document.querySelectorAll('.tira')];
   expect(tiras[2].querySelector('.tira-vacia').textContent).toMatch(/amigos/);
@@ -116,11 +153,19 @@ test('una tira sin planes lo dice, y si una tira falla las demás se siguen vien
 
 test('sin sesión vuelve al inicio de sesión', async () => {
   const locationReal = window.location;
-  Object.defineProperty(window, 'location', { value: { search: '', href: '' }, configurable: true, writable: true });
+  Object.defineProperty(window, 'location', {
+    value: { search: '', href: '' },
+    configurable: true,
+    writable: true,
+  });
   await abrir({ '/api/auth/yo': () => respuesta(401, { error: 'No autenticado' }) });
 
   expect(window.location.href).toBe('/paginas/acceso/iniciar-sesion.html');
-  Object.defineProperty(window, 'location', { value: locationReal, configurable: true, writable: true });
+  Object.defineProperty(window, 'location', {
+    value: locationReal,
+    configurable: true,
+    writable: true,
+  });
 });
 
 test('pinta los tres encabezados con huecos antes de que respondan los planes', async () => {
@@ -133,7 +178,9 @@ test('pinta los tres encabezados con huecos antes de que respondan los planes', 
 });
 
 test('una tira que falla no dice que está vacía y se puede reintentar', async () => {
-  await abrir(rutasBase({ '/api/experiencias?limite=8': () => respuesta(500, { error: 'fallo' }) }));
+  await abrir(
+    rutasBase({ '/api/experiencias?limite=8': () => respuesta(500, { error: 'fallo' }) }),
+  );
 
   const tira = document.querySelectorAll('.tira')[1];
   expect(tira.textContent).toContain('No se han podido cargar');
@@ -147,5 +194,8 @@ test('una tira vacía ofrece el siguiente paso y no muestra «Ver más»', async
 
   const tira = document.querySelectorAll('.tira')[2];
   expect(tira.querySelector('.tira-ver-mas').hidden).toBe(true);
-  expect(tira.querySelector('a[href="/paginas/experiencias/explorar.html?pestana=pestana-personas"]').textContent).toBe('Buscar personas');
+  expect(
+    tira.querySelector('a[href="/paginas/experiencias/explorar.html?pestana=pestana-personas"]')
+      .textContent,
+  ).toBe('Buscar personas');
 });

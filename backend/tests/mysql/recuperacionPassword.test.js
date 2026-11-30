@@ -16,10 +16,13 @@ jest.setTimeout(60000);
 
 const sha256 = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
 const pedirEnlace = (email) => request(app).post('/api/auth/recuperar').send({ email });
-const restablecer = (token, nueva) => request(app).post('/api/auth/restablecer').send({ token, nueva });
-const login = (password) => request(app).post('/api/auth/login').send({ email: usuario.email, password });
+const restablecer = (token, nueva) =>
+  request(app).post('/api/auth/restablecer').send({ token, nueva });
+const login = (password) =>
+  request(app).post('/api/auth/login').send({ email: usuario.email, password });
 // El token del último enlace enviado: /paginas/acceso/restablecer.html?token=<64 caracteres hexadecimales>
-const tokenEnviado = () => emailRepository.enviar.mock.calls.at(-1)[0].texto.match(/token=([0-9a-f]{64})/)[1];
+const tokenEnviado = () =>
+  emailRepository.enviar.mock.calls.at(-1)[0].texto.match(/token=([0-9a-f]{64})/)[1];
 
 beforeEach(async () => {
   emailRepository.enviar.mockClear();
@@ -90,11 +93,14 @@ test('el enlace funciona una sola vez: después el login funciona con la nueva y
 test('un enlace caducado o inventado se rechaza y no cambia nada', async () => {
   await pedirEnlace(usuario.email);
   await prisma.tokenRecuperacion.updateMany({
-    where: { usuarioId: usuario.id }, data: { caducaEn: new Date(Date.now() - 1000) },
+    where: { usuarioId: usuario.id },
+    data: { caducaEn: new Date(Date.now() - 1000) },
   });
 
   expect((await restablecer(tokenEnviado(), 'Nueva12345')).status).toBe(400);
-  expect((await restablecer(crypto.randomBytes(32).toString('hex'), 'Nueva12345')).status).toBe(400);
+  expect((await restablecer(crypto.randomBytes(32).toString('hex'), 'Nueva12345')).status).toBe(
+    400,
+  );
   expect((await login('Antigua123')).status).toBe(200);
 });
 
@@ -113,7 +119,10 @@ test('dos restablecimientos simultáneos con el mismo enlace: solo uno funciona'
   await pedirEnlace(usuario.email);
   const token = tokenEnviado();
 
-  const respuestas = await Promise.all([restablecer(token, 'Primera123'), restablecer(token, 'Segunda123')]);
+  const respuestas = await Promise.all([
+    restablecer(token, 'Primera123'),
+    restablecer(token, 'Segunda123'),
+  ]);
 
   expect(respuestas.map((respuesta) => respuesta.status).sort()).toEqual([200, 400]);
 });

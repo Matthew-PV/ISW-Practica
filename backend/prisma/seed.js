@@ -9,10 +9,14 @@ const ciudadRepository = require('../src/repositories/ciudadRepository');
 async function main() {
   try {
     const resultado = await ciudadService.cargarCatalogoInicial();
-    console.log(`Catálogo cargado: ${resultado.creadas} ciudades creadas, ` +
-      `${resultado.reutilizadas} anteriores reutilizadas y ${resultado.existentes} ya existentes.`);
+    console.log(
+      `Catálogo cargado: ${resultado.creadas} ciudades creadas, ` +
+        `${resultado.reutilizadas} anteriores reutilizadas y ${resultado.existentes} ya existentes.`,
+    );
   } catch {
-    console.error('No se ha podido cargar el catálogo. Comprueba MySQL, las migraciones y la configuración local.');
+    console.error(
+      'No se ha podido cargar el catálogo. Comprueba MySQL, las migraciones y la configuración local.',
+    );
     // Código de salida 1: indica a la terminal que el script ha fallado
     process.exitCode = 1;
   } finally {

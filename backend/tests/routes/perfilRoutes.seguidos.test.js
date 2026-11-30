@@ -44,11 +44,16 @@ test('las personas que sigo se piden con el cursor y el límite de la dirección
 
   expect(res.status).toBe(200);
   expect(res.body).toEqual(PAGINA);
-  expect(perfilService.listarSeguidosPropios).toHaveBeenCalledWith(1, { despuesDe: '57', limite: '10' });
+  expect(perfilService.listarSeguidosPropios).toHaveBeenCalledWith(1, {
+    despuesDe: '57',
+    limite: '10',
+  });
 });
 
 test('si la paginación no es válida responde 400 con el mensaje del servicio', async () => {
-  perfilService.listarSeguidosPropios.mockRejectedValue(crearError('La paginación no es válida', 400));
+  perfilService.listarSeguidosPropios.mockRejectedValue(
+    crearError('La paginación no es válida', 400),
+  );
   const agente = await agenteConSesion();
 
   const res = await agente.get('/api/perfil/seguidos?despuesDe=0');

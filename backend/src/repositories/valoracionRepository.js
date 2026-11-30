@@ -58,15 +58,19 @@ async function listar(experienciaId, despuesDe, cantidad) {
 // la enviara quien la enviara) o por quienes lo siguen, por páginas. El filtro va dentro de la
 // misma consulta, así que no hace falta cargar antes la lista de amigos y seguidores.
 async function listarDeRelacionados(experienciaId, usuarioId, despuesDe, cantidad) {
-  return listarPagina({
-    experienciaId,
-    usuario: {
-      OR: [
-        ...esAmigoDe(usuarioId),
-        { seguimientosRealizados: { some: { seguidoId: usuarioId } } },
-      ],
+  return listarPagina(
+    {
+      experienciaId,
+      usuario: {
+        OR: [
+          ...esAmigoDe(usuarioId),
+          { seguimientosRealizados: { some: { seguidoId: usuarioId } } },
+        ],
+      },
     },
-  }, despuesDe, cantidad);
+    despuesDe,
+    cantidad,
+  );
 }
 
 // CS-63: la valoración de un usuario en una experiencia, o null si todavía no la ha valorado.
@@ -80,11 +84,18 @@ async function obtenerPorUsuarioYExperiencia(usuarioId, experienciaId) {
 // { porPuntuacion: [{ puntuacion, cantidad }], comentarios } (solo las puntuaciones que aparecen).
 async function resumir(experienciaId) {
   const [grupos, comentarios] = await Promise.all([
-    prisma.valoracion.groupBy({ by: ['puntuacion'], where: { experienciaId }, _count: { _all: true } }),
+    prisma.valoracion.groupBy({
+      by: ['puntuacion'],
+      where: { experienciaId },
+      _count: { _all: true },
+    }),
     prisma.valoracion.count({ where: { experienciaId, comentario: { not: null } } }),
   ]);
   return {
-    porPuntuacion: grupos.map((grupo) => ({ puntuacion: grupo.puntuacion, cantidad: grupo._count._all })),
+    porPuntuacion: grupos.map((grupo) => ({
+      puntuacion: grupo.puntuacion,
+      cantidad: grupo._count._all,
+    })),
     comentarios,
   };
 }

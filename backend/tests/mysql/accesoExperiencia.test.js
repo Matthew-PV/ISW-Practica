@@ -21,8 +21,12 @@ beforeAll(async () => {
   ciudad = await prisma.ciudad.findFirst();
   if (!ciudad) throw new Error('No hay ciudades: ejecuta antes `npm run db:seed`');
   const passwordHash = await bcrypt.hash('secreta123', 4);
-  autor = await prisma.usuario.create({ data: { nombreUsuario: `autor_${sufijo}`, email: `autor_${sufijo}@prueba.local`, passwordHash } });
-  otro = await prisma.usuario.create({ data: { nombreUsuario: `otro_${sufijo}`, email: `otro_${sufijo}@prueba.local`, passwordHash } });
+  autor = await prisma.usuario.create({
+    data: { nombreUsuario: `autor_${sufijo}`, email: `autor_${sufijo}@prueba.local`, passwordHash },
+  });
+  otro = await prisma.usuario.create({
+    data: { nombreUsuario: `otro_${sufijo}`, email: `otro_${sufijo}@prueba.local`, passwordHash },
+  });
   clienteAutor = request.agent(app);
   clienteOtro = request.agent(app);
   await clienteAutor.post('/api/auth/login').send({ email: autor.email, password: 'secreta123' });
@@ -40,13 +44,26 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-const crearExperiencia = (visibilidad) => prisma.experiencia.create({
-  data: { titulo: `${visibilidad} ${sufijo}`, descripcion: 'Prueba de CS-30', ciudadId: ciudad.id, autorId: autor.id, visibilidad },
-});
-const verComo = async (cliente, experiencia) => (await cliente.get(`/api/experiencias/${experiencia.id}`)).status;
-const solicitudDeOtro = () => prisma.amistad.create({
-  data: { solicitanteId: otro.id, destinatarioId: autor.id, parejaClave: pareja(autor.id, otro.id) },
-});
+const crearExperiencia = (visibilidad) =>
+  prisma.experiencia.create({
+    data: {
+      titulo: `${visibilidad} ${sufijo}`,
+      descripcion: 'Prueba de CS-30',
+      ciudadId: ciudad.id,
+      autorId: autor.id,
+      visibilidad,
+    },
+  });
+const verComo = async (cliente, experiencia) =>
+  (await cliente.get(`/api/experiencias/${experiencia.id}`)).status;
+const solicitudDeOtro = () =>
+  prisma.amistad.create({
+    data: {
+      solicitanteId: otro.id,
+      destinatarioId: autor.id,
+      parejaClave: pareja(autor.id, otro.id),
+    },
+  });
 
 describe('objetivo 7: los cinco casos de acceso', () => {
   test('una pública de otro usuario: 200', async () => {
@@ -58,7 +75,9 @@ describe('objetivo 7: los cinco casos de acceso', () => {
   });
 
   test('una privada ajena: 404 «Contenido no disponible», sin ningún dato', async () => {
-    const respuesta = await clienteOtro.get(`/api/experiencias/${(await crearExperiencia('PRIVADA')).id}`);
+    const respuesta = await clienteOtro.get(
+      `/api/experiencias/${(await crearExperiencia('PRIVADA')).id}`,
+    );
 
     expect(respuesta.status).toBe(404);
     expect(respuesta.body).toEqual({ error: 'Contenido no disponible' });
@@ -83,7 +102,9 @@ describe('objetivo 8: el permiso se vuelve a comprobar en cada petición', () =>
     const experiencia = await crearExperiencia('PUBLICA');
     expect(await verComo(clienteOtro, experiencia)).toBe(200);
 
-    await clienteAutor.patch(`/api/experiencias/${experiencia.id}`).send({ visibilidad: 'PRIVADA' });
+    await clienteAutor
+      .patch(`/api/experiencias/${experiencia.id}`)
+      .send({ visibilidad: 'PRIVADA' });
 
     expect(await verComo(clienteOtro, experiencia)).toBe(404);
   });

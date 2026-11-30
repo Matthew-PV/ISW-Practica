@@ -14,11 +14,18 @@ let transporte = null;
 // Envía un email de texto plano. `{ para, asunto, texto }`.
 async function enviar({ para, asunto, texto }) {
   if (!process.env.SMTP_URL) {
-    console.log(`\n[Email no enviado: falta SMTP_URL en .env]\nPara: ${para}\nAsunto: ${asunto}\n\n${texto}\n`);
+    console.log(
+      `\n[Email no enviado: falta SMTP_URL en .env]\nPara: ${para}\nAsunto: ${asunto}\n\n${texto}\n`,
+    );
     return;
   }
   transporte ??= nodemailer.createTransport(process.env.SMTP_URL);
-  await transporte.sendMail({ from: process.env.EMAIL_REMITENTE, to: para, subject: asunto, text: texto });
+  await transporte.sendMail({
+    from: process.env.EMAIL_REMITENTE,
+    to: para,
+    subject: asunto,
+    text: texto,
+  });
 }
 
 module.exports = { enviar };

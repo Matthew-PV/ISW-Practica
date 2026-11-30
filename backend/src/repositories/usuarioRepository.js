@@ -92,4 +92,14 @@ async function actualizarPassword(id, passwordHash) {
   await prisma.usuario.update({ where: { id }, data: { passwordHash } });
 }
 
-module.exports = { crear, buscarPorEmail, buscarPorId, buscarPorNombre, obtenerPerfil, obtenerPerfilPublico, actualizarPerfil, actualizarFoto, actualizarPassword };
+module.exports = {
+  crear,
+  buscarPorEmail,
+  buscarPorId,
+  buscarPorNombre,
+  obtenerPerfil,
+  obtenerPerfilPublico,
+  actualizarPerfil,
+  actualizarFoto,
+  actualizarPassword,
+};

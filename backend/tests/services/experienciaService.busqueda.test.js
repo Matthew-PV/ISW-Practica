@@ -6,7 +6,17 @@ const experienciaRepository = require('../../src/repositories/experienciaReposit
 const { buscar } = require('../../src/services/experienciaService');
 const { FOTO_POR_DEFECTO } = require('../../src/services/shared/fotoPorDefecto');
 
-const SIN_FILTROS = { texto: null, ciudadId: null, categoria: null, momentos: [], modoMomento: 'alguno', soloAmigos: false, minimo: null, tarifaMax: null, duracionMax: null };
+const SIN_FILTROS = {
+  texto: null,
+  ciudadId: null,
+  categoria: null,
+  momentos: [],
+  modoMomento: 'alguno',
+  soloAmigos: false,
+  minimo: null,
+  tarifaMax: null,
+  duracionMax: null,
+};
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -21,18 +31,48 @@ test('sin filtros pide la primera página con una fila de más', async () => {
 
 test('pasa al repositorio los filtros ya leídos y el cursor', async () => {
   await buscar(1, {
-    texto: '  tapas ', ciudadId: '3', categoria: 'Gastronomía', momento: 'Atardecer',
-    amigos: 'true', minimo: '4', tarifaMax: '20', duracionMax: '120', despuesDe: '30', limite: '5',
+    texto: '  tapas ',
+    ciudadId: '3',
+    categoria: 'Gastronomía',
+    momento: 'Atardecer',
+    amigos: 'true',
+    minimo: '4',
+    tarifaMax: '20',
+    duracionMax: '120',
+    despuesDe: '30',
+    limite: '5',
   });
 
-  expect(experienciaRepository.buscar).toHaveBeenCalledWith(1, {
-    texto: 'tapas', ciudadId: 3, categoria: 'Gastronomía', momentos: ['Atardecer'], modoMomento: 'alguno', soloAmigos: true, minimo: 4,
-    tarifaMax: '20', duracionMax: 120,
-  }, 30, 6);
+  expect(experienciaRepository.buscar).toHaveBeenCalledWith(
+    1,
+    {
+      texto: 'tapas',
+      ciudadId: 3,
+      categoria: 'Gastronomía',
+      momentos: ['Atardecer'],
+      modoMomento: 'alguno',
+      soloAmigos: true,
+      minimo: 4,
+      tarifaMax: '20',
+      duracionMax: 120,
+    },
+    30,
+    6,
+  );
 });
 
 test('los filtros vacíos (un formulario sin rellenar) no filtran', async () => {
-  await buscar(1, { texto: '  ', ciudadId: '', categoria: '', momento: '', modoMomento: '', amigos: 'false', minimo: '', tarifaMax: '', duracionMax: '' });
+  await buscar(1, {
+    texto: '  ',
+    ciudadId: '',
+    categoria: '',
+    momento: '',
+    modoMomento: '',
+    amigos: 'false',
+    minimo: '',
+    tarifaMax: '',
+    duracionMax: '',
+  });
 
   expect(experienciaRepository.buscar).toHaveBeenCalledWith(1, SIN_FILTROS, null, 11);
 });
@@ -40,19 +80,34 @@ test('los filtros vacíos (un formulario sin rellenar) no filtran', async () => 
 test('CS-56: varios momentos repetidos en la URL y el modo «todos» llegan como lista', async () => {
   await buscar(1, { momento: ['Atardecer', 'Verano'], modoMomento: 'todos' });
 
-  expect(experienciaRepository.buscar).toHaveBeenCalledWith(1, { ...SIN_FILTROS, momentos: ['Atardecer', 'Verano'], modoMomento: 'todos' }, null, 11);
+  expect(experienciaRepository.buscar).toHaveBeenCalledWith(
+    1,
+    { ...SIN_FILTROS, momentos: ['Atardecer', 'Verano'], modoMomento: 'todos' },
+    null,
+    11,
+  );
 });
 
 test('CS-56: un momento repetido en la URL cuenta una sola vez', async () => {
   await buscar(1, { momento: ['Noche', 'Noche'] });
 
-  expect(experienciaRepository.buscar).toHaveBeenCalledWith(1, { ...SIN_FILTROS, momentos: ['Noche'] }, null, 11);
+  expect(experienciaRepository.buscar).toHaveBeenCalledWith(
+    1,
+    { ...SIN_FILTROS, momentos: ['Noche'] },
+    null,
+    11,
+  );
 });
 
 test('un presupuesto de 0 euros filtra: busca solo planes gratuitos', async () => {
   await buscar(1, { tarifaMax: '0' });
 
-  expect(experienciaRepository.buscar).toHaveBeenCalledWith(1, { ...SIN_FILTROS, tarifaMax: '0' }, null, 11);
+  expect(experienciaRepository.buscar).toHaveBeenCalledWith(
+    1,
+    { ...SIN_FILTROS, tarifaMax: '0' },
+    null,
+    11,
+  );
 });
 
 test('devuelve la página, el cursor de la siguiente y la foto por defecto del autor', async () => {

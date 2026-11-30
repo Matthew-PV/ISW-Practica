@@ -1,4 +1,3 @@
-
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { Given, When, Then, After } = require('@cucumber/cucumber');
@@ -40,18 +39,12 @@ async function crearUsuario(mundo, prefijo) {
 async function iniciarSesion(usuario) {
   const agente = request.agent(app);
 
-  const respuesta = await agente
-    .post('/api/auth/login')
-    .send({
-      email: usuario.email,
-      password: PASSWORD,
-    });
+  const respuesta = await agente.post('/api/auth/login').send({
+    email: usuario.email,
+    password: PASSWORD,
+  });
 
-  assert.equal(
-    respuesta.status,
-    200,
-    `Error de login: ${JSON.stringify(respuesta.body)}`
-  );
+  assert.equal(respuesta.status, 200, `Error de login: ${JSON.stringify(respuesta.body)}`);
 
   return agente;
 }
@@ -63,10 +56,7 @@ async function preparar(mundo) {
     orderBy: { id: 'asc' },
   });
 
-  assert.ok(
-    mundo.valCiudad,
-    'No hay ciudades cargadas en MySQL local'
-  );
+  assert.ok(mundo.valCiudad, 'No hay ciudades cargadas en MySQL local');
 
   mundo.valAna = await crearUsuario(mundo, 'ana');
   mundo.valBeatriz = await crearUsuario(mundo, 'bea');
@@ -76,19 +66,17 @@ async function preparar(mundo) {
 }
 
 async function publicar(mundo, agente, visibilidad = 'PUBLICA') {
-  const respuesta = await agente
-    .post('/api/experiencias')
-    .send({
-      titulo: `Plan BDD ${crypto.randomBytes(5).toString('hex')}`,
-      descripcion: 'Experiencia temporal para probar valoraciones',
-      ciudadId: mundo.valCiudad.id,
-      visibilidad,
-    });
+  const respuesta = await agente.post('/api/experiencias').send({
+    titulo: `Plan BDD ${crypto.randomBytes(5).toString('hex')}`,
+    descripcion: 'Experiencia temporal para probar valoraciones',
+    ciudadId: mundo.valCiudad.id,
+    visibilidad,
+  });
 
   assert.equal(
     respuesta.status,
     201,
-    `Error creando experiencia: ${JSON.stringify(respuesta.body)}`
+    `Error creando experiencia: ${JSON.stringify(respuesta.body)}`,
   );
 
   mundo.valExperiencia = respuesta.body;
@@ -131,21 +119,15 @@ async function contarValoracionesDeAna(mundo) {
 }
 
 async function consultarRelacionadas(mundo) {
-  mundo.valRespuesta = await mundo.valAgenteAna
-    .get(
-      `/api/experiencias/${mundo.valExperiencia.id}/valoraciones/amigos`
-    );
+  mundo.valRespuesta = await mundo.valAgenteAna.get(
+    `/api/experiencias/${mundo.valExperiencia.id}/valoraciones/amigos`,
+  );
 }
 
 function idsUsuariosEnRespuesta(mundo) {
-  assert.equal(
-    mundo.valRespuesta.status,
-    200,
-    JSON.stringify(mundo.valRespuesta.body)
-  );
+  assert.equal(mundo.valRespuesta.status, 200, JSON.stringify(mundo.valRespuesta.body));
 
-  return mundo.valRespuesta.body.valoraciones
-    .map((valoracion) => valoracion.usuario.id);
+  return mundo.valRespuesta.body.valoraciones.map((valoracion) => valoracion.usuario.id);
 }
 
 function parejaClave(a, b) {
@@ -156,374 +138,261 @@ function parejaClave(a, b) {
 // CREAR VALORACIÓN
 // =====================================================
 
-Given(
-  'que Ana ha iniciado sesión para gestionar valoraciones',
-  async function () {
-    await preparar(this);
-  }
-);
+Given('que Ana ha iniciado sesión para gestionar valoraciones', async function () {
+  await preparar(this);
+});
 
-Given(
-  'que Beatriz ha publicado una experiencia pública para valorar',
-  async function () {
-    await prepararPlanDeBeatriz(this);
-  }
-);
+Given('que Beatriz ha publicado una experiencia pública para valorar', async function () {
+  await prepararPlanDeBeatriz(this);
+});
 
-When(
-  'Ana valora el plan con cinco estrellas y un comentario',
-  async function () {
-    this.valRespuesta = await this.valAgenteAna
-      .put(
-        `/api/experiencias/${this.valExperiencia.id}/valoracion`
-      )
-      .send({
-        puntuacion: 5,
-        comentario: 'Una experiencia excelente',
-      });
-  }
-);
-
-Then(
-  'se guarda una valoración de Ana en MySQL',
-  async function () {
-    const guardada = await prisma.valoracion.findUnique({
-      where: {
-        usuarioId_experienciaId: {
-          usuarioId: this.valAna.id,
-          experienciaId: this.valExperiencia.id,
-        },
-      },
+When('Ana valora el plan con cinco estrellas y un comentario', async function () {
+  this.valRespuesta = await this.valAgenteAna
+    .put(`/api/experiencias/${this.valExperiencia.id}/valoracion`)
+    .send({
+      puntuacion: 5,
+      comentario: 'Una experiencia excelente',
     });
+});
 
-    assert.ok(guardada);
-    assert.equal(guardada.puntuacion, 5);
-    assert.equal(guardada.comentario, 'Una experiencia excelente');
-    assert.equal(this.valRespuesta.body.id, guardada.id);
-  }
-);
+Then('se guarda una valoración de Ana en MySQL', async function () {
+  const guardada = await prisma.valoracion.findUnique({
+    where: {
+      usuarioId_experienciaId: {
+        usuarioId: this.valAna.id,
+        experienciaId: this.valExperiencia.id,
+      },
+    },
+  });
+
+  assert.ok(guardada);
+  assert.equal(guardada.puntuacion, 5);
+  assert.equal(guardada.comentario, 'Una experiencia excelente');
+  assert.equal(this.valRespuesta.body.id, guardada.id);
+});
 
 Then('el alta de la valoración responde 201', function () {
   assert.equal(this.valRespuesta.status, 201);
 });
 
-Then(
-  'Ana puede consultar su propia valoración',
-  async function () {
-    const respuesta = await this.valAgenteAna
-      .get(
-        `/api/experiencias/${this.valExperiencia.id}/valoracion`
-      );
+Then('Ana puede consultar su propia valoración', async function () {
+  const respuesta = await this.valAgenteAna.get(
+    `/api/experiencias/${this.valExperiencia.id}/valoracion`,
+  );
 
-    assert.equal(respuesta.status, 200);
-    assert.equal(respuesta.body.usuarioId, this.valAna.id);
-    assert.equal(respuesta.body.puntuacion, 5);
-  }
-);
+  assert.equal(respuesta.status, 200);
+  assert.equal(respuesta.body.usuarioId, this.valAna.id);
+  assert.equal(respuesta.body.puntuacion, 5);
+});
 
 // =====================================================
 // ACTUALIZAR VALORACIÓN EXISTENTE
 // =====================================================
 
-Given(
-  'que Ana ya ha valorado un plan ajeno con tres estrellas',
-  async function () {
-    await prepararPlanDeBeatriz(this);
+Given('que Ana ya ha valorado un plan ajeno con tres estrellas', async function () {
+  await prepararPlanDeBeatriz(this);
 
-    const respuesta = await this.valAgenteAna
-      .put(
-        `/api/experiencias/${this.valExperiencia.id}/valoracion`
-      )
-      .send({
-        puntuacion: 3,
-        comentario: 'Está bien',
-      });
-
-    assert.equal(respuesta.status, 201);
-
-    this.valIdOriginal = respuesta.body.id;
-  }
-);
-
-When(
-  'Ana actualiza su valoración a cinco estrellas',
-  async function () {
-    this.valRespuesta = await this.valAgenteAna
-      .put(
-        `/api/experiencias/${this.valExperiencia.id}/valoracion`
-      )
-      .send({
-        puntuacion: 5,
-        comentario: 'Ahora me gusta más',
-      });
-  }
-);
-
-Then(
-  'la actualización de la valoración responde 200',
-  function () {
-    assert.equal(this.valRespuesta.status, 200);
-    assert.equal(this.valRespuesta.body.puntuacion, 5);
-    assert.equal(this.valRespuesta.body.id, this.valIdOriginal);
-  }
-);
-
-Then(
-  'sigue existiendo una sola valoración de Ana para el plan',
-  async function () {
-    assert.equal(await contarValoracionesDeAna(this), 1);
-
-    const guardada = await prisma.valoracion.findUnique({
-      where: { id: this.valIdOriginal },
+  const respuesta = await this.valAgenteAna
+    .put(`/api/experiencias/${this.valExperiencia.id}/valoracion`)
+    .send({
+      puntuacion: 3,
+      comentario: 'Está bien',
     });
 
-    assert.equal(guardada.puntuacion, 5);
-    assert.equal(guardada.comentario, 'Ahora me gusta más');
-  }
-);
+  assert.equal(respuesta.status, 201);
+
+  this.valIdOriginal = respuesta.body.id;
+});
+
+When('Ana actualiza su valoración a cinco estrellas', async function () {
+  this.valRespuesta = await this.valAgenteAna
+    .put(`/api/experiencias/${this.valExperiencia.id}/valoracion`)
+    .send({
+      puntuacion: 5,
+      comentario: 'Ahora me gusta más',
+    });
+});
+
+Then('la actualización de la valoración responde 200', function () {
+  assert.equal(this.valRespuesta.status, 200);
+  assert.equal(this.valRespuesta.body.puntuacion, 5);
+  assert.equal(this.valRespuesta.body.id, this.valIdOriginal);
+});
+
+Then('sigue existiendo una sola valoración de Ana para el plan', async function () {
+  assert.equal(await contarValoracionesDeAna(this), 1);
+
+  const guardada = await prisma.valoracion.findUnique({
+    where: { id: this.valIdOriginal },
+  });
+
+  assert.equal(guardada.puntuacion, 5);
+  assert.equal(guardada.comentario, 'Ahora me gusta más');
+});
 
 // =====================================================
 // PUNTUACIÓN NO VÁLIDA
 // =====================================================
 
-When(
-  'Ana intenta valorarla con seis estrellas',
-  async function () {
-    this.valRespuesta = await this.valAgenteAna
-      .put(
-        `/api/experiencias/${this.valExperiencia.id}/valoracion`
-      )
-      .send({ puntuacion: 6 });
-  }
-);
+When('Ana intenta valorarla con seis estrellas', async function () {
+  this.valRespuesta = await this.valAgenteAna
+    .put(`/api/experiencias/${this.valExperiencia.id}/valoracion`)
+    .send({ puntuacion: 6 });
+});
 
-Then(
-  'la puntuación incorrecta devuelve error 400',
-  function () {
-    assert.equal(this.valRespuesta.status, 400);
-  }
-);
+Then('la puntuación incorrecta devuelve error 400', function () {
+  assert.equal(this.valRespuesta.status, 400);
+});
 
-Then(
-  'no se guarda ninguna valoración de Ana',
-  async function () {
-    assert.equal(await contarValoracionesDeAna(this), 0);
-  }
-);
+Then('no se guarda ninguna valoración de Ana', async function () {
+  assert.equal(await contarValoracionesDeAna(this), 0);
+});
 
 // =====================================================
 // IMPEDIR VALORAR EXPERIENCIA PROPIA
 // =====================================================
 
-Given(
-  'que Ana ha publicado un plan propio para valorar',
-  async function () {
-    await preparar(this);
-    await publicar(this, this.valAgenteAna);
-  }
-);
+Given('que Ana ha publicado un plan propio para valorar', async function () {
+  await preparar(this);
+  await publicar(this, this.valAgenteAna);
+});
 
-When(
-  'Ana intenta valorar su propio plan',
-  async function () {
-    this.valRespuesta = await this.valAgenteAna
-      .put(
-        `/api/experiencias/${this.valExperiencia.id}/valoracion`
-      )
-      .send({ puntuacion: 5 });
-  }
-);
+When('Ana intenta valorar su propio plan', async function () {
+  this.valRespuesta = await this.valAgenteAna
+    .put(`/api/experiencias/${this.valExperiencia.id}/valoracion`)
+    .send({ puntuacion: 5 });
+});
 
-Then(
-  'se rechaza la valoración propia con estado 403',
-  function () {
-    assert.equal(this.valRespuesta.status, 403);
-    assert.equal(
-      this.valRespuesta.body.error,
-      'No puedes valorar tu propio plan'
-    );
-  }
-);
+Then('se rechaza la valoración propia con estado 403', function () {
+  assert.equal(this.valRespuesta.status, 403);
+  assert.equal(this.valRespuesta.body.error, 'No puedes valorar tu propio plan');
+});
 
 // =====================================================
 // CONSULTAR TODAS LAS VALORACIONES
 // =====================================================
 
-Given(
-  'que una experiencia pública contiene tres valoraciones',
-  async function () {
-    await prepararPlanDeBeatriz(this);
+Given('que una experiencia pública contiene tres valoraciones', async function () {
+  await prepararPlanDeBeatriz(this);
 
-    this.valCarlos = await crearUsuario(this, 'carlos');
-    this.valDavid = await crearUsuario(this, 'david');
+  this.valCarlos = await crearUsuario(this, 'carlos');
+  this.valDavid = await crearUsuario(this, 'david');
 
-    this.valTresValoraciones = [];
+  this.valTresValoraciones = [];
 
-    for (const [usuario, puntuacion] of [
-      [this.valAna, 5],
-      [this.valCarlos, 4],
-      [this.valDavid, 3],
-    ]) {
-      const valoracion = await crearValoracion(
-        this,
-        usuario,
-        puntuacion,
-        `Comentario de ${usuario.nombreUsuario}`
-      );
-
-      this.valTresValoraciones.push(valoracion.id);
-    }
-  }
-);
-
-When(
-  'Ana solicita todas las valoraciones del plan',
-  async function () {
-    this.valRespuesta = await this.valAgenteAna
-      .get(
-        `/api/experiencias/${this.valExperiencia.id}/valoraciones`
-      );
-  }
-);
-
-Then(
-  'aparecen las tres valoraciones registradas',
-  function () {
-    assert.equal(this.valRespuesta.status, 200);
-
-    const ids = this.valRespuesta.body.valoraciones
-      .map((valoracion) => valoracion.id);
-
-    assert.equal(ids.length, 3);
-
-    assert.deepEqual(
-      new Set(ids),
-      new Set(this.valTresValoraciones)
+  for (const [usuario, puntuacion] of [
+    [this.valAna, 5],
+    [this.valCarlos, 4],
+    [this.valDavid, 3],
+  ]) {
+    const valoracion = await crearValoracion(
+      this,
+      usuario,
+      puntuacion,
+      `Comentario de ${usuario.nombreUsuario}`,
     );
+
+    this.valTresValoraciones.push(valoracion.id);
   }
-);
+});
 
-Then(
-  'se muestran de la más reciente a la más antigua',
-  function () {
-    const ids = this.valRespuesta.body.valoraciones
-      .map((valoracion) => valoracion.id);
+When('Ana solicita todas las valoraciones del plan', async function () {
+  this.valRespuesta = await this.valAgenteAna.get(
+    `/api/experiencias/${this.valExperiencia.id}/valoraciones`,
+  );
+});
 
-    assert.deepEqual(
-      ids,
-      [...this.valTresValoraciones].reverse()
-    );
+Then('aparecen las tres valoraciones registradas', function () {
+  assert.equal(this.valRespuesta.status, 200);
+
+  const ids = this.valRespuesta.body.valoraciones.map((valoracion) => valoracion.id);
+
+  assert.equal(ids.length, 3);
+
+  assert.deepEqual(new Set(ids), new Set(this.valTresValoraciones));
+});
+
+Then('se muestran de la más reciente a la más antigua', function () {
+  const ids = this.valRespuesta.body.valoraciones.map((valoracion) => valoracion.id);
+
+  assert.deepEqual(ids, [...this.valTresValoraciones].reverse());
+});
+
+Then('los autores se muestran sin email ni contraseña', function () {
+  for (const valoracion of this.valRespuesta.body.valoraciones) {
+    assert.deepEqual(Object.keys(valoracion.usuario).sort(), ['foto', 'id', 'nombreUsuario']);
+
+    assert.equal(valoracion.usuario.email, undefined);
+    assert.equal(valoracion.usuario.passwordHash, undefined);
   }
-);
-
-Then(
-  'los autores se muestran sin email ni contraseña',
-  function () {
-    for (const valoracion of this.valRespuesta.body.valoraciones) {
-      assert.deepEqual(
-        Object.keys(valoracion.usuario).sort(),
-        ['foto', 'id', 'nombreUsuario']
-      );
-
-      assert.equal(valoracion.usuario.email, undefined);
-      assert.equal(valoracion.usuario.passwordHash, undefined);
-    }
-  }
-);
+});
 
 // =====================================================
 // VALORACIONES DE AMIGOS Y SEGUIDORES
 // =====================================================
 
-Given(
-  'que Beatriz es amiga de Ana para consultar valoraciones',
-  async function () {
-    await preparar(this);
+Given('que Beatriz es amiga de Ana para consultar valoraciones', async function () {
+  await preparar(this);
 
-    await prisma.amistad.create({
-      data: {
-        solicitanteId: this.valAna.id,
-        destinatarioId: this.valBeatriz.id,
-        estado: 'ACEPTADA',
-        parejaClave: parejaClave(
-          this.valAna.id,
-          this.valBeatriz.id
-        ),
-      },
-    });
-  }
-);
+  await prisma.amistad.create({
+    data: {
+      solicitanteId: this.valAna.id,
+      destinatarioId: this.valBeatriz.id,
+      estado: 'ACEPTADA',
+      parejaClave: parejaClave(this.valAna.id, this.valBeatriz.id),
+    },
+  });
+});
 
-Given(
-  'que Carlos sigue a Ana para consultar valoraciones',
-  async function () {
-    this.valCarlos = await crearUsuario(this, 'carlos');
+Given('que Carlos sigue a Ana para consultar valoraciones', async function () {
+  this.valCarlos = await crearUsuario(this, 'carlos');
 
-    await prisma.seguimiento.create({
-      data: {
-        seguidorId: this.valCarlos.id,
-        seguidoId: this.valAna.id,
-      },
-    });
-  }
-);
+  await prisma.seguimiento.create({
+    data: {
+      seguidorId: this.valCarlos.id,
+      seguidoId: this.valAna.id,
+    },
+  });
+});
 
-Given(
-  'que David no tiene relación con Ana para consultar valoraciones',
-  async function () {
-    this.valDavid = await crearUsuario(this, 'david');
+Given('que David no tiene relación con Ana para consultar valoraciones', async function () {
+  this.valDavid = await crearUsuario(this, 'david');
 
-    const seguimientos = await prisma.seguimiento.count({
-      where: {
-        seguidorId: this.valDavid.id,
-        seguidoId: this.valAna.id,
-      },
-    });
+  const seguimientos = await prisma.seguimiento.count({
+    where: {
+      seguidorId: this.valDavid.id,
+      seguidoId: this.valAna.id,
+    },
+  });
 
-    assert.equal(seguimientos, 0);
-  }
-);
+  assert.equal(seguimientos, 0);
+});
 
-Given(
-  'que los tres han valorado un plan público de Eva',
-  async function () {
-    await prepararPlanDeEva(this);
+Given('que los tres han valorado un plan público de Eva', async function () {
+  await prepararPlanDeEva(this);
 
-    await crearValoracion(this, this.valBeatriz, 5);
-    await crearValoracion(this, this.valCarlos, 4);
-    await crearValoracion(this, this.valDavid, 3);
-  }
-);
+  await crearValoracion(this, this.valBeatriz, 5);
+  await crearValoracion(this, this.valCarlos, 4);
+  await crearValoracion(this, this.valDavid, 3);
+});
 
-When(
-  'Ana solicita las valoraciones de amigos y seguidores',
-  async function () {
-    await consultarRelacionadas(this);
-  }
-);
+When('Ana solicita las valoraciones de amigos y seguidores', async function () {
+  await consultarRelacionadas(this);
+});
 
-Then(
-  'aparecen las valoraciones de Beatriz y Carlos',
-  function () {
-    const ids = idsUsuariosEnRespuesta(this);
+Then('aparecen las valoraciones de Beatriz y Carlos', function () {
+  const ids = idsUsuariosEnRespuesta(this);
 
-    assert.equal(ids.length, 2);
+  assert.equal(ids.length, 2);
 
-    assert.deepEqual(
-      new Set(ids),
-      new Set([this.valBeatriz.id, this.valCarlos.id])
-    );
-  }
-);
+  assert.deepEqual(new Set(ids), new Set([this.valBeatriz.id, this.valCarlos.id]));
+});
 
-Then(
-  'no aparece la valoración de David',
-  function () {
-    const ids = idsUsuariosEnRespuesta(this);
+Then('no aparece la valoración de David', function () {
+  const ids = idsUsuariosEnRespuesta(this);
 
-    assert.ok(!ids.includes(this.valDavid.id));
-  }
-);
+  assert.ok(!ids.includes(this.valDavid.id));
+});
 
 // =====================================================
 // SOLICITUDES DE AMISTAD PENDIENTES
@@ -540,235 +409,168 @@ Given(
 
     assert.equal(respuesta.status, 201);
     assert.equal(respuesta.body.estado, 'PENDIENTE');
-  }
+  },
 );
 
-Given(
-  'que Beatriz no sigue a Ana en la prueba de valoraciones',
-  async function () {
-    const cantidad = await prisma.seguimiento.count({
-      where: {
-        seguidorId: this.valBeatriz.id,
-        seguidoId: this.valAna.id,
-      },
-    });
+Given('que Beatriz no sigue a Ana en la prueba de valoraciones', async function () {
+  const cantidad = await prisma.seguimiento.count({
+    where: {
+      seguidorId: this.valBeatriz.id,
+      seguidoId: this.valAna.id,
+    },
+  });
 
-    assert.equal(cantidad, 0);
-  }
-);
+  assert.equal(cantidad, 0);
+});
 
-Given(
-  'que Beatriz ha valorado un plan público de Eva',
-  async function () {
-    await prepararPlanDeEva(this);
-    await crearValoracion(this, this.valBeatriz, 5);
-  }
-);
+Given('que Beatriz ha valorado un plan público de Eva', async function () {
+  await prepararPlanDeEva(this);
+  await crearValoracion(this, this.valBeatriz, 5);
+});
 
-Then(
-  'no aparece ninguna valoración de Beatriz',
-  function () {
-    const ids = idsUsuariosEnRespuesta(this);
+Then('no aparece ninguna valoración de Beatriz', function () {
+  const ids = idsUsuariosEnRespuesta(this);
 
-    assert.deepEqual(ids, []);
-  }
-);
+  assert.deepEqual(ids, []);
+});
 
 // =====================================================
 // LISTA VACÍA SIN RELACIONES
 // =====================================================
 
-Given(
-  'que Ana no tiene amistades ni seguidores para consultar valoraciones',
-  async function () {
-    await preparar(this);
+Given('que Ana no tiene amistades ni seguidores para consultar valoraciones', async function () {
+  await preparar(this);
 
-    const amistades = await prisma.amistad.count({
-      where: {
-        OR: [
-          { solicitanteId: this.valAna.id },
-          { destinatarioId: this.valAna.id },
-        ],
-      },
-    });
+  const amistades = await prisma.amistad.count({
+    where: {
+      OR: [{ solicitanteId: this.valAna.id }, { destinatarioId: this.valAna.id }],
+    },
+  });
 
-    const seguidores = await prisma.seguimiento.count({
-      where: { seguidoId: this.valAna.id },
-    });
+  const seguidores = await prisma.seguimiento.count({
+    where: { seguidoId: this.valAna.id },
+  });
 
-    assert.equal(amistades, 0);
-    assert.equal(seguidores, 0);
-  }
-);
+  assert.equal(amistades, 0);
+  assert.equal(seguidores, 0);
+});
 
-Given(
-  'que existe un plan público con valoraciones ajenas',
-  async function () {
-    await prepararPlanDeEva(this);
+Given('que existe un plan público con valoraciones ajenas', async function () {
+  await prepararPlanDeEva(this);
 
-    const carlos = await crearUsuario(this, 'carlos');
-    await crearValoracion(this, carlos, 4);
-  }
-);
+  const carlos = await crearUsuario(this, 'carlos');
+  await crearValoracion(this, carlos, 4);
+});
 
-Then(
-  'la lista de valoraciones relacionadas está vacía',
-  function () {
-    assert.deepEqual(idsUsuariosEnRespuesta(this), []);
-  }
-);
+Then('la lista de valoraciones relacionadas está vacía', function () {
+  assert.deepEqual(idsUsuariosEnRespuesta(this), []);
+});
 
-Then(
-  'la consulta de valoraciones relacionadas responde 200',
-  function () {
-    assert.equal(this.valRespuesta.status, 200);
-    assert.equal(this.valRespuesta.body.siguiente, null);
-  }
-);
+Then('la consulta de valoraciones relacionadas responde 200', function () {
+  assert.equal(this.valRespuesta.status, 200);
+  assert.equal(this.valRespuesta.body.siguiente, null);
+});
 
 // =====================================================
 // PAGINACIÓN SIN DUPLICADOS
 // =====================================================
 
-Given(
-  'que Ana dispone de tres valoraciones de seguidores',
-  async function () {
-    await prepararPlanDeEva(this);
+Given('que Ana dispone de tres valoraciones de seguidores', async function () {
+  await prepararPlanDeEva(this);
 
-    this.valIdsPaginacion = [];
+  this.valIdsPaginacion = [];
 
-    for (let i = 1; i <= 3; i++) {
-      const seguidor = await crearUsuario(this, `seg${i}`);
+  for (let i = 1; i <= 3; i++) {
+    const seguidor = await crearUsuario(this, `seg${i}`);
 
-      await prisma.seguimiento.create({
-        data: {
-          seguidorId: seguidor.id,
-          seguidoId: this.valAna.id,
-        },
-      });
+    await prisma.seguimiento.create({
+      data: {
+        seguidorId: seguidor.id,
+        seguidoId: this.valAna.id,
+      },
+    });
 
-      const valoracion = await crearValoracion(
-        this,
-        seguidor,
-        i + 1
-      );
+    const valoracion = await crearValoracion(this, seguidor, i + 1);
 
-      this.valIdsPaginacion.push(valoracion.id);
-    }
+    this.valIdsPaginacion.push(valoracion.id);
   }
-);
+});
 
-When(
-  'Ana solicita dos valoraciones en la primera página',
-  async function () {
-    this.valPrimeraPagina = await this.valAgenteAna
-      .get(
-        `/api/experiencias/${this.valExperiencia.id}/valoraciones/amigos`
-      )
-      .query({ limite: 2 });
+When('Ana solicita dos valoraciones en la primera página', async function () {
+  this.valPrimeraPagina = await this.valAgenteAna
+    .get(`/api/experiencias/${this.valExperiencia.id}/valoraciones/amigos`)
+    .query({ limite: 2 });
 
-    assert.equal(this.valPrimeraPagina.status, 200);
-    assert.equal(this.valPrimeraPagina.body.valoraciones.length, 2);
-    assert.ok(this.valPrimeraPagina.body.siguiente);
-  }
-);
+  assert.equal(this.valPrimeraPagina.status, 200);
+  assert.equal(this.valPrimeraPagina.body.valoraciones.length, 2);
+  assert.ok(this.valPrimeraPagina.body.siguiente);
+});
 
-When(
-  'solicita la siguiente página usando el cursor',
-  async function () {
-    this.valSegundaPagina = await this.valAgenteAna
-      .get(
-        `/api/experiencias/${this.valExperiencia.id}/valoraciones/amigos`
-      )
-      .query({
-        limite: 2,
-        despuesDe: this.valPrimeraPagina.body.siguiente,
-      });
+When('solicita la siguiente página usando el cursor', async function () {
+  this.valSegundaPagina = await this.valAgenteAna
+    .get(`/api/experiencias/${this.valExperiencia.id}/valoraciones/amigos`)
+    .query({
+      limite: 2,
+      despuesDe: this.valPrimeraPagina.body.siguiente,
+    });
 
-    assert.equal(this.valSegundaPagina.status, 200);
-  }
-);
+  assert.equal(this.valSegundaPagina.status, 200);
+});
 
-Then(
-  'recibe las tres valoraciones entre ambas páginas',
-  function () {
-    const primera = this.valPrimeraPagina.body.valoraciones;
-    const segunda = this.valSegundaPagina.body.valoraciones;
+Then('recibe las tres valoraciones entre ambas páginas', function () {
+  const primera = this.valPrimeraPagina.body.valoraciones;
+  const segunda = this.valSegundaPagina.body.valoraciones;
 
-    assert.equal(primera.length, 2);
-    assert.equal(segunda.length, 1);
-    assert.equal(this.valSegundaPagina.body.siguiente, null);
+  assert.equal(primera.length, 2);
+  assert.equal(segunda.length, 1);
+  assert.equal(this.valSegundaPagina.body.siguiente, null);
 
-    const ids = [...primera, ...segunda].map((v) => v.id);
+  const ids = [...primera, ...segunda].map((v) => v.id);
 
-    assert.deepEqual(
-      ids,
-      [...this.valIdsPaginacion].reverse()
-    );
-  }
-);
+  assert.deepEqual(ids, [...this.valIdsPaginacion].reverse());
+});
 
-Then(
-  'no se repiten valoraciones entre las páginas',
-  function () {
-    const todas = [
-      ...this.valPrimeraPagina.body.valoraciones,
-      ...this.valSegundaPagina.body.valoraciones,
-    ];
+Then('no se repiten valoraciones entre las páginas', function () {
+  const todas = [
+    ...this.valPrimeraPagina.body.valoraciones,
+    ...this.valSegundaPagina.body.valoraciones,
+  ];
 
-    const ids = todas.map((valoracion) => valoracion.id);
+  const ids = todas.map((valoracion) => valoracion.id);
 
-    assert.equal(ids.length, 3);
-    assert.equal(new Set(ids).size, 3);
-  }
-);
+  assert.equal(ids.length, 3);
+  assert.equal(new Set(ids).size, 3);
+});
 
 // =====================================================
 // VALORACIONES DE UNA EXPERIENCIA PRIVADA
 // =====================================================
 
-Given(
-  'que Beatriz ha publicado un plan privado para comprobar valoraciones',
-  async function () {
-    await prepararPlanDeBeatriz(this, 'PRIVADA');
-  }
-);
+Given('que Beatriz ha publicado un plan privado para comprobar valoraciones', async function () {
+  await prepararPlanDeBeatriz(this, 'PRIVADA');
+});
 
-Given(
-  'que Ana no tiene acceso a ese plan',
-  async function () {
-    const respuesta = await this.valAgenteAna
-      .get(`/api/experiencias/${this.valExperiencia.id}`);
+Given('que Ana no tiene acceso a ese plan', async function () {
+  const respuesta = await this.valAgenteAna.get(`/api/experiencias/${this.valExperiencia.id}`);
 
-    assert.equal(respuesta.status, 404);
-  }
-);
+  assert.equal(respuesta.status, 404);
+});
 
-When(
-  'Ana consulta las valoraciones del plan privado',
-  async function () {
-    this.valRespuesta = await this.valAgenteAna
-      .get(
-        `/api/experiencias/${this.valExperiencia.id}/valoraciones`
-      );
-  }
-);
+When('Ana consulta las valoraciones del plan privado', async function () {
+  this.valRespuesta = await this.valAgenteAna.get(
+    `/api/experiencias/${this.valExperiencia.id}/valoraciones`,
+  );
+});
 
-Then(
-  'la consulta de valoraciones devuelve error 404',
-  function () {
-    assert.equal(this.valRespuesta.status, 404);
-  }
-);
+Then('la consulta de valoraciones devuelve error 404', function () {
+  assert.equal(this.valRespuesta.status, 404);
+});
 
-Then(
-  'la respuesta no revela información del plan ni sus valoraciones',
-  function () {
-    assert.deepEqual(this.valRespuesta.body, {
-      error: 'Contenido no disponible',
-    });
-  }
-);
+Then('la respuesta no revela información del plan ni sus valoraciones', function () {
+  assert.deepEqual(this.valRespuesta.body, {
+    error: 'Contenido no disponible',
+  });
+});
 
 // =====================================================
 // LIMPIEZA DE DATOS TEMPORALES
@@ -789,19 +591,13 @@ After(async function () {
   // Después, las relaciones.
   await prisma.amistad.deleteMany({
     where: {
-      OR: [
-        { solicitanteId: { in: ids } },
-        { destinatarioId: { in: ids } },
-      ],
+      OR: [{ solicitanteId: { in: ids } }, { destinatarioId: { in: ids } }],
     },
   });
 
   await prisma.seguimiento.deleteMany({
     where: {
-      OR: [
-        { seguidorId: { in: ids } },
-        { seguidoId: { in: ids } },
-      ],
+      OR: [{ seguidorId: { in: ids } }, { seguidoId: { in: ids } }],
     },
   });
 

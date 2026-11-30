@@ -23,14 +23,17 @@ const PLAZA_MAYOR = {
   direccion: 'Plaza Mayor',
   lat: 40.415456,
   lon: -3.707381,
-  imagen: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Plaza_Mayor_de_Madrid_06.jpg/330px-Plaza_Mayor_de_Madrid_06.jpg',
+  imagen:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Plaza_Mayor_de_Madrid_06.jpg/330px-Plaza_Mayor_de_Madrid_06.jpg',
   web: null,
 };
 let usuario;
 
 beforeAll(async () => {
   usuario = {
-    id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com',
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
     passwordHash: await bcrypt.hash('secreta123', 4),
   };
 });
@@ -41,7 +44,9 @@ beforeEach(() => {
   usuarioRepository.buscarPorId.mockResolvedValue(usuario);
   ciudadRepository.buscarPorId.mockResolvedValue(CIUDAD);
   experienciaRepository.crear.mockImplementation(async (datos) => ({
-    id: 10, ...datos, ciudad: CIUDAD,
+    id: 10,
+    ...datos,
+    ciudad: CIUDAD,
   }));
 });
 
@@ -50,7 +55,9 @@ afterEach(() => jest.restoreAllMocks());
 // Devuelve un agente (guarda la cookie de sesión entre peticiones) ya logueado como `usuario`
 async function agenteConSesion() {
   const agente = request.agent(app);
-  const login = await agente.post('/api/auth/login').send({ email: usuario.email, password: 'secreta123' });
+  const login = await agente
+    .post('/api/auth/login')
+    .send({ email: usuario.email, password: 'secreta123' });
   expect(login.status).toBe(200);
   return agente;
 }
@@ -75,11 +82,21 @@ test('datos válidos: crea y devuelve 201 con una única ciudad y el autor de la
   const res = await agente.post('/api/experiencias').send(DATOS);
   expect(res.status).toBe(201);
   expect(res.body).toEqual({
-    id: 10, ...DATOS, tipo: null, momentos: [], visibilidad: 'PUBLICA', autorId: 1, ciudad: CIUDAD,
+    id: 10,
+    ...DATOS,
+    tipo: null,
+    momentos: [],
+    visibilidad: 'PUBLICA',
+    autorId: 1,
+    ciudad: CIUDAD,
   });
   expect(experienciaRepository.crear).toHaveBeenCalledTimes(1);
   expect(experienciaRepository.crear).toHaveBeenCalledWith({
-    ...DATOS, tipo: null, momentos: [], visibilidad: 'PUBLICA', autorId: 1,
+    ...DATOS,
+    tipo: null,
+    momentos: [],
+    visibilidad: 'PUBLICA',
+    autorId: 1,
   });
 });
 
@@ -87,27 +104,31 @@ test('al crear toma la ficha del catálogo del servidor, no los datos de lugar e
   const agente = await agenteConSesion();
   const res = await agente.post('/api/experiencias').send({
     ...DATOS,
-    lugares: [{
-      ...PLAZA_MAYOR,
-      nombre: 'Ficha manipulada',
-      direccion: 'Dirección manipulada',
-      lat: 1,
-      lon: 2,
-      imagen: 'https://images.example/falsa.jpg',
-      web: 'https://example.invalid',
-      nota: 'Encuentro aquí',
-    }],
+    lugares: [
+      {
+        ...PLAZA_MAYOR,
+        nombre: 'Ficha manipulada',
+        direccion: 'Dirección manipulada',
+        lat: 1,
+        lon: 2,
+        imagen: 'https://images.example/falsa.jpg',
+        web: 'https://example.invalid',
+        nota: 'Encuentro aquí',
+      },
+    ],
   });
 
   expect(res.status).toBe(201);
-  expect(experienciaRepository.crear).toHaveBeenCalledWith(expect.objectContaining({
-    ...DATOS,
-    tipo: null,
-    momentos: [],
-    visibilidad: 'PUBLICA',
-    autorId: 1,
-    lugares: [{ ...PLAZA_MAYOR, nota: 'Encuentro aquí' }],
-  }));
+  expect(experienciaRepository.crear).toHaveBeenCalledWith(
+    expect.objectContaining({
+      ...DATOS,
+      tipo: null,
+      momentos: [],
+      visibilidad: 'PUBLICA',
+      autorId: 1,
+      lugares: [{ ...PLAZA_MAYOR, nota: 'Encuentro aquí' }],
+    }),
+  );
   expect(res.body.lugares[0]).toMatchObject({
     proveedorId: 'demo-plaza-mayor',
     nombre: 'Plaza Mayor',
@@ -144,19 +165,25 @@ test('CS-50: una ficha externa se obtiene del proveedor antes de guardar', async
   nominatimRepository.resolver.mockResolvedValue([externa]);
   const agente = await agenteConSesion();
   const res = await agente.post('/api/experiencias').send({
-    ...DATOS, lugares: [{ ...externa, nombre: 'Manipulado', nota: 'Visitar' }],
+    ...DATOS,
+    lugares: [{ ...externa, nombre: 'Manipulado', nota: 'Visitar' }],
   });
   expect(res.status).toBe(201);
-  expect(experienciaRepository.crear).toHaveBeenCalledWith(expect.objectContaining({
-    lugares: [{ ...externa, nota: 'Visitar' }],
-  }));
+  expect(experienciaRepository.crear).toHaveBeenCalledWith(
+    expect.objectContaining({
+      lugares: [{ ...externa, nota: 'Visitar' }],
+    }),
+  );
 });
 
 test('CS-50: si el proveedor falla, no guarda ni el plan ni sus lugares', async () => {
-  nominatimRepository.resolver.mockRejectedValue(Object.assign(new Error('Sin proveedor'), { status: 503 }));
+  nominatimRepository.resolver.mockRejectedValue(
+    Object.assign(new Error('Sin proveedor'), { status: 503 }),
+  );
   const agente = await agenteConSesion();
   const res = await agente.post('/api/experiencias').send({
-    ...DATOS, lugares: [{ ...PLAZA_MAYOR, proveedorId: 'osm:R2:tourism' }],
+    ...DATOS,
+    lugares: [{ ...PLAZA_MAYOR, proveedorId: 'osm:R2:tourism' }],
   });
   expect(res.status).toBe(503);
   expect(experienciaRepository.crear).not.toHaveBeenCalled();
@@ -165,12 +192,22 @@ test('CS-50: si el proveedor falla, no guarda ni el plan ni sus lugares', async 
 test('normaliza textos y no permite elegir otro autor ni identificador', async () => {
   const agente = await agenteConSesion();
   const res = await agente.post('/api/experiencias').send({
-    ...DATOS, titulo: '  Cafe\u0301  ', tipo: ' Cultura ', momentos: [' Por la tarde '],
-    autorId: 999, id: 999, ciudad: { id: 2 },
+    ...DATOS,
+    titulo: '  Cafe\u0301  ',
+    tipo: ' Cultura ',
+    momentos: [' Por la tarde '],
+    autorId: 999,
+    id: 999,
+    ciudad: { id: 2 },
   });
   expect(res.status).toBe(201);
   expect(experienciaRepository.crear).toHaveBeenCalledWith({
-    ...DATOS, titulo: 'Café', tipo: 'Cultura', momentos: ['Por la tarde'], visibilidad: 'PUBLICA', autorId: 1,
+    ...DATOS,
+    titulo: 'Café',
+    tipo: 'Cultura',
+    momentos: ['Por la tarde'],
+    visibilidad: 'PUBLICA',
+    autorId: 1,
   });
 });
 
@@ -241,7 +278,7 @@ describe('GET /api/experiencias/:id (CS-63)', () => {
     visibilidad: 'PUBLICA',
     autorId: 1, // Coincide con el id del usuario simulado en el archivo
     autor: { id: 1, nombreUsuario: 'autor_publico' },
-    ciudad: CIUDAD
+    ciudad: CIUDAD,
   };
 
   const expPrivada = {
@@ -250,44 +287,44 @@ describe('GET /api/experiencias/:id (CS-63)', () => {
     visibilidad: 'PRIVADA',
     autorId: 2, // ID diferente al usuario logueado, por lo que no tendrá permiso
     autor: { id: 2, nombreUsuario: 'autor_privado' },
-    ciudad: CIUDAD
+    ciudad: CIUDAD,
   };
 
   // 2. Pruebas completas
   it('debe devolver la experiencia si es visible', async () => {
-      const agente = await agenteConSesion();
-      experienciaRepository.buscarPorId.mockResolvedValue(expVisible);
-      // Simulamos que la comprobación de visibilidad es correcta
-      visibilidad.puedeVerExperiencia.mockResolvedValue(true);
+    const agente = await agenteConSesion();
+    experienciaRepository.buscarPorId.mockResolvedValue(expVisible);
+    // Simulamos que la comprobación de visibilidad es correcta
+    visibilidad.puedeVerExperiencia.mockResolvedValue(true);
 
-      const response = await agente.get(`/api/experiencias/${expVisible.id}`);
+    const response = await agente.get(`/api/experiencias/${expVisible.id}`);
 
-      expect(response.status).toBe(200);
-      expect(response.body.id).toBe(expVisible.id);
-      expect(response.body.autor).toBeDefined();
-      expect(response.body.ciudad).toBeDefined();
-    });
+    expect(response.status).toBe(200);
+    expect(response.body.id).toBe(expVisible.id);
+    expect(response.body.autor).toBeDefined();
+    expect(response.body.ciudad).toBeDefined();
+  });
 
-    it('debe devolver un error si la experiencia no es visible', async () => {
-      const agente = await agenteConSesion();
-      experienciaRepository.buscarPorId.mockResolvedValue(expPrivada);
-      // Simulamos que la comprobación de visibilidad falla
-      visibilidad.puedeVerExperiencia.mockResolvedValue(false);
+  it('debe devolver un error si la experiencia no es visible', async () => {
+    const agente = await agenteConSesion();
+    experienciaRepository.buscarPorId.mockResolvedValue(expPrivada);
+    // Simulamos que la comprobación de visibilidad falla
+    visibilidad.puedeVerExperiencia.mockResolvedValue(false);
 
-      const response = await agente.get(`/api/experiencias/${expPrivada.id}`);
+    const response = await agente.get(`/api/experiencias/${expPrivada.id}`);
 
-      expect(response.status).toBe(404);
-      expect(response.body).toEqual({ error: 'Contenido no disponible' });
-    });
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Contenido no disponible' });
+  });
 
-    it('debe devolver un error 404 si la experiencia es inexistente', async () => {
-      const agente = await agenteConSesion();
-      experienciaRepository.buscarPorId.mockResolvedValue(null);
+  it('debe devolver un error 404 si la experiencia es inexistente', async () => {
+    const agente = await agenteConSesion();
+    experienciaRepository.buscarPorId.mockResolvedValue(null);
 
-      const response = await agente.get('/api/experiencias/9999999');
+    const response = await agente.get('/api/experiencias/9999999');
 
-      expect(response.status).toBe(404);
-    });
+    expect(response.status).toBe(404);
+  });
 });
 
 // CS-55 y CS-56: la lista de categorías y momentos que usa el formulario sale del backend
@@ -296,6 +333,9 @@ test('GET /api/experiencias/opciones devuelve las categorías y los momentos per
 
   expect(res.status).toBe(200);
   expect(res.body.categorias).toContain('Gastronomía');
-  expect(res.body.momentos[0]).toEqual({ grupo: 'Franja del día', valores: expect.arrayContaining(['Por la tarde']) });
+  expect(res.body.momentos[0]).toEqual({
+    grupo: 'Franja del día',
+    valores: expect.arrayContaining(['Por la tarde']),
+  });
   expect(experienciaRepository.buscarPorId).not.toHaveBeenCalled();
 });

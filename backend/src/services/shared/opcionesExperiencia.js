@@ -8,7 +8,10 @@ const CATEGORIAS = ['Gastronomía', 'Cultura', 'Naturaleza', 'Noche', 'Deporte',
 
 // Agrupados para mostrarlos por bloques en el formulario; un plan puede tener varios.
 const MOMENTOS = [
-  { grupo: 'Franja del día', valores: ['Por la mañana', 'Mediodía', 'Por la tarde', 'Atardecer', 'Noche'] },
+  {
+    grupo: 'Franja del día',
+    valores: ['Por la mañana', 'Mediodía', 'Por la tarde', 'Atardecer', 'Noche'],
+  },
   { grupo: 'Día de la semana', valores: ['Entre semana', 'Fin de semana'] },
   { grupo: 'Estación', valores: ['Primavera', 'Verano', 'Otoño', 'Invierno'] },
 ];

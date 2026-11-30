@@ -166,11 +166,13 @@ async function solicitarRecuperacion(datos) {
   // El envío no se espera: así la respuesta tarda lo mismo exista o no el email. Si falla, se
   // anota en la consola del servidor y la petición no falla.
   Promise.resolve()
-    .then(() => emailRepository.enviar({
-      para: usuario.email,
-      asunto: 'Restablecer tu contraseña de PlanB',
-      texto: `Para elegir una contraseña nueva, abre este enlace (sirve una sola vez y caduca en ${MINUTOS_ENLACE} minutos):\n\n${enlace}\n\nSi no lo has pedido tú, ignora este email.`,
-    }))
+    .then(() =>
+      emailRepository.enviar({
+        para: usuario.email,
+        asunto: 'Restablecer tu contraseña de PlanB',
+        texto: `Para elegir una contraseña nueva, abre este enlace (sirve una sola vez y caduca en ${MINUTOS_ENLACE} minutos):\n\n${enlace}\n\nSi no lo has pedido tú, ignora este email.`,
+      }),
+    )
     .catch((err) => console.error('No se ha podido enviar el email de recuperación:', err));
 }
 
@@ -190,10 +192,20 @@ async function restablecerPassword(datos) {
   validarPassword(nueva, enlace.usuario.nombreUsuario);
 
   // Si otra petición ha usado el enlace mientras tanto, no se cambia nada
-  const cambiada = await tokenRecuperacionRepository.restablecerPassword(tokenHash, await cifrarPassword(nueva), ahora);
+  const cambiada = await tokenRecuperacionRepository.restablecerPassword(
+    tokenHash,
+    await cifrarPassword(nueva),
+    ahora,
+  );
   if (!cambiada) {
     throw crearError(ENLACE_NO_VALIDO, 400);
   }
 }
 
-module.exports = { registrar, iniciarSesion, obtenerUsuario, solicitarRecuperacion, restablecerPassword };
+module.exports = {
+  registrar,
+  iniciarSesion,
+  obtenerUsuario,
+  solicitarRecuperacion,
+  restablecerPassword,
+};

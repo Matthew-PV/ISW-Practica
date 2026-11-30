@@ -20,7 +20,8 @@ function actualizarEstadoSolicitudes() {
 // interprete como HTML aportado por otra persona.
 function crearSolicitud(solicitud) {
   const fila = document.createElement('div');
-  fila.className = 'list-group-item d-flex justify-content-between align-items-center gap-3 fila-solicitud';
+  fila.className =
+    'list-group-item d-flex justify-content-between align-items-center gap-3 fila-solicitud';
   fila.dataset.solicitudId = solicitud.id;
 
   const persona = crearEnlacePerfil(document.createElement('a'), solicitud.solicitante);
@@ -37,8 +38,11 @@ function crearSolicitud(solicitud) {
 
   const acciones = document.createElement('div');
   acciones.className = 'd-flex gap-2';
-  acciones.append(...crearBotonesAmistad('recibida', (accion) =>
-    responderSolicitud(solicitud, accion === 'aceptar', fila)));
+  acciones.append(
+    ...crearBotonesAmistad('recibida', (accion) =>
+      responderSolicitud(solicitud, accion === 'aceptar', fila),
+    ),
+  );
 
   fila.append(persona, acciones);
   return fila;
@@ -83,7 +87,9 @@ function mostrarResultado(fila, solicitud, aceptar) {
 async function responderSolicitud(solicitud, aceptar, fila) {
   cajaErrorSolicitudes.classList.add('d-none');
   const botonesRespuesta = fila.querySelectorAll('button');
-  botonesRespuesta.forEach((botonRespuesta) => { botonRespuesta.disabled = true; });
+  botonesRespuesta.forEach((botonRespuesta) => {
+    botonRespuesta.disabled = true;
+  });
 
   try {
     await api(`/amistades/${solicitud.id}`, {
@@ -91,13 +97,17 @@ async function responderSolicitud(solicitud, aceptar, fila) {
       body: JSON.stringify({ aceptar }),
     });
     mostrarResultado(fila, solicitud, aceptar);
-    document.dispatchEvent(new CustomEvent('solicitud-respondida', { detail: { id: solicitud.id, aceptada: aceptar } }));
+    document.dispatchEvent(
+      new CustomEvent('solicitud-respondida', { detail: { id: solicitud.id, aceptada: aceptar } }),
+    );
   } catch (err) {
     // Ya no se puede responder (se resolvió en otro sitio): se vuelve a pedir la lista
     if (err.status === 400 || err.status === 404) cargarSolicitudesRecibidas();
     cajaErrorSolicitudes.textContent = err.message;
     cajaErrorSolicitudes.classList.remove('d-none');
-    botonesRespuesta.forEach((botonRespuesta) => { botonRespuesta.disabled = false; });
+    botonesRespuesta.forEach((botonRespuesta) => {
+      botonRespuesta.disabled = false;
+    });
   }
 }
 

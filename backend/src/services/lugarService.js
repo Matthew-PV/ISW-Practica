@@ -29,20 +29,25 @@ async function buscar({ q, ciudadId }) {
 async function resolverLugares(lugares, ciudad, existentes = []) {
   if (lugares === undefined || lugares.length === 0) return lugares;
   // Las fichas ya verificadas se conservan al editar nota/orden en la misma ciudad.
-  const porId = new Map(existentes.map(({ id, orden, nota, ...ficha }) => [ficha.proveedorId, ficha]));
-  const nuevos = lugares.filter(lugar => !porId.has(lugar.proveedorId));
-  const demo = nuevos.filter(lugar => lugar.proveedorId.startsWith('demo-'));
+  const porId = new Map(
+    existentes.map(({ id, orden, nota, ...ficha }) => [ficha.proveedorId, ficha]),
+  );
+  const nuevos = lugares.filter((lugar) => !porId.has(lugar.proveedorId));
+  const demo = nuevos.filter((lugar) => lugar.proveedorId.startsWith('demo-'));
   if (demo.length) {
     if (!lugarRepository.perteneceACiudad(ciudad)) {
       throw crearError('Los lugares deben pertenecer a la ciudad del plan', 400);
     }
-    const catalogo = lugarRepository.buscarPorProveedorIds(demo.map(lugar => lugar.proveedorId));
-    catalogo.forEach(ficha => porId.set(ficha.proveedorId, ficha));
+    const catalogo = lugarRepository.buscarPorProveedorIds(demo.map((lugar) => lugar.proveedorId));
+    catalogo.forEach((ficha) => porId.set(ficha.proveedorId, ficha));
   }
-  const externos = nuevos.filter(lugar => !lugar.proveedorId.startsWith('demo-'));
+  const externos = nuevos.filter((lugar) => !lugar.proveedorId.startsWith('demo-'));
   if (externos.length) {
-    const fichas = await nominatimRepository.resolver(externos.map(lugar => lugar.proveedorId), ciudad);
-    fichas.forEach(ficha => porId.set(ficha.proveedorId, ficha));
+    const fichas = await nominatimRepository.resolver(
+      externos.map((lugar) => lugar.proveedorId),
+      ciudad,
+    );
+    fichas.forEach((ficha) => porId.set(ficha.proveedorId, ficha));
   }
   return lugares.map(({ proveedorId, nota }) => {
     const ficha = porId.get(proveedorId);
@@ -54,7 +59,10 @@ async function resolverLugares(lugares, ciudad, existentes = []) {
 async function comprobarCompatibilidad(lugares, ciudad) {
   const proveedorIds = (lugares ?? []).map((lugar) => lugar.proveedorId);
   if (proveedorIds.length === 0) return;
-  await resolverLugares(proveedorIds.map((proveedorId) => ({ proveedorId, nota: null })), ciudad);
+  await resolverLugares(
+    proveedorIds.map((proveedorId) => ({ proveedorId, nota: null })),
+    ciudad,
+  );
 }
 
 module.exports = { buscar, resolverLugares, comprobarCompatibilidad };

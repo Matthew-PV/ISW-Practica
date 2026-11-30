@@ -42,7 +42,9 @@ async function buscarUsuarios(usuarioId, texto) {
     seguimientoRepository.filtrarSeguidos(usuarioId, ids),
   ]);
   return usuarios.map((usuario) => {
-    const amistad = amistades.find((a) => a.solicitanteId === usuario.id || a.destinatarioId === usuario.id);
+    const amistad = amistades.find(
+      (a) => a.solicitanteId === usuario.id || a.destinatarioId === usuario.id,
+    );
     return {
       ...conFotoPorDefecto(usuario),
       relacion: {
@@ -81,7 +83,11 @@ async function obtenerPerfilPublico(usuarioId, nombreUsuario) {
     amigos,
     seguidores,
     esPropio: perfil.id === usuarioId,
-    relacion: { amistad: estadoAmistad(amistad, usuarioId), amistadId: amistad?.id ?? null, siguiendo },
+    relacion: {
+      amistad: estadoAmistad(amistad, usuarioId),
+      amistadId: amistad?.id ?? null,
+      siguiendo,
+    },
   };
 }
 

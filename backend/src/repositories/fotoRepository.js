@@ -29,7 +29,10 @@ function subirFotoPerfil(usuarioId, contenido) {
           invalidate: true, // que la CDN deje de servir la versión antigua
           resource_type: 'image',
         },
-        (err, resultado) => (err ? reject(err) : resolve(resultado.secure_url.replace('/upload/', `/upload/${REDUCCION}/`)))
+        (err, resultado) =>
+          err
+            ? reject(err)
+            : resolve(resultado.secure_url.replace('/upload/', `/upload/${REDUCCION}/`)),
       )
       // upload_stream abre la subida; .end() le pasa el archivo y la termina
       .end(contenido);

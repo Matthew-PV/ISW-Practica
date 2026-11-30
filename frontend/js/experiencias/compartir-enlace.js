@@ -22,17 +22,11 @@ async function copiarEnlaceExperiencia() {
   const id = parametros.get('id');
 
   if (!id) {
-    mostrarResultadoCompartir(
-      'No se ha podido copiar el enlace.',
-      false
-    );
+    mostrarResultadoCompartir('No se ha podido copiar el enlace.', false);
     return;
   }
 
-  const url = new URL(
-    '/paginas/experiencias/experiencia.html',
-    window.location.origin
-  );
+  const url = new URL('/paginas/experiencias/experiencia.html', window.location.origin);
 
   url.searchParams.set('id', id);
 
@@ -40,8 +34,7 @@ async function copiarEnlaceExperiencia() {
   mensajeCompartir.textContent = '';
 
   try {
-    if (!navigator.clipboard ||
-        typeof navigator.clipboard.writeText !== 'function') {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
       throw new Error('Portapapeles no disponible');
     }
 
@@ -49,13 +42,10 @@ async function copiarEnlaceExperiencia() {
 
     mostrarResultadoCompartir(
       `¡Enlace copiado!${QUIEN_PUEDE_ABRIR[botonCopiarEnlace.dataset.visibilidad] ?? ''}`,
-      true
+      true,
     );
   } catch (error) {
-    mostrarResultadoCompartir(
-      'No se ha podido copiar el enlace. Cópialo de aquí:',
-      false
-    );
+    mostrarResultadoCompartir('No se ha podido copiar el enlace. Cópialo de aquí:', false);
     const campo = document.getElementById('enlace-compartir');
     campo.value = url.href;
     campo.hidden = false;
@@ -66,8 +56,5 @@ async function copiarEnlaceExperiencia() {
 }
 
 if (botonCopiarEnlace && mensajeCompartir) {
-  botonCopiarEnlace.addEventListener(
-    'click',
-    copiarEnlaceExperiencia
-  );
+  botonCopiarEnlace.addEventListener('click', copiarEnlaceExperiencia);
 }

@@ -5,7 +5,8 @@
 // botón atrás no restaura una pantalla congelada.
 const { leer, cargarScripts } = require('../helpers/pantalla');
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const aviso = () => document.querySelector('.aviso-sesion');
 const ir = (ruta) => window.history.pushState(null, '', ruta);
 
@@ -20,15 +21,22 @@ beforeEach(() => {
 });
 
 test('el destino tras entrar es la pantalla que se pedía', () => {
-  ir('/paginas/acceso/iniciar-sesion.html?volver=%2Fpaginas%2Fexperiencias%2Fexperiencia.html%3Fid%3D7');
+  ir(
+    '/paginas/acceso/iniciar-sesion.html?volver=%2Fpaginas%2Fexperiencias%2Fexperiencia.html%3Fid%3D7',
+  );
   expect(window.destinoTrasAcceso()).toBe('/paginas/experiencias/experiencia.html?id=7');
 });
 
-test.each(['', 'https://malo.test/', '//malo.test/x.html', '/paginas/acceso/registro.html', '/paginas/../x.html'])(
-  'una vuelta no válida («%s») lleva a Inicio', (volver) => {
-    ir(`/paginas/acceso/iniciar-sesion.html?volver=${encodeURIComponent(volver)}`);
-    expect(window.destinoTrasAcceso()).toBe('/paginas/cuenta/bienvenida.html');
-  });
+test.each([
+  '',
+  'https://malo.test/',
+  '//malo.test/x.html',
+  '/paginas/acceso/registro.html',
+  '/paginas/../x.html',
+])('una vuelta no válida («%s») lleva a Inicio', (volver) => {
+  ir(`/paginas/acceso/iniciar-sesion.html?volver=${encodeURIComponent(volver)}`);
+  expect(window.destinoTrasAcceso()).toBe('/paginas/cuenta/bienvenida.html');
+});
 
 test('guardar sin sesión avisa una sola vez con un enlace en otra pestaña', async () => {
   ir('/paginas/cuenta/mis-planes.html');

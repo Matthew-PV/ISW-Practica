@@ -86,12 +86,8 @@ beforeEach(() => {
     },
   };
 
-  experienciaRepository.buscarPorId.mockImplementation(
-    async (id) => (
-      experiencias[id]
-        ? { ...experiencias[id] }
-        : null
-    )
+  experienciaRepository.buscarPorId.mockImplementation(async (id) =>
+    experiencias[id] ? { ...experiencias[id] } : null,
   );
 
   // Igual que el repositorio real: crea si no existe y,
@@ -119,33 +115,27 @@ beforeEach(() => {
   valoracionRepository.obtenerPorUsuarioYExperiencia.mockResolvedValue(null);
 
   // Necesario para las pruebas ya existentes de seguimiento.
-  seguimientoRepository.sigueA.mockImplementation(
-    async (a, b) => seguimientos.has(`${a}-${b}`)
-  );
+  seguimientoRepository.sigueA.mockImplementation(async (a, b) => seguimientos.has(`${a}-${b}`));
 
-  seguimientoRepository.seguir.mockImplementation(
-    async (a, b) => {
-      seguimientos.add(`${a}-${b}`);
+  seguimientoRepository.seguir.mockImplementation(async (a, b) => {
+    seguimientos.add(`${a}-${b}`);
 
-      return {
-        id: seguimientos.size,
-        seguidorId: a,
-        seguidoId: b,
-      };
-    }
-  );
+    return {
+      id: seguimientos.size,
+      seguidorId: a,
+      seguidoId: b,
+    };
+  });
 });
 
 // Devuelve un agente que conserva la cookie de sesión y ya está logueado.
 async function agenteConSesion() {
   const agente = request.agent(app);
 
-  const login = await agente
-    .post('/api/auth/login')
-    .send({
-      email: usuario.email,
-      password: 'secreta123',
-    });
+  const login = await agente.post('/api/auth/login').send({
+    email: usuario.email,
+    password: 'secreta123',
+  });
 
   expect(login.status).toBe(200);
 
@@ -156,12 +146,10 @@ describe('crear una valoración', () => {
   test('responde 201 con la valoración asociada al usuario de la sesión y a la experiencia', async () => {
     const agente = await agenteConSesion();
 
-    const res = await agente
-      .put('/api/experiencias/10/valoracion')
-      .send({
-        puntuacion: 4,
-        comentario: 'Muy recomendable',
-      });
+    const res = await agente.put('/api/experiencias/10/valoracion').send({
+      puntuacion: 4,
+      comentario: 'Muy recomendable',
+    });
 
     expect(res.status).toBe(201);
 
@@ -178,12 +166,10 @@ describe('crear una valoración', () => {
   test('el usuario sale de la sesión: un usuarioId en el cuerpo se ignora', async () => {
     const agente = await agenteConSesion();
 
-    const res = await agente
-      .put('/api/experiencias/10/valoracion')
-      .send({
-        puntuacion: 4,
-        usuarioId: 99,
-      });
+    const res = await agente.put('/api/experiencias/10/valoracion').send({
+      puntuacion: 4,
+      usuarioId: 99,
+    });
 
     expect(res.status).toBe(201);
     expect(res.body.usuarioId).toBe(1);
@@ -194,19 +180,15 @@ describe('modificar una valoración', () => {
   test('volver a valorar responde 200, actualiza la existente y sigue habiendo una sola', async () => {
     const agente = await agenteConSesion();
 
-    const primera = await agente
-      .put('/api/experiencias/10/valoracion')
-      .send({
-        puntuacion: 4,
-        comentario: 'Muy recomendable',
-      });
+    const primera = await agente.put('/api/experiencias/10/valoracion').send({
+      puntuacion: 4,
+      comentario: 'Muy recomendable',
+    });
 
-    const res = await agente
-      .put('/api/experiencias/10/valoracion')
-      .send({
-        puntuacion: 2,
-        comentario: 'Ha empeorado',
-      });
+    const res = await agente.put('/api/experiencias/10/valoracion').send({
+      puntuacion: 2,
+      comentario: 'Ha empeorado',
+    });
 
     expect(res.status).toBe(200);
 
@@ -222,11 +204,9 @@ describe('modificar una valoración', () => {
 
 describe('peticiones rechazadas: no se guarda nada', () => {
   test('sin sesión responde 401', async () => {
-    const res = await request(app)
-      .put('/api/experiencias/10/valoracion')
-      .send({
-        puntuacion: 4,
-      });
+    const res = await request(app).put('/api/experiencias/10/valoracion').send({
+      puntuacion: 4,
+    });
 
     expect(res.status).toBe(401);
     expect(valoraciones.size).toBe(0);
@@ -235,11 +215,9 @@ describe('peticiones rechazadas: no se guarda nada', () => {
   test('una puntuación fuera del rango 1-5 responde 400', async () => {
     const agente = await agenteConSesion();
 
-    const res = await agente
-      .put('/api/experiencias/10/valoracion')
-      .send({
-        puntuacion: 6,
-      });
+    const res = await agente.put('/api/experiencias/10/valoracion').send({
+      puntuacion: 6,
+    });
 
     expect(res.status).toBe(400);
     expect(valoraciones.size).toBe(0);
@@ -248,11 +226,9 @@ describe('peticiones rechazadas: no se guarda nada', () => {
   test('una experiencia inexistente responde 404', async () => {
     const agente = await agenteConSesion();
 
-    const res = await agente
-      .put('/api/experiencias/999/valoracion')
-      .send({
-        puntuacion: 4,
-      });
+    const res = await agente.put('/api/experiencias/999/valoracion').send({
+      puntuacion: 4,
+    });
 
     expect(res.status).toBe(404);
     expect(res.body.error).toBe('Contenido no disponible');
@@ -262,11 +238,9 @@ describe('peticiones rechazadas: no se guarda nada', () => {
   test('una experiencia privada de otro usuario responde 404 con el mismo mensaje que una inexistente', async () => {
     const agente = await agenteConSesion();
 
-    const res = await agente
-      .put('/api/experiencias/11/valoracion')
-      .send({
-        puntuacion: 4,
-      });
+    const res = await agente.put('/api/experiencias/11/valoracion').send({
+      puntuacion: 4,
+    });
 
     expect(res.status).toBe(404);
     expect(res.body.error).toBe('Contenido no disponible');
@@ -276,11 +250,9 @@ describe('peticiones rechazadas: no se guarda nada', () => {
   test('una experiencia de amigos sin ser amigo del autor responde 404', async () => {
     const agente = await agenteConSesion();
 
-    const res = await agente
-      .put('/api/experiencias/12/valoracion')
-      .send({
-        puntuacion: 4,
-      });
+    const res = await agente.put('/api/experiencias/12/valoracion').send({
+      puntuacion: 4,
+    });
 
     expect(res.status).toBe(404);
     expect(valoraciones.size).toBe(0);
@@ -289,16 +261,12 @@ describe('peticiones rechazadas: no se guarda nada', () => {
   test('el autor no puede valorar su propia experiencia: 403', async () => {
     const agente = await agenteConSesion();
 
-    const res = await agente
-      .put('/api/experiencias/13/valoracion')
-      .send({
-        puntuacion: 5,
-      });
+    const res = await agente.put('/api/experiencias/13/valoracion').send({
+      puntuacion: 5,
+    });
 
     expect(res.status).toBe(403);
-    expect(res.body.error).toBe(
-      'No puedes valorar tu propio plan'
-    );
+    expect(res.body.error).toBe('No puedes valorar tu propio plan');
 
     expect(valoraciones.size).toBe(0);
   });
@@ -308,19 +276,15 @@ describe('seguir a alguien no da acceso a sus experiencias de amigos', () => {
   test('ana sigue al autor, pero no es su amiga: valorar su experiencia de amigos responde 404', async () => {
     const agente = await agenteConSesion();
 
-    const seguir = await agente
-      .post('/api/seguimientos')
-      .send({
-        seguidoId: 2,
-      });
+    const seguir = await agente.post('/api/seguimientos').send({
+      seguidoId: 2,
+    });
 
     expect(seguir.status).toBe(201);
 
-    const res = await agente
-      .put('/api/experiencias/12/valoracion')
-      .send({
-        puntuacion: 4,
-      });
+    const res = await agente.put('/api/experiencias/12/valoracion').send({
+      puntuacion: 4,
+    });
 
     expect(res.status).toBe(404);
     expect(res.body.error).toBe('Contenido no disponible');
@@ -329,42 +293,61 @@ describe('seguir a alguien no da acceso a sus experiencias de amigos', () => {
 });
 
 describe('consultar valoraciones - CS-63 y CS-48', () => {
-  const VALORACION = { id: 7, puntuacion: 5, comentario: 'Genial', usuario: { id: 3, nombreUsuario: 'carlos', foto: null } };
+  const VALORACION = {
+    id: 7,
+    puntuacion: 5,
+    comentario: 'Genial',
+    usuario: { id: 3, nombreUsuario: 'carlos', foto: null },
+  };
 
   test('GET /valoracion devuelve mi valoración, o null si todavía no he valorado', async () => {
     const agente = await agenteConSesion();
 
     expect((await agente.get('/api/experiencias/10/valoracion')).body).toBeNull();
     valoracionRepository.obtenerPorUsuarioYExperiencia.mockResolvedValue({ id: 3, puntuacion: 4 });
-    expect((await agente.get('/api/experiencias/10/valoracion')).body).toEqual({ id: 3, puntuacion: 4 });
+    expect((await agente.get('/api/experiencias/10/valoracion')).body).toEqual({
+      id: 3,
+      puntuacion: 4,
+    });
     expect(valoracionRepository.obtenerPorUsuarioYExperiencia).toHaveBeenCalledWith(1, 10);
   });
 
   test.each([
     ['/valoraciones', 'listar', [10, 40, 3]],
     ['/valoraciones/amigos', 'listarDeRelacionados', [10, 1, 40, 3]],
-  ])('GET %s pasa el cursor y el límite de la dirección y responde { valoraciones, siguiente }', async (ruta, metodo, argumentos) => {
-    valoracionRepository[metodo].mockResolvedValue([VALORACION, { ...VALORACION, id: 6 }, { ...VALORACION, id: 5 }]);
-    const agente = await agenteConSesion();
+  ])(
+    'GET %s pasa el cursor y el límite de la dirección y responde { valoraciones, siguiente }',
+    async (ruta, metodo, argumentos) => {
+      valoracionRepository[metodo].mockResolvedValue([
+        VALORACION,
+        { ...VALORACION, id: 6 },
+        { ...VALORACION, id: 5 },
+      ]);
+      const agente = await agenteConSesion();
 
-    const res = await agente.get(`/api/experiencias/10${ruta}?despuesDe=40&limite=2`);
+      const res = await agente.get(`/api/experiencias/10${ruta}?despuesDe=40&limite=2`);
 
-    expect(res.status).toBe(200);
-    // Sin foto, el autor llega con la de por defecto
-    const conFoto = { ...VALORACION, usuario: { ...VALORACION.usuario, foto: '/img/foto-por-defecto.svg' } };
-    expect(res.body).toEqual({ valoraciones: [conFoto, { ...conFoto, id: 6 }], siguiente: 6 });
-    expect(valoracionRepository[metodo]).toHaveBeenCalledWith(...argumentos);
-  });
+      expect(res.status).toBe(200);
+      // Sin foto, el autor llega con la de por defecto
+      const conFoto = {
+        ...VALORACION,
+        usuario: { ...VALORACION.usuario, foto: '/img/foto-por-defecto.svg' },
+      };
+      expect(res.body).toEqual({ valoraciones: [conFoto, { ...conFoto, id: 6 }], siguiente: 6 });
+      expect(valoracionRepository[metodo]).toHaveBeenCalledWith(...argumentos);
+    },
+  );
 
   test.each(['/valoracion', '/valoraciones', '/valoraciones/amigos'])(
-    'GET %s de una experiencia no visible responde 404 «Contenido no disponible»', async (ruta) => {
+    'GET %s de una experiencia no visible responde 404 «Contenido no disponible»',
+    async (ruta) => {
       const agente = await agenteConSesion();
 
       const res = await agente.get(`/api/experiencias/11${ruta}`);
 
       expect(res.status).toBe(404);
       expect(res.body.error).toBe('Contenido no disponible');
-    }
+    },
   );
 
   test('una paginación no válida responde 400', async () => {
@@ -376,9 +359,12 @@ describe('consultar valoraciones - CS-63 y CS-48', () => {
     expect(valoracionRepository.listarDeRelacionados).not.toHaveBeenCalled();
   });
 
-  test.each(['/valoracion', '/valoraciones', '/valoraciones/amigos'])('sin sesión, GET %s responde 401', async (ruta) => {
-    const res = await request(app).get(`/api/experiencias/10${ruta}`);
+  test.each(['/valoracion', '/valoraciones', '/valoraciones/amigos'])(
+    'sin sesión, GET %s responde 401',
+    async (ruta) => {
+      const res = await request(app).get(`/api/experiencias/10${ruta}`);
 
-    expect(res.status).toBe(401);
-  });
+      expect(res.status).toBe(401);
+    },
+  );
 });

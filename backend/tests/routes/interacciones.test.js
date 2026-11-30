@@ -1,11 +1,14 @@
 // CS-61, objetivo 10: rutas protegidas para búsqueda, amistades y seguimientos.
 jest.mock('../../src/services/usuarioService', () => ({ buscarUsuarios: jest.fn() }));
 jest.mock('../../src/services/amistadService', () => ({
-  enviarSolicitud: jest.fn(), responderSolicitud: jest.fn(), eliminarAmistad: jest.fn(),
+  enviarSolicitud: jest.fn(),
+  responderSolicitud: jest.fn(),
+  eliminarAmistad: jest.fn(),
   listarSolicitudesRecibidas: jest.fn(),
 }));
 jest.mock('../../src/services/seguimientoService', () => ({
-  seguirUsuario: jest.fn(), dejarDeSeguir: jest.fn(),
+  seguirUsuario: jest.fn(),
+  dejarDeSeguir: jest.fn(),
 }));
 jest.mock('../../src/repositories/usuarioRepository');
 

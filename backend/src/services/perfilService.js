@@ -47,7 +47,9 @@ function esFormatoPermitido(contenido) {
   // Lee un trozo del archivo como texto, para las firmas que son letras (RIFF, WEBP)
   const ascii = (inicio, fin) => contenido.subarray(inicio, fin).toString('latin1');
   const jpg = contenido.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]));
-  const png = contenido.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  const png = contenido
+    .subarray(0, 8)
+    .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   const webp = ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP';
   return jpg || png || webp;
 }
@@ -69,7 +71,8 @@ async function obtenerPerfilPropio(id) {
 // Devuelve el perfil actualizado. Error 400 si un dato no es válido o el nombre ya está en uso.
 async function actualizarPerfilPropio(id, datos) {
   // Un campo que no llega no se cambia (Prisma ignora los campos que valen undefined)
-  const nombreUsuario = datos?.nombreUsuario === undefined ? undefined : validarNombreUsuario(datos.nombreUsuario);
+  const nombreUsuario =
+    datos?.nombreUsuario === undefined ? undefined : validarNombreUsuario(datos.nombreUsuario);
   const ciudad = datos?.ciudad === undefined ? undefined : leerCiudad(datos.ciudad);
 
   try {

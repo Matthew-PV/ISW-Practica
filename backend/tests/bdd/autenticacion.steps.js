@@ -28,12 +28,10 @@ Given('que existe un usuario registrado', async function () {
 });
 
 When('intenta iniciar sesión con una contraseña incorrecta', async function () {
-  this.respuesta = await this.agente
-    .post('/api/auth/login')
-    .send({
-      email: this.usuario.email,
-      password: 'Incorrecta123',
-    });
+  this.respuesta = await this.agente.post('/api/auth/login').send({
+    email: this.usuario.email,
+    password: 'Incorrecta123',
+  });
 });
 
 Then('recibe un error 401', function () {
@@ -58,14 +56,11 @@ AfterAll(async function () {
   await prisma.$disconnect();
 });
 
-
 When('introduce su email y contraseña correctos', async function () {
-  this.respuesta = await this.agente
-    .post('/api/auth/login')
-    .send({
-      email: this.usuario.email,
-      password: 'Correcta123',
-    });
+  this.respuesta = await this.agente.post('/api/auth/login').send({
+    email: this.usuario.email,
+    password: 'Correcta123',
+  });
 });
 
 Then('puede iniciar sesión', function () {
@@ -96,12 +91,10 @@ Given('que un usuario tiene una sesión iniciada', async function () {
 
   this.agente = request.agent(app);
 
-  const respuesta = await this.agente
-    .post('/api/auth/login')
-    .send({
-      email: this.usuario.email,
-      password: 'Correcta123',
-    });
+  const respuesta = await this.agente.post('/api/auth/login').send({
+    email: this.usuario.email,
+    password: 'Correcta123',
+  });
 
   assert.equal(respuesta.status, 200);
 });
@@ -119,7 +112,6 @@ Then('deja de poder consultar sus datos privados', async function () {
 
   assert.equal(respuesta.status, 401);
 });
-
 
 Given('que una persona no tiene cuenta en PlanB', async function () {
   const sufijo = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
@@ -153,9 +145,7 @@ Given('supera la comprobación CAPTCHA', function () {
 });
 
 When('solicita registrarse', async function () {
-  this.respuesta = await this.agente
-    .post('/api/auth/registro')
-    .send(this.registro);
+  this.respuesta = await this.agente.post('/api/auth/registro').send(this.registro);
 });
 
 Then('se crea su cuenta', async function () {
@@ -189,7 +179,6 @@ After(async function () {
     });
   }
 });
-
 
 Given('que Ana tiene una cuenta registrada', async function () {
   const sufijo = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
@@ -256,7 +245,6 @@ After(function () {
   }
 });
 
-
 Given('que Ana ha solicitado recuperar su contraseña', async function () {
   const sufijo = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
   const nombreUsuario = `bddpass_${sufijo}`;
@@ -291,17 +279,13 @@ Given('que Ana ha solicitado recuperar su contraseña', async function () {
 Given('dispone de un enlace de recuperación válido', async function () {
   assert.ok(this.correoRecuperacion, 'No se ha generado el correo');
 
-  const coincidencia = this.correoRecuperacion.texto.match(
-    /token=([0-9a-f]{64})/
-  );
+  const coincidencia = this.correoRecuperacion.texto.match(/token=([0-9a-f]{64})/);
 
   assert.ok(coincidencia, 'No se encuentra el token de recuperación');
 
   this.tokenRecuperacion = coincidencia[1];
 
-  const hash = crypto.createHash('sha256')
-    .update(this.tokenRecuperacion)
-    .digest('hex');
+  const hash = crypto.createHash('sha256').update(this.tokenRecuperacion).digest('hex');
 
   const enlace = await prisma.tokenRecuperacion.findFirst({
     where: {
@@ -316,12 +300,10 @@ Given('dispone de un enlace de recuperación válido', async function () {
 });
 
 When('establece una nueva contraseña que cumple los requisitos', async function () {
-  this.respuesta = await request(app)
-    .post('/api/auth/restablecer')
-    .send({
-      token: this.tokenRecuperacion,
-      nueva: 'Nueva12345',
-    });
+  this.respuesta = await request(app).post('/api/auth/restablecer').send({
+    token: this.tokenRecuperacion,
+    nueva: 'Nueva12345',
+  });
 });
 
 Then('la contraseña se actualiza correctamente', async function () {
@@ -333,45 +315,31 @@ Then('la contraseña se actualiza correctamente', async function () {
 
   assert.ok(usuarioActualizado);
 
-  const nuevaFunciona = await bcrypt.compare(
-    'Nueva12345',
-    usuarioActualizado.passwordHash
-  );
+  const nuevaFunciona = await bcrypt.compare('Nueva12345', usuarioActualizado.passwordHash);
 
-  const antiguaFunciona = await bcrypt.compare(
-    'Antigua123',
-    usuarioActualizado.passwordHash
-  );
+  const antiguaFunciona = await bcrypt.compare('Antigua123', usuarioActualizado.passwordHash);
 
   assert.equal(nuevaFunciona, true);
   assert.equal(antiguaFunciona, false);
 });
 
 Then('el enlace de recuperación no puede volver a utilizarse', async function () {
-  const respuesta = await request(app)
-    .post('/api/auth/restablecer')
-    .send({
-      token: this.tokenRecuperacion,
-      nueva: 'Otra123456',
-    });
+  const respuesta = await request(app).post('/api/auth/restablecer').send({
+    token: this.tokenRecuperacion,
+    nueva: 'Otra123456',
+  });
 
   assert.equal(respuesta.status, 400);
-  assert.equal(
-    respuesta.body.error,
-    'El enlace no es válido o ha caducado'
-  );
+  assert.equal(respuesta.body.error, 'El enlace no es válido o ha caducado');
 
   // La nueva contraseña debe seguir funcionando.
-  const login = await request(app)
-    .post('/api/auth/login')
-    .send({
-      email: this.usuario.email,
-      password: 'Nueva12345',
-    });
+  const login = await request(app).post('/api/auth/login').send({
+    email: this.usuario.email,
+    password: 'Nueva12345',
+  });
 
   assert.equal(login.status, 200);
 });
-
 
 Given('que existe un email que no pertenece a ningún usuario', async function () {
   const sufijo = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
@@ -422,10 +390,7 @@ Then('el servidor responde con estado 200', function () {
 });
 
 Then('muestra el mismo mensaje que para un email registrado', function () {
-  assert.deepEqual(
-    this.respuestaInexistente.body,
-    this.respuestaExistente.body
-  );
+  assert.deepEqual(this.respuestaInexistente.body, this.respuestaExistente.body);
 
   // Solo debe generarse un correo para la cuenta real.
   assert.equal(this.correosCapturados.length, 1);

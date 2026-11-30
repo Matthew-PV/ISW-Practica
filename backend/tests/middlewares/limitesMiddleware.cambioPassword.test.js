@@ -10,12 +10,18 @@ const usuarioRepository = require('../../src/repositories/usuarioRepository');
 
 test('cambiar la contraseña con la actual incorrecta 11 veces seguidas responde 429 (CS-64)', async () => {
   const bcrypt = require('bcrypt');
-  const usuario = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', passwordHash: await bcrypt.hash('Antigua123', 4) };
+  const usuario = {
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
+    passwordHash: await bcrypt.hash('Antigua123', 4),
+  };
   usuarioRepository.buscarPorEmail.mockResolvedValue(usuario);
   usuarioRepository.buscarPorId.mockResolvedValue(usuario);
   const agente = request.agent(app);
   await agente.post('/api/auth/login').send({ email: usuario.email, password: 'Antigua123' });
-  const intento = () => agente.put('/api/perfil/password').send({ actual: 'Equivocada1', nueva: 'Nueva12345' });
+  const intento = () =>
+    agente.put('/api/perfil/password').send({ actual: 'Equivocada1', nueva: 'Nueva12345' });
 
   for (let i = 0; i < 10; i++) {
     expect((await intento()).status).toBe(400);

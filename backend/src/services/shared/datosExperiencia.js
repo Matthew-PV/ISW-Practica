@@ -23,13 +23,8 @@ const MOMENTOS_VALIDOS = MOMENTOS.flatMap((grupo) => grupo.valores);
 function leerDuracion(valor) {
   if (valor === undefined || valor === null || valor === '') return null;
 
-  if (!Number.isInteger(valor) ||
-      valor <= 0 ||
-      valor > ID_MAX) {
-    throw crearError(
-      'La duración debe ser un número entero positivo de minutos',
-      400
-    );
+  if (!Number.isInteger(valor) || valor <= 0 || valor > ID_MAX) {
+    throw crearError('La duración debe ser un número entero positivo de minutos', 400);
   }
 
   return valor;
@@ -51,10 +46,7 @@ function leerTarifa(valor) {
 
   // DECIMAL(10,2): hasta 8 cifras enteras y 2 decimales.
   if (!/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(texto)) {
-    throw crearError(
-      'La tarifa debe ser un importe no negativo con hasta dos decimales',
-      400
-    );
+    throw crearError('La tarifa debe ser un importe no negativo con hasta dos decimales', 400);
   }
 
   return texto;
@@ -130,7 +122,9 @@ function leerMomentos(valor) {
   if (!Array.isArray(valor)) {
     throw crearError('Los momentos adecuados deben ser una lista', 400);
   }
-  const momentos = valor.map((momento) => leerOpcion(momento, 'El momento adecuado', MOMENTOS_VALIDOS));
+  const momentos = valor.map((momento) =>
+    leerOpcion(momento, 'El momento adecuado', MOMENTOS_VALIDOS),
+  );
   if (momentos.includes(null)) {
     throw crearError(`El momento adecuado debe ser una de: ${MOMENTOS_VALIDOS.join(', ')}`, 400);
   }
@@ -234,4 +228,12 @@ async function validarEdicion(datos) {
   return cambios;
 }
 
-module.exports = { validarCreacion, validarEdicion, leerTextoCorto, leerOpcion, leerTarifa, MOMENTOS_VALIDOS, ID_MAX };
+module.exports = {
+  validarCreacion,
+  validarEdicion,
+  leerTextoCorto,
+  leerOpcion,
+  leerTarifa,
+  MOMENTOS_VALIDOS,
+  ID_MAX,
+};

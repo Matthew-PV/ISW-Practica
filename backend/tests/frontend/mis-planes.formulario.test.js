@@ -1,4 +1,3 @@
-
 /**
  * @jest-environment jsdom
  */
@@ -15,7 +14,11 @@ const HTML = leer('paginas/cuenta/mis-planes.html');
 const SCRIPTS = [
   'js/shared/api.js',
   'js/shared/pantalla.js',
-  'js/shared/lugares.js', 'js/shared/mapa.js', 'js/shared/planes.js', 'js/shared/momentos.js', 'js/cuenta/mis-planes.js',
+  'js/shared/lugares.js',
+  'js/shared/mapa.js',
+  'js/shared/planes.js',
+  'js/shared/momentos.js',
+  'js/cuenta/mis-planes.js',
 ];
 
 const PERFIL = {
@@ -32,14 +35,7 @@ const CIUDADES = [
 ];
 
 const OPCIONES = {
-  categorias: [
-    'Gastronomía',
-    'Cultura',
-    'Naturaleza',
-    'Noche',
-    'Deporte',
-    'Rincones',
-  ],
+  categorias: ['Gastronomía', 'Cultura', 'Naturaleza', 'Noche', 'Deporte', 'Rincones'],
   momentos: [
     {
       grupo: 'Franja del día',
@@ -83,26 +79,19 @@ const terminar = () =>
     setTimeout(resolve, 0);
   });
 
-const marcado = (nombre) =>
-  $(`input[name="${nombre}"]:checked`)?.value;
+const marcado = (nombre) => $(`input[name="${nombre}"]:checked`)?.value;
 
 const escribir = (selector, texto) => {
   $(selector).value = texto;
-  $(selector).dispatchEvent(
-    new Event('input', { bubbles: true })
-  );
+  $(selector).dispatchEvent(new Event('input', { bubbles: true }));
 };
 
 const elegir = (nombre, valor) => {
-  const opcion = $(
-    `input[name="${nombre}"][value="${valor}"]`
-  );
+  const opcion = $(`input[name="${nombre}"][value="${valor}"]`);
 
   opcion.checked = true;
 
-  opcion.dispatchEvent(
-    new Event('change', { bubbles: true })
-  );
+  opcion.dispatchEvent(new Event('change', { bubbles: true }));
 };
 
 const enviar = () =>
@@ -110,18 +99,14 @@ const enviar = () =>
     new Event('submit', {
       bubbles: true,
       cancelable: true,
-    })
+    }),
   );
 
 let creada;
 
 // Simulación del navegador y las respuestas de la API.
 async function abrir(busqueda = '') {
-  window.history.replaceState(
-    {},
-    '',
-    `/paginas/cuenta/mis-planes.html${busqueda}`
-  );
+  window.history.replaceState({}, '', `/paginas/cuenta/mis-planes.html${busqueda}`);
 
   document.documentElement.innerHTML = HTML;
 
@@ -190,11 +175,7 @@ async function abrir(busqueda = '') {
 }
 
 const cuerpoEnviado = () =>
-  JSON.parse(
-    window.fetch.mock.calls.find(
-      ([, opciones]) => opciones?.method
-    )[1].body
-  );
+  JSON.parse(window.fetch.mock.calls.find(([, opciones]) => opciones?.method)[1].body);
 
 // =====================================================
 // C1: CIUDAD CON AUTOCOMPLETADO
@@ -210,9 +191,9 @@ describe('C1: ciudad con autocompletado', () => {
   });
 
   test('la lista sugiere primero la ciudad del perfil y las ya usadas', () => {
-    const sugerencias = [
-      ...document.querySelectorAll('#lista-ciudades option'),
-    ].map((opcion) => opcion.value);
+    const sugerencias = [...document.querySelectorAll('#lista-ciudades option')].map(
+      (opcion) => opcion.value,
+    );
 
     expect(sugerencias).toEqual([
       'Madrid (España)',
@@ -247,19 +228,11 @@ describe('C1: ciudad con autocompletado', () => {
     enviar();
     await terminar();
 
-    expect(
-      $('#ciudad').getAttribute('aria-invalid')
-    ).toBe('true');
+    expect($('#ciudad').getAttribute('aria-invalid')).toBe('true');
 
-    expect(
-      $('#mensaje-ciudad').textContent
-    ).toMatch(/elige una ciudad de la lista/i);
+    expect($('#mensaje-ciudad').textContent).toMatch(/elige una ciudad de la lista/i);
 
-    expect(
-      window.fetch.mock.calls.some(
-        ([, opciones]) => opciones?.method
-      )
-    ).toBe(false);
+    expect(window.fetch.mock.calls.some(([, opciones]) => opciones?.method)).toBe(false);
   });
 });
 
@@ -271,17 +244,11 @@ describe('C2, C3 y C4: categoría, momento y visibilidad', () => {
   beforeEach(() => abrir());
 
   test('hay una etiqueta por categoría y es obligatorio elegir una', () => {
-    const categorias = [
-      ...document.querySelectorAll('input[name="tipo"]'),
-    ];
+    const categorias = [...document.querySelectorAll('input[name="tipo"]')];
 
-    expect(
-      categorias.map((opcion) => opcion.value)
-    ).toEqual(OPCIONES.categorias);
+    expect(categorias.map((opcion) => opcion.value)).toEqual(OPCIONES.categorias);
 
-    expect(
-      categorias[0].closest('label').dataset.categoria
-    ).toBe('gastronomia');
+    expect(categorias[0].closest('label').dataset.categoria).toBe('gastronomia');
 
     expect(categorias[0].required).toBe(true);
   });
@@ -289,25 +256,13 @@ describe('C2, C3 y C4: categoría, momento y visibilidad', () => {
   test('la visibilidad ofrece tres opciones y Pública por defecto', () => {
     $('#boton-nueva').click();
 
-    const opciones = [
-      ...document.querySelectorAll(
-        'input[name="visibilidad"]'
-      ),
-    ];
+    const opciones = [...document.querySelectorAll('input[name="visibilidad"]')];
 
-    expect(
-      opciones.map((opcion) => opcion.value)
-    ).toEqual([
-      'PUBLICA',
-      'AMIGOS',
-      'PRIVADA',
-    ]);
+    expect(opciones.map((opcion) => opcion.value)).toEqual(['PUBLICA', 'AMIGOS', 'PRIVADA']);
 
     expect(marcado('visibilidad')).toBe('PUBLICA');
 
-    expect(
-      opciones[2].closest('label').textContent
-    ).toContain('Solo tú');
+    expect(opciones[2].closest('label').textContent).toContain('Solo tú');
   });
 
   test('al editar se recuperan las opciones guardadas', () => {
@@ -319,11 +274,9 @@ describe('C2, C3 y C4: categoría, momento y visibilidad', () => {
   });
 
   test('el orden incluye duración y tarifa de CS-53', () => {
-    const orden = [
-      ...document.querySelectorAll(
-        '#form-experiencia [data-campo]'
-      ),
-    ].map((campo) => campo.dataset.campo);
+    const orden = [...document.querySelectorAll('#form-experiencia [data-campo]')].map(
+      (campo) => campo.dataset.campo,
+    );
 
     expect(orden).toEqual([
       'titulo',
@@ -358,8 +311,9 @@ describe('CS-56: varios momentos adecuados en un menú desplegable', () => {
     expect(botonMomentos().textContent).toBe('Sin indicar');
     expect(botonMomentos().getAttribute('aria-expanded')).toBe('false');
     expect(panelMomentos().hidden).toBe(true);
-    const grupos = [...document.querySelectorAll('#menu-momentos .grupo-momento-titulo')]
-      .map((titulo) => titulo.textContent);
+    const grupos = [...document.querySelectorAll('#menu-momentos .grupo-momento-titulo')].map(
+      (titulo) => titulo.textContent,
+    );
     expect(grupos).toEqual(['Franja del día', 'Estación']);
     expect($('input[name="momentos"]').type).toBe('checkbox');
     expect(momentosMarcados()).toEqual([]);
@@ -396,7 +350,9 @@ describe('CS-56: varios momentos adecuados en un menú desplegable', () => {
   test('Escape o un clic fuera cierran el menú', () => {
     $('#boton-nueva').click();
     botonMomentos().click();
-    $('input[name="momentos"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    $('input[name="momentos"]').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
     expect(panelMomentos().hidden).toBe(true);
 
     botonMomentos().click();
@@ -488,9 +444,7 @@ describe('CS-53: duración y tarifa', () => {
     escribir('#duracion-minutos', '90');
     escribir('#tarifa', '12.50');
 
-    const texto = $(
-      '#vista-previa .card-subtitle'
-    ).textContent;
+    const texto = $('#vista-previa .card-subtitle').textContent;
 
     expect(texto).toContain('90 min');
     expect(texto).toContain('12,50');
@@ -500,10 +454,7 @@ describe('CS-53: duración y tarifa', () => {
     $('#boton-nueva').click();
 
     escribir('#titulo', 'Paseo gratuito');
-    escribir(
-      '#descripcion',
-      'Paseo sin duración especificada'
-    );
+    escribir('#descripcion', 'Paseo sin duración especificada');
     elegir('tipo', 'Naturaleza');
 
     enviar();
@@ -529,18 +480,11 @@ describe('C5 y C6: vista previa y descripción', () => {
     escribir('#titulo', 'Escalada en la Pedriza');
     elegir('tipo', 'Deporte');
 
-    const tarjeta = $(
-      '#vista-previa .tarjeta-experiencia'
-    );
+    const tarjeta = $('#vista-previa .tarjeta-experiencia');
 
-    expect(
-      tarjeta.querySelector('.card-title').textContent
-    ).toBe('Escalada en la Pedriza');
+    expect(tarjeta.querySelector('.card-title').textContent).toBe('Escalada en la Pedriza');
 
-    expect(
-      tarjeta.querySelector('.bloque-categoria')
-        .dataset.categoria
-    ).toBe('deporte');
+    expect(tarjeta.querySelector('.bloque-categoria').dataset.categoria).toBe('deporte');
 
     expect(tarjeta.querySelector('button, a')).toBeNull();
   });
@@ -550,13 +494,9 @@ describe('C5 y C6: vista previa y descripción', () => {
 
     escribir('#descripcion', 'Lleva agua');
 
-    expect(
-      $('#contador-descripcion').textContent
-    ).toBe('10 caracteres');
+    expect($('#contador-descripcion').textContent).toBe('10 caracteres');
 
-    expect(
-      $('#descripcion').getAttribute('aria-describedby')
-    ).toContain('ayuda-descripcion');
+    expect($('#descripcion').getAttribute('aria-describedby')).toContain('ayuda-descripcion');
   });
 });
 
@@ -571,13 +511,9 @@ describe('C7: no perder lo escrito', () => {
     $('#boton-nueva').click();
     $('#boton-cancelar').click();
 
-    expect(
-      $('#dialogo-experiencia').close
-    ).toHaveBeenCalled();
+    expect($('#dialogo-experiencia').close).toHaveBeenCalled();
 
-    expect(
-      $('#dialogo-descartar').showModal
-    ).not.toHaveBeenCalled();
+    expect($('#dialogo-descartar').showModal).not.toHaveBeenCalled();
   });
 
   test('Cancelar con cambios permite seguir editando', () => {
@@ -586,21 +522,15 @@ describe('C7: no perder lo escrito', () => {
 
     $('#boton-cancelar').click();
 
-    expect(
-      $('#dialogo-descartar').showModal
-    ).toHaveBeenCalled();
+    expect($('#dialogo-descartar').showModal).toHaveBeenCalled();
 
-    expect(
-      $('#dialogo-experiencia').close
-    ).not.toHaveBeenCalled();
+    expect($('#dialogo-experiencia').close).not.toHaveBeenCalled();
 
     $('#seguir-editando').click();
 
     expect($('#titulo').value).toBe('Algo a medias');
 
-    expect(
-      $('#dialogo-experiencia').close
-    ).not.toHaveBeenCalled();
+    expect($('#dialogo-experiencia').close).not.toHaveBeenCalled();
   });
 
   test('Esc pregunta antes de descartar', () => {
@@ -615,9 +545,7 @@ describe('C7: no perder lo escrito', () => {
 
     expect(esc.defaultPrevented).toBe(true);
 
-    expect(
-      $('#dialogo-descartar').showModal
-    ).toHaveBeenCalled();
+    expect($('#dialogo-descartar').showModal).toHaveBeenCalled();
   });
 
   test('Descartar cierra el formulario', () => {
@@ -626,9 +554,7 @@ describe('C7: no perder lo escrito', () => {
     $('#boton-cancelar').click();
     $('#confirmar-descartar').click();
 
-    expect(
-      $('#dialogo-experiencia').close
-    ).toHaveBeenCalled();
+    expect($('#dialogo-experiencia').close).toHaveBeenCalled();
   });
 });
 
@@ -670,7 +596,7 @@ describe('C8: editar desde el detalle', () => {
     await terminar();
 
     expect(window.location.replace).toHaveBeenCalledWith(
-      '/paginas/experiencias/experiencia.html?id=10'
+      '/paginas/experiencias/experiencia.html?id=10',
     );
   });
 
@@ -681,16 +607,14 @@ describe('C8: editar desde el detalle', () => {
     $('#boton-cancelar').click();
 
     expect(window.location.replace).toHaveBeenCalledWith(
-      '/paginas/experiencias/experiencia.html?id=10'
+      '/paginas/experiencias/experiencia.html?id=10',
     );
   });
 
   test('nuevo abre formulario y limpia la URL', async () => {
     await abrir('?nuevo=1');
 
-    expect(
-      $('#dialogo-experiencia').showModal
-    ).toHaveBeenCalled();
+    expect($('#dialogo-experiencia').showModal).toHaveBeenCalled();
 
     expect(window.location.search).toBe('');
   });
@@ -715,23 +639,17 @@ describe('C9: tras crear', () => {
 
     const aviso = $('#aviso-creada');
 
-    expect(
-      aviso.classList.contains('d-none')
-    ).toBe(false);
+    expect(aviso.classList.contains('d-none')).toBe(false);
 
     const enlace = aviso.querySelector('a');
 
     expect(enlace.textContent).toBe('Ver plan');
 
-    expect(enlace.getAttribute('href')).toBe(
-      '/paginas/experiencias/experiencia.html?id=99'
-    );
+    expect(enlace.getAttribute('href')).toBe('/paginas/experiencias/experiencia.html?id=99');
 
     expect(document.activeElement).toBe(enlace);
 
-    expect(
-      $('#cargando').textContent
-    ).not.toContain('Cargando');
+    expect($('#cargando').textContent).not.toContain('Cargando');
   });
 
   test('mientras guarda no se puede cancelar y el aviso se puede cerrar', async () => {
@@ -752,22 +670,17 @@ describe('C9: tras crear', () => {
   test('el botón cambia entre Publicar y Guardar', () => {
     $('#boton-nueva').click();
 
-    expect(
-      $('#form-experiencia button[type="submit"]')
-        .textContent.trim()
-    ).toBe('Publicar plan');
+    expect($('#form-experiencia button[type="submit"]').textContent.trim()).toBe('Publicar plan');
 
     $('.tarjeta-experiencia .boton-editar').click();
 
-    expect(
-      $('#form-experiencia button[type="submit"]')
-        .textContent.trim()
-    ).toBe('Guardar cambios');
+    expect($('#form-experiencia button[type="submit"]').textContent.trim()).toBe('Guardar cambios');
   });
 });
 
 describe('Formulario: no se publica ni se pierde sin querer', () => {
-  const pulsar = (elemento, key) => elemento.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  const pulsar = (elemento, key) =>
+    elemento.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 
   test.each(['#titulo', '#ciudad'])('Enter en %s no envía el formulario', async (campo) => {
     await abrir('?editar=10');

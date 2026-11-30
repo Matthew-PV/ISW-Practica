@@ -10,15 +10,26 @@ const { cargarScripts } = require('../helpers/pantalla');
 const FRONTEND = path.join(__dirname, '..', '..', '..', 'frontend');
 const leer = (archivo) => fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
 const HTML = leer('/paginas/cuenta/ajustes.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/pestanas.js', 'js/shared/password.js', 'js/shared/movimiento.js', 'js/cuenta/ajustes.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/pestanas.js',
+  'js/shared/password.js',
+  'js/shared/movimiento.js',
+  'js/cuenta/ajustes.js',
+];
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const visible = (selector) => !$(selector).classList.contains('d-none');
 const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const SERVIDOR = {
-  'GET /api/perfil': [200, { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', ciudad: null, foto: null }],
+  'GET /api/perfil': [
+    200,
+    { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', ciudad: null, foto: null },
+  ],
 };
 
 async function abrir(rutas = {}) {
@@ -33,7 +44,11 @@ async function abrir(rutas = {}) {
 }
 
 function rellenar(actual, nueva, repetida) {
-  for (const [id, valor] of [['#password-actual', actual], ['#password-nueva', nueva], ['#password-repetida', repetida]]) {
+  for (const [id, valor] of [
+    ['#password-actual', actual],
+    ['#password-nueva', nueva],
+    ['#password-repetida', repetida],
+  ]) {
     $(id).value = valor;
     $(id).dispatchEvent(new Event('input'));
   }
@@ -42,14 +57,17 @@ const enviar = async () => {
   $('#form-password').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   await terminar();
 };
-const peticionesPut = () => window.fetch.mock.calls.filter(([, opciones = {}]) => opciones.method === 'PUT');
+const peticionesPut = () =>
+  window.fetch.mock.calls.filter(([, opciones = {}]) => opciones.method === 'PUT');
 
 test('los requisitos se marcan mientras se escribe, con el nombre de usuario del perfil', async () => {
   await abrir();
 
   rellenar('', 'Ana12345X', '');
 
-  const requisito = [...document.querySelectorAll('#requisitos-password li')].find((li) => li.textContent.includes('nombre de usuario'));
+  const requisito = [...document.querySelectorAll('#requisitos-password li')].find((li) =>
+    li.textContent.includes('nombre de usuario'),
+  );
   expect(requisito.dataset.cumple).toBe('false');
 });
 
@@ -79,7 +97,9 @@ test('al cambiarla se envían la actual y la nueva, se confirma y se vacía el f
 });
 
 test('si el servidor la rechaza se muestra su mensaje y no se borra lo escrito', async () => {
-  await abrir({ 'PUT /api/perfil/password': [400, { error: 'La contraseña actual no es correcta' }] });
+  await abrir({
+    'PUT /api/perfil/password': [400, { error: 'La contraseña actual no es correcta' }],
+  });
   rellenar('Equivocada1', 'Nueva12345', 'Nueva12345');
 
   await enviar();

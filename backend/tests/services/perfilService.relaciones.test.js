@@ -6,7 +6,9 @@ jest.mock('../../src/repositories/seguimientoRepository');
 const amistadRepository = require('../../src/repositories/amistadRepository');
 const seguimientoRepository = require('../../src/repositories/seguimientoRepository');
 const {
-  obtenerResumenRelaciones, listarAmigosPropios, listarSeguidoresPropios,
+  obtenerResumenRelaciones,
+  listarAmigosPropios,
+  listarSeguidoresPropios,
 } = require('../../src/services/perfilService');
 const { FOTO_POR_DEFECTO } = require('../../src/services/shared/fotoPorDefecto');
 
@@ -38,13 +40,18 @@ test('un usuario sin amigos ni seguidores ve ceros, sin error', async () => {
 // fila de más de las que se muestran: si llega, hay página siguiente (paginación por cursor).
 test('lista una página de amigos con la foto por defecto de quien no tiene y el cursor de la siguiente', async () => {
   amistadRepository.listarAmigos.mockResolvedValue([
-    { id: 30, persona: ANA }, { id: 29, persona: LUIS }, { id: 28, persona: ANA },
+    { id: 30, persona: ANA },
+    { id: 29, persona: LUIS },
+    { id: 28, persona: ANA },
   ]);
 
   const resultado = await listarAmigosPropios(7, { despuesDe: '31', limite: '2' });
 
   expect(amistadRepository.listarAmigos).toHaveBeenCalledWith(7, 31, 3);
-  expect(resultado).toEqual({ personas: [ANA, { ...LUIS, foto: FOTO_POR_DEFECTO }], siguiente: 29 });
+  expect(resultado).toEqual({
+    personas: [ANA, { ...LUIS, foto: FOTO_POR_DEFECTO }],
+    siguiente: 29,
+  });
 });
 
 test('sin cursor ni límite empieza por el principio con 20 personas', async () => {
@@ -78,12 +85,15 @@ test.each([
   ['limite', 'abc'],
 ])('rechaza la paginación no válida (%s=%s) con un 400', async (parametro, valor) => {
   await expect(listarAmigosPropios(7, { [parametro]: valor })).rejects.toMatchObject({
-    status: 400, message: 'La paginación no es válida',
+    status: 400,
+    message: 'La paginación no es válida',
   });
   expect(amistadRepository.listarAmigos).not.toHaveBeenCalled();
 });
 
 test('los seguidores también rechazan la paginación no válida', async () => {
-  await expect(listarSeguidoresPropios(7, { despuesDe: '0' })).rejects.toMatchObject({ status: 400 });
+  await expect(listarSeguidoresPropios(7, { despuesDe: '0' })).rejects.toMatchObject({
+    status: 400,
+  });
   expect(seguimientoRepository.listarSeguidores).not.toHaveBeenCalled();
 });

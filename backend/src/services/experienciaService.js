@@ -17,7 +17,15 @@ const { leerPaginacion, cortarPagina } = require('./shared/paginacion');
 const { leerId } = require('./shared/identificadores');
 const { conFotoPorDefecto } = require('./shared/fotoPorDefecto');
 const { CATEGORIAS, MOMENTOS } = require('./shared/opcionesExperiencia');
-const { validarCreacion, validarEdicion, leerTextoCorto, leerOpcion, leerTarifa, MOMENTOS_VALIDOS, ID_MAX } = require('./shared/datosExperiencia');
+const {
+  validarCreacion,
+  validarEdicion,
+  leerTextoCorto,
+  leerOpcion,
+  leerTarifa,
+  MOMENTOS_VALIDOS,
+  ID_MAX,
+} = require('./shared/datosExperiencia');
 const { crearError } = require('../errores');
 
 // Crea una experiencia (CS-49). El autor viene de la sesión, nunca del cuerpo de la petición.
@@ -53,7 +61,6 @@ async function crearExperiencia(usuarioId, datos) {
 // Edita una experiencia existente.
 // Comprueba que la experiencia exista y sea visible para el usuario y que sea suya.
 async function editarExperiencia(usuarioId, experienciaId, datos) {
-
   // Si no existe o no la puede ver, 404 igual que al consultarla; si la ve pero no es suya, 403
   const experiencia = await obtenerExperiencia(usuarioId, experienciaId);
 
@@ -64,23 +71,25 @@ async function editarExperiencia(usuarioId, experienciaId, datos) {
   const cambiosValidados = await validarEdicion(datos);
   const lugaresEnviados = Object.hasOwn(cambiosValidados, 'lugares');
   const ciudadIdDestino = cambiosValidados.ciudadId ?? experiencia.ciudadId;
-  const ciudadDestino = ciudadIdDestino === experiencia.ciudadId
-    ? experiencia.ciudad
-    : await ciudadRepository.buscarPorId(ciudadIdDestino);
+  const ciudadDestino =
+    ciudadIdDestino === experiencia.ciudadId
+      ? experiencia.ciudad
+      : await ciudadRepository.buscarPorId(ciudadIdDestino);
   if (!ciudadDestino) throw crearError('La ciudad seleccionada ya no está disponible', 400);
 
   if (lugaresEnviados) {
     const existentes = ciudadIdDestino === experiencia.ciudadId ? experiencia.lugares : [];
-    cambiosValidados.lugares = await lugarService.resolverLugares(cambiosValidados.lugares, ciudadDestino, existentes);
+    cambiosValidados.lugares = await lugarService.resolverLugares(
+      cambiosValidados.lugares,
+      ciudadDestino,
+      existentes,
+    );
   } else if (cambiosValidados.ciudadId !== undefined && experiencia.lugares?.length) {
     await lugarService.comprobarCompatibilidad(experiencia.lugares, ciudadDestino);
   }
 
   try {
-    return await experienciaRepository.actualizar(
-      experienciaId,
-      cambiosValidados
-    );
+    return await experienciaRepository.actualizar(experienciaId, cambiosValidados);
   } catch (err) {
     // La experiencia podría haberse eliminado entre la búsqueda y la actualización.
     if (err.code === 'P2025') {
@@ -102,7 +111,6 @@ async function editarExperiencia(usuarioId, experienciaId, datos) {
 // Requiere sesión y valida el identificador primero; si no existe o no es visible,
 // devuelve errores explícitos sin filtrar la causa final.
 async function obtenerExperiencia(usuarioId, experienciaId) {
-
   leerId(experienciaId, 'del plan');
 
   const experiencia = await experienciaRepository.buscarPorId(experienciaId);
@@ -112,7 +120,9 @@ async function obtenerExperiencia(usuarioId, experienciaId) {
   }
 
   // Las experiencias antiguas pueden no tener autor
-  return experiencia.autor ? { ...experiencia, autor: conFotoPorDefecto(experiencia.autor) } : experiencia;
+  return experiencia.autor
+    ? { ...experiencia, autor: conFotoPorDefecto(experiencia.autor) }
+    : experiencia;
 }
 
 // CS-55 y CS-56: categorías y momentos que admite una experiencia, para el formulario.
@@ -189,14 +199,26 @@ async function buscar(usuarioId, consulta) {
   const { despuesDe, limite } = leerPaginacion(consulta, EXPERIENCIAS_POR_PAGINA);
   const filtros = {
     texto: leerTextoCorto(consulta.texto, 'El texto de búsqueda', false),
-    ciudadId: leerFiltroEntero(consulta.ciudadId, (id) => id > 0 && id <= ID_MAX, 'El identificador de la ciudad no es válido'),
+    ciudadId: leerFiltroEntero(
+      consulta.ciudadId,
+      (id) => id > 0 && id <= ID_MAX,
+      'El identificador de la ciudad no es válido',
+    ),
     categoria: leerOpcion(consulta.categoria, 'La categoría', CATEGORIAS),
     momentos: leerFiltroMomentos(consulta.momento),
     modoMomento: leerModoMomento(consulta.modoMomento),
     soloAmigos: leerSoloAmigos(consulta.amigos),
-    minimo: leerFiltroEntero(consulta.minimo, (n) => n >= 1 && n <= 5, 'La valoración mínima debe ser un número entero del 1 al 5'),
+    minimo: leerFiltroEntero(
+      consulta.minimo,
+      (n) => n >= 1 && n <= 5,
+      'La valoración mínima debe ser un número entero del 1 al 5',
+    ),
     tarifaMax: leerTarifa(consulta.tarifaMax),
-    duracionMax: leerFiltroEntero(consulta.duracionMax, (n) => n > 0 && n <= ID_MAX, 'La duración máxima debe ser un número entero positivo de minutos'),
+    duracionMax: leerFiltroEntero(
+      consulta.duracionMax,
+      (n) => n > 0 && n <= ID_MAX,
+      'La duración máxima debe ser un número entero positivo de minutos',
+    ),
   };
 
   const filas = await experienciaRepository.buscar(usuarioId, filtros, despuesDe, limite + 1);
@@ -215,5 +237,5 @@ module.exports = {
   validarCreacion,
   validarEdicion,
   crearExperiencia,
-  editarExperiencia
+  editarExperiencia,
 };

@@ -25,12 +25,19 @@ beforeAll(async () => {
     data: { nombreUsuario: `autor_${sufijo}`, email: `autor_${sufijo}@prueba.local`, passwordHash },
   });
   valorador = await prisma.usuario.create({
-    data: { nombreUsuario: `valorador_${sufijo}`, email: `valorador_${sufijo}@prueba.local`, passwordHash },
+    data: {
+      nombreUsuario: `valorador_${sufijo}`,
+      email: `valorador_${sufijo}@prueba.local`,
+      passwordHash,
+    },
   });
   experiencia = await prisma.experiencia.create({
     data: {
-      titulo: 'Prueba de concurrencia', descripcion: 'Experiencia temporal de la prueba',
-      ciudadId: ciudad.id, autorId: autor.id, visibilidad: 'PUBLICA',
+      titulo: 'Prueba de concurrencia',
+      descripcion: 'Experiencia temporal de la prueba',
+      ciudadId: ciudad.id,
+      autorId: autor.id,
+      visibilidad: 'PUBLICA',
     },
   });
 });
@@ -42,7 +49,9 @@ afterEach(async () => {
 afterAll(async () => {
   // Orden inverso a la creación: las claves foráneas impiden borrar antes al autor
   if (experiencia) await prisma.experiencia.delete({ where: { id: experiencia.id } });
-  await prisma.usuario.deleteMany({ where: { id: { in: [autor?.id, valorador?.id].filter(Boolean) } } });
+  await prisma.usuario.deleteMany({
+    where: { id: { in: [autor?.id, valorador?.id].filter(Boolean) } },
+  });
   await prisma.$disconnect();
 });
 
@@ -56,11 +65,18 @@ test('MySQL rechaza una segunda valoración de la misma pareja usuario-experienc
 
 test(`${PETICIONES} peticiones simultáneas del mismo usuario dejan una sola valoración, sin errores`, async () => {
   const agente = request.agent(app);
-  const login = await agente.post('/api/auth/login').send({ email: valorador.email, password: 'secreta123' });
+  const login = await agente
+    .post('/api/auth/login')
+    .send({ email: valorador.email, password: 'secreta123' });
   expect(login.status).toBe(200);
 
-  const respuestas = await Promise.all(Array.from({ length: PETICIONES }, (_, i) =>
-    agente.put(`/api/experiencias/${experiencia.id}/valoracion`).send({ puntuacion: (i % 5) + 1 })));
+  const respuestas = await Promise.all(
+    Array.from({ length: PETICIONES }, (_, i) =>
+      agente
+        .put(`/api/experiencias/${experiencia.id}/valoracion`)
+        .send({ puntuacion: (i % 5) + 1 }),
+    ),
+  );
 
   const estados = respuestas.map((r) => r.status);
   // Exactamente una la crea (201) y las demás actualizan esa misma (200); ningún 500

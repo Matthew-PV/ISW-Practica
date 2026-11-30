@@ -29,7 +29,8 @@ function mostrarPerfil(perfil) {
 
 // Hasta que llega el perfil no se puede escribir: lo escrito se pisaría al rellenar
 function bloquearCampos(bloqueado) {
-  for (const id of ['nombreUsuario', 'ciudad', 'foto']) document.getElementById(id).disabled = bloqueado;
+  for (const id of ['nombreUsuario', 'ciudad', 'foto'])
+    document.getElementById(id).disabled = bloqueado;
 }
 
 // Rellena el formulario con los datos actuales del perfil
@@ -125,7 +126,9 @@ cargarPerfil();
 async function cargarCiudades() {
   try {
     const ciudades = await api('/ciudades');
-    document.getElementById('lista-ciudades').replaceChildren(...ciudades.map((c) => new Option(c.nombre)));
+    document
+      .getElementById('lista-ciudades')
+      .replaceChildren(...ciudades.map((c) => new Option(c.nombre)));
   } catch {
     // Sin catálogo se puede escribir igualmente
   }
@@ -136,7 +139,9 @@ cargarCiudades();
 // P5: las animaciones del fondo se detienen solas a los 5 s; aquí se puede dejarlas pausadas o fijas
 const interruptorAnimaciones = document.getElementById('pausar-animaciones');
 interruptorAnimaciones.checked = movimientoPausado();
-interruptorAnimaciones.addEventListener('change', () => fijarMovimiento(interruptorAnimaciones.checked));
+interruptorAnimaciones.addEventListener('change', () =>
+  fijarMovimiento(interruptorAnimaciones.checked),
+);
 
 // Subida de la foto de perfil: se envía en cuanto se elige el archivo, con su propia petición
 // (un archivo en lugar de JSON); el nombre y la ciudad se guardan por su lado.
@@ -191,7 +196,7 @@ const textoBotonPassword = botonPassword.textContent;
 const marcarRequisitosPassword = mostrarRequisitosPassword(
   campoPasswordNueva,
   document.getElementById('requisitos-password'),
-  () => document.getElementById('nombreUsuario').value
+  () => document.getElementById('nombreUsuario').value,
 );
 
 function mostrarErrorPassword(mensaje) {
@@ -229,4 +234,3 @@ formPassword.addEventListener('submit', async (e) => {
   botonPassword.disabled = false;
   botonPassword.removeAttribute('aria-busy');
 });
-

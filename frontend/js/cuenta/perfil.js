@@ -68,7 +68,9 @@ function crearListadoPersonas(tipo, idLista, idVacio, idBoton) {
     pedir: async (cursor) => {
       ocultarMensaje(cajaErrorRelaciones);
       const despuesDe = cursor === null ? '' : `&despuesDe=${cursor}`;
-      const { personas, siguiente } = await api(`/perfil/${tipo}?limite=${PERSONAS_POR_PAGINA}${despuesDe}`);
+      const { personas, siguiente } = await api(
+        `/perfil/${tipo}?limite=${PERSONAS_POR_PAGINA}${despuesDe}`,
+      );
       return { elementos: personas, siguiente };
     },
     crear: crearFilaPersona,
@@ -77,8 +79,18 @@ function crearListadoPersonas(tipo, idLista, idVacio, idBoton) {
 }
 
 const listadoAmigos = crearListadoPersonas('amigos', 'lista-amigos', 'sin-amigos', 'mas-amigos');
-const listadoSeguidores = crearListadoPersonas('seguidores', 'lista-seguidores', 'sin-seguidores', 'mas-seguidores');
-const listadoSeguidos = crearListadoPersonas('seguidos', 'lista-seguidos', 'sin-seguidos', 'mas-seguidos'); // CS-72
+const listadoSeguidores = crearListadoPersonas(
+  'seguidores',
+  'lista-seguidores',
+  'sin-seguidores',
+  'mas-seguidores',
+);
+const listadoSeguidos = crearListadoPersonas(
+  'seguidos',
+  'lista-seguidos',
+  'sin-seguidos',
+  'mas-seguidos',
+); // CS-72
 
 // Pide los contadores de amigos y seguidores.
 async function cargarContadores() {

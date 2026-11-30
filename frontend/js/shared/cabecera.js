@@ -137,18 +137,29 @@ if (menuNotificaciones) {
 
   async function responder(notificacion, solicitud, aceptar) {
     const botones = notificacion.querySelectorAll('button');
-    botones.forEach((boton) => { boton.disabled = true; });
+    botones.forEach((boton) => {
+      boton.disabled = true;
+    });
     try {
-      await api(`/amistades/${solicitud.id}`, { method: 'PATCH', body: JSON.stringify({ aceptar }) });
+      await api(`/amistades/${solicitud.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ aceptar }),
+      });
       mostrarResultado(notificacion, solicitud, aceptar);
-      document.dispatchEvent(new CustomEvent('solicitud-respondida', { detail: { id: solicitud.id, aceptada: aceptar } }));
+      document.dispatchEvent(
+        new CustomEvent('solicitud-respondida', {
+          detail: { id: solicitud.id, aceptada: aceptar },
+        }),
+      );
     } catch (err) {
       // Ya no se puede responder (se resolvió en otro sitio): deja de estar pendiente y se dice por qué
       if (err.status === 400 || err.status === 404) {
         mostrarCierre(notificacion, err.message);
         return;
       }
-      botones.forEach((boton) => { boton.disabled = false; });
+      botones.forEach((boton) => {
+        boton.disabled = false;
+      });
       let error = notificacion.querySelector('.notificacion-error');
       if (!error) {
         error = document.createElement('p');
@@ -182,8 +193,11 @@ if (menuNotificaciones) {
 
     const acciones = document.createElement('div');
     acciones.className = 'notificacion-acciones';
-    acciones.append(...crearBotonesAmistad('recibida', (accion) =>
-      responder(notificacion, solicitud, accion === 'aceptar')));
+    acciones.append(
+      ...crearBotonesAmistad('recibida', (accion) =>
+        responder(notificacion, solicitud, accion === 'aceptar'),
+      ),
+    );
 
     notificacion.append(enlace, acciones);
     return notificacion;

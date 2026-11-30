@@ -12,7 +12,11 @@ const { solicitarRecuperacion } = require('../../src/services/authService');
 
 beforeEach(() => {
   jest.resetAllMocks();
-  usuarioRepository.buscarPorEmail.mockResolvedValue({ id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com' });
+  usuarioRepository.buscarPorEmail.mockResolvedValue({
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
+  });
   tokenRecuperacionRepository.crear.mockResolvedValue({ id: 5 });
 });
 
@@ -39,7 +43,9 @@ test('el enlace lleva a /paginas/acceso/restablecer.html con un token aleatorio 
   await solicitarRecuperacion({ email: '  Ana@Ejemplo.com ' });
 
   expect(usuarioRepository.buscarPorEmail).toHaveBeenCalledWith('ana@ejemplo.com');
-  expect(emailRepository.enviar.mock.calls[0][0].texto).toMatch(/\/paginas\/acceso\/restablecer\.html\?token=[0-9a-f]{64}/);
+  expect(emailRepository.enviar.mock.calls[0][0].texto).toMatch(
+    /\/paginas\/acceso\/restablecer\.html\?token=[0-9a-f]{64}/,
+  );
 });
 
 test('sin email responde 400', async () => {

@@ -13,14 +13,16 @@ const PARIS = { id: 2, nombre: 'Paris', pais: 'Francia' };
 
 beforeEach(() => {
   jest.resetAllMocks();
-  ciudadRepository.buscarPorId.mockImplementation(async (id) => ({ 1: MADRID, 2: PARIS }[id] ?? null));
+  ciudadRepository.buscarPorId.mockImplementation(
+    async (id) => ({ 1: MADRID, 2: PARIS })[id] ?? null,
+  );
   nominatimRepository.buscar.mockResolvedValue([]);
 });
 
 test('GET /api/lugares/buscar encuentra por nombre o dirección y devuelve fichas del catálogo', async () => {
   nominatimRepository.buscar
-    .mockResolvedValueOnce([catalogo.lugares.find(l => l.proveedorId === 'demo-gran-via')])
-    .mockResolvedValueOnce([catalogo.lugares.find(l => l.proveedorId === 'demo-cava-baja')]);
+    .mockResolvedValueOnce([catalogo.lugares.find((l) => l.proveedorId === 'demo-gran-via')])
+    .mockResolvedValueOnce([catalogo.lugares.find((l) => l.proveedorId === 'demo-cava-baja')]);
   const porNombre = await request(app)
     .get('/api/lugares/buscar')
     .query({ q: 'gran vía', ciudadId: 1 });
@@ -47,9 +49,7 @@ test('GET /api/lugares/buscar encuentra por nombre o dirección y devuelve ficha
 });
 
 test('una ciudad válida sin lugares en el catálogo devuelve una lista vacía', async () => {
-  const res = await request(app)
-    .get('/api/lugares/buscar')
-    .query({ q: 'museo', ciudadId: 2 });
+  const res = await request(app).get('/api/lugares/buscar').query({ q: 'museo', ciudadId: 2 });
 
   expect(res.status).toBe(200);
   expect(res.body).toEqual([]);
@@ -58,16 +58,16 @@ test('una ciudad válida sin lugares en el catálogo devuelve una lista vacía',
 test('limita la búsqueda a diez resultados', async () => {
   // El adaptador del proveedor ya entrega hasta diez; la ruta conserva esa respuesta.
   nominatimRepository.buscar.mockResolvedValue(catalogo.lugares.slice(0, 10));
-  const res = await request(app)
-    .get('/api/lugares/buscar')
-    .query({ q: 'a', ciudadId: 1 });
+  const res = await request(app).get('/api/lugares/buscar').query({ q: 'a', ciudadId: 1 });
 
   expect(res.status).toBe(200);
   expect(res.body).toHaveLength(10);
 });
 
 test('una caída del proveedor responde 503 y no aparenta una búsqueda vacía', async () => {
-  nominatimRepository.buscar.mockRejectedValue(Object.assign(new Error('Proveedor no disponible'), { status: 503 }));
+  nominatimRepository.buscar.mockRejectedValue(
+    Object.assign(new Error('Proveedor no disponible'), { status: 503 }),
+  );
   const res = await request(app).get('/api/lugares/buscar').query({ q: 'museo', ciudadId: 1 });
   expect(res.status).toBe(503);
   expect(res.body.error).toBe('Proveedor no disponible');

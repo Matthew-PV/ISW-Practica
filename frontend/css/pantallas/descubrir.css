@@ -10,12 +10,17 @@
   margin-bottom: var(--espacio-16);
   padding: var(--espacio-32);
   overflow: hidden;
-  background: linear-gradient(120deg, var(--color-melocoton), var(--color-crema) 55%, var(--expr-lila));
+  background: linear-gradient(
+    120deg,
+    var(--color-melocoton),
+    var(--color-crema) 55%,
+    var(--expr-lila)
+  );
   border-radius: var(--radio-tarjeta);
 }
 
 .portada-inicio::after {
-  content: "";
+  content: '';
   position: absolute;
   right: -40px;
   top: -60px;
@@ -34,8 +39,13 @@
 }
 
 @keyframes flotar {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(-14px, 12px); }
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, 12px);
+  }
 }
 
 /* Tira: cabecera con «Ver más» y una fila que se desplaza en horizontal */
@@ -147,7 +157,10 @@ a.tarjeta-plan {
   border: 1px solid var(--color-borde-campo);
   border-radius: var(--radio-pildora);
   cursor: pointer;
-  transition: transform var(--duracion-corta), background-color var(--duracion-corta), border-color var(--duracion-corta);
+  transition:
+    transform var(--duracion-corta),
+    background-color var(--duracion-corta),
+    border-color var(--duracion-corta);
 }
 
 .filtro:hover {
@@ -155,7 +168,7 @@ a.tarjeta-plan {
   transform: translateY(-1px);
 }
 
-.filtro[aria-pressed="true"] {
+.filtro[aria-pressed='true'] {
   color: var(--color-blanco);
   background: var(--color-texto);
   border-color: var(--color-texto);

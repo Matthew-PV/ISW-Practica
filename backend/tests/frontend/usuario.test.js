@@ -10,15 +10,28 @@ const { cargarScripts } = require('../helpers/pantalla');
 const FRONTEND = path.join(__dirname, '..', '..', '..', 'frontend');
 const leer = (archivo) => fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
 const HTML = leer('/paginas/social/usuario.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/planes.js', 'js/shared/experiencias.js', 'js/social/usuario.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/planes.js',
+  'js/shared/experiencias.js',
+  'js/social/usuario.js',
+];
 const FOTO = 'https://res.cloudinary.com/demo/image/upload/v1/planb/perfiles/usuario-2.png';
 const PERFIL = {
-  id: 2, nombreUsuario: 'ana', foto: FOTO, ciudad: 'Madrid',
-  amigos: 3, seguidores: 5, esPropio: false, relacion: { amistad: 'ninguna', siguiendo: false },
+  id: 2,
+  nombreUsuario: 'ana',
+  foto: FOTO,
+  ciudad: 'Madrid',
+  amigos: 3,
+  seguidores: 5,
+  esPropio: false,
+  relacion: { amistad: 'ninguna', siguiendo: false },
 };
 
 // Respuesta de fetch con el código y el JSON indicados
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 // Deja que terminen las promesas pendientes (la llamada a fetch y lo que viene después)
 const terminar = () => new Promise((r) => setTimeout(r, 0));
@@ -26,7 +39,11 @@ const terminar = () => new Promise((r) => setTimeout(r, 0));
 // Abre la página como si el navegador estuviera en /paginas/social/usuario.html?nombre=...
 // `siguientes` son las respuestas que dará el servidor a las peticiones posteriores a la carga.
 async function abrirPagina(nombre, perfil = PERFIL, siguientes = []) {
-  window.history.pushState({}, '', `/paginas/social/usuario.html?nombre=${encodeURIComponent(nombre)}`);
+  window.history.pushState(
+    {},
+    '',
+    `/paginas/social/usuario.html?nombre=${encodeURIComponent(nombre)}`,
+  );
   document.documentElement.innerHTML = HTML;
   window.fetch = jest.fn().mockReturnValueOnce(respuesta(200, perfil));
   // CS-44: al mostrarse el perfil, la página pide también sus experiencias (petición 2)
@@ -74,10 +91,15 @@ test('el texto del usuario se inserta como texto, nunca como HTML', async () => 
 });
 
 // ---- Objetivo 6: botón de amistad según la relación ----
-const conRelacion = (amistad, amistadId = null, extra = {}) =>
-  ({ ...PERFIL, ...extra, relacion: { amistad, amistadId, siguiendo: false } });
-const textosBotones = () => [...document.querySelectorAll('#botones-amistad button')].map((b) => b.textContent);
-const boton = (texto) => [...document.querySelectorAll('#botones-amistad button')].find((b) => b.textContent === texto);
+const conRelacion = (amistad, amistadId = null, extra = {}) => ({
+  ...PERFIL,
+  ...extra,
+  relacion: { amistad, amistadId, siguiendo: false },
+});
+const textosBotones = () =>
+  [...document.querySelectorAll('#botones-amistad button')].map((b) => b.textContent);
+const boton = (texto) =>
+  [...document.querySelectorAll('#botones-amistad button')].find((b) => b.textContent === texto);
 
 describe('botón de amistad', () => {
   test('sin relación muestra «Añadir amigo»', async () => {
@@ -172,8 +194,12 @@ describe('botón de amistad', () => {
   // jsdom no implementa <dialog>: showModal y close se simulan
   const dialogo = () => $('#dialogo-eliminar-amigo');
   function simularDialogo() {
-    window.HTMLDialogElement.prototype.showModal = jest.fn(function abrir() { this.open = true; });
-    window.HTMLDialogElement.prototype.close = jest.fn(function cerrar() { this.open = false; });
+    window.HTMLDialogElement.prototype.showModal = jest.fn(function abrir() {
+      this.open = true;
+    });
+    window.HTMLDialogElement.prototype.close = jest.fn(function cerrar() {
+      this.open = false;
+    });
   }
 
   test('«Eliminar amigo» abre un diálogo propio con el nombre, sin borrar todavía', async () => {
@@ -222,21 +248,29 @@ describe('botón de amistad', () => {
   });
 
   test('si el servidor rechaza la acción se muestra su mensaje y la página sigue', async () => {
-    await abrirPagina('ana', conRelacion('ninguna'), [respuesta(400, { error: 'Ya existe una solicitud o amistad entre estos usuarios' })]);
+    await abrirPagina('ana', conRelacion('ninguna'), [
+      respuesta(400, { error: 'Ya existe una solicitud o amistad entre estos usuarios' }),
+    ]);
 
     boton('Añadir amigo').click();
     await terminar();
 
     expect($('#error-usuario').classList.contains('d-none')).toBe(false);
-    expect($('#error-usuario').textContent).toBe('Ya existe una solicitud o amistad entre estos usuarios');
+    expect($('#error-usuario').textContent).toBe(
+      'Ya existe una solicitud o amistad entre estos usuarios',
+    );
     expect($('#nombre-usuario').textContent).toBe('ana');
   });
 });
 
 // ---- Objetivo 7: botón Seguir / Dejar de seguir ----
-const conSeguimiento = (siguiendo, extra = {}) =>
-  ({ ...PERFIL, ...extra, relacion: { amistad: 'ninguna', amistadId: null, siguiendo } });
-const textoSeguir = () => [...document.querySelectorAll('#boton-seguir button')].map((b) => b.textContent);
+const conSeguimiento = (siguiendo, extra = {}) => ({
+  ...PERFIL,
+  ...extra,
+  relacion: { amistad: 'ninguna', amistadId: null, siguiendo },
+});
+const textoSeguir = () =>
+  [...document.querySelectorAll('#boton-seguir button')].map((b) => b.textContent);
 const botonSeguir = () => document.querySelector('#boton-seguir button');
 
 describe('botón de seguir', () => {
@@ -287,7 +321,9 @@ describe('botón de seguir', () => {
   });
 
   test('si el servidor rechaza la acción se muestra su mensaje', async () => {
-    await abrirPagina('ana', conSeguimiento(false), [respuesta(400, { error: 'Ya sigues a este usuario' })]);
+    await abrirPagina('ana', conSeguimiento(false), [
+      respuesta(400, { error: 'Ya sigues a este usuario' }),
+    ]);
 
     botonSeguir().click();
     await terminar();
@@ -297,7 +333,10 @@ describe('botón de seguir', () => {
   });
 
   test('seguir es independiente de la amistad: siendo amigos se ven los dos botones', async () => {
-    await abrirPagina('ana', { ...PERFIL, relacion: { amistad: 'amigos', amistadId: 10, siguiendo: false } });
+    await abrirPagina('ana', {
+      ...PERFIL,
+      relacion: { amistad: 'amigos', amistadId: 10, siguiendo: false },
+    });
 
     expect(textosBotones()).toEqual(['Eliminar amigo']);
     expect(textoSeguir()).toEqual(['Seguir']);
@@ -307,12 +346,20 @@ describe('botón de seguir', () => {
 // ---- Objetivo 9: usuario inexistente y perfil propio ----
 const locationReal = window.location;
 afterEach(() => {
-  Object.defineProperty(window, 'location', { value: locationReal, configurable: true, writable: true });
+  Object.defineProperty(window, 'location', {
+    value: locationReal,
+    configurable: true,
+    writable: true,
+  });
 });
 
 // Abre la página con un `location` simple, para ver a qué dirección intenta ir sin que jsdom navegue
 async function abrirVigilandoRedireccion(nombre, primeraRespuesta) {
-  window.history.pushState({}, '', `/paginas/social/usuario.html?nombre=${encodeURIComponent(nombre)}`);
+  window.history.pushState(
+    {},
+    '',
+    `/paginas/social/usuario.html?nombre=${encodeURIComponent(nombre)}`,
+  );
   document.documentElement.innerHTML = HTML;
   Object.defineProperty(window, 'location', {
     value: { search: locationReal.search, href: locationReal.href },

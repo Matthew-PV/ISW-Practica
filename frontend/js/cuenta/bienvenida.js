@@ -12,16 +12,33 @@ const CREAR_PLAN = ['Nuevo plan', '/paginas/cuenta/mis-planes.html?nuevo=1'];
 function definirTiras(ciudad, ciudadId) {
   return [
     {
-      id: 'ciudad', titulo: 'Planes en mi ciudad', subtitulo: ciudad ?? 'Indica tu ciudad en el perfil',
+      id: 'ciudad',
+      titulo: 'Planes en mi ciudad',
+      subtitulo: ciudad ?? 'Indica tu ciudad en el perfil',
       filtros: ciudadId === null ? null : { ciudadId },
-      vacio: ciudadId === null && ciudad ? 'Tu ciudad no está en el catálogo de PlanB.'
-        : ciudadId === null ? 'Indica tu ciudad en tu perfil para ver aquí sus planes.' : 'Todavía no hay planes en tu ciudad.',
+      vacio:
+        ciudadId === null && ciudad
+          ? 'Tu ciudad no está en el catálogo de PlanB.'
+          : ciudadId === null
+            ? 'Indica tu ciudad en tu perfil para ver aquí sus planes.'
+            : 'Todavía no hay planes en tu ciudad.',
       accion: ciudadId === null ? ['Ir a Ajustes', '/paginas/cuenta/ajustes.html'] : CREAR_PLAN,
     },
-    { id: 'nuevos', titulo: 'Planes nuevos', subtitulo: 'Lo último que ha publicado la gente', filtros: {}, vacio: 'Todavía no hay planes publicados.', accion: CREAR_PLAN },
     {
-      id: 'amigos', titulo: 'Lo que hacen tus amigos', subtitulo: 'Planes de personas que conoces', filtros: { amigos: true },
-      vacio: 'Tus amigos todavía no han publicado planes.', accion: ['Buscar personas', '/paginas/experiencias/explorar.html?pestana=pestana-personas'],
+      id: 'nuevos',
+      titulo: 'Planes nuevos',
+      subtitulo: 'Lo último que ha publicado la gente',
+      filtros: {},
+      vacio: 'Todavía no hay planes publicados.',
+      accion: CREAR_PLAN,
+    },
+    {
+      id: 'amigos',
+      titulo: 'Lo que hacen tus amigos',
+      subtitulo: 'Planes de personas que conoces',
+      filtros: { amigos: true },
+      vacio: 'Tus amigos todavía no han publicado planes.',
+      accion: ['Buscar personas', '/paginas/experiencias/explorar.html?pestana=pestana-personas'],
     },
   ];
 }
@@ -82,10 +99,14 @@ async function llenarTira(seccion, tira) {
   const fila = seccion.querySelector('.tira-fila');
   fila.replaceChildren(...[1, 2, 3, 4].map(crearHuecoCarga));
   try {
-    const planes = tira.filtros ? (await pedirPlanes({ ...tira.filtros, limite: PLANES_POR_TIRA })).experiencias : [];
-    fila.replaceChildren(...(planes.length
-      ? planes.map((plan, indice) => crearTarjetaPlan(plan, { indice }))
-      : [crearAvisoTira(tira.vacio, tira.accion)]));
+    const planes = tira.filtros
+      ? (await pedirPlanes({ ...tira.filtros, limite: PLANES_POR_TIRA })).experiencias
+      : [];
+    fila.replaceChildren(
+      ...(planes.length
+        ? planes.map((plan, indice) => crearTarjetaPlan(plan, { indice }))
+        : [crearAvisoTira(tira.vacio, tira.accion)]),
+    );
     // Sin planes no hay más que ver
     seccion.querySelector('.tira-ver-mas').hidden = !planes.length;
   } catch {
@@ -115,12 +136,15 @@ async function pedirCiudad() {
 function llenarTiraCiudad(hueco) {
   const fila = hueco.querySelector('.tira-fila');
   fila.replaceChildren(...[1, 2, 3, 4].map(crearHuecoCarga));
-  return pedirCiudad().then(({ ciudad, ciudadId }) => {
-    const tira = definirTiras(ciudad, ciudadId)[0];
-    const seccion = crearTira(tira);
-    hueco.replaceWith(seccion);
-    return llenarTira(seccion, tira);
-  }, () => pintarFalloTira(fila, () => llenarTiraCiudad(hueco)));
+  return pedirCiudad().then(
+    ({ ciudad, ciudadId }) => {
+      const tira = definirTiras(ciudad, ciudadId)[0];
+      const seccion = crearTira(tira);
+      hueco.replaceWith(seccion);
+      return llenarTira(seccion, tira);
+    },
+    () => pintarFalloTira(fila, () => llenarTiraCiudad(hueco)),
+  );
 }
 
 // Al abrir la página: los encabezados con huecos y, en paralelo, el saludo y los planes de cada tira.

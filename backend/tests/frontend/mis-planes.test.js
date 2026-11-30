@@ -12,15 +12,19 @@ const { cargarScripts } = require('../helpers/pantalla');
 
 const FRONTEND = path.join(__dirname, '..', '..', '..', 'frontend');
 
-const leer = (archivo) =>
-  fs.readFileSync(
-    path.join(FRONTEND, archivo),
-    'utf8'
-  );
+const leer = (archivo) => fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
 
 const HTML = leer('/paginas/cuenta/mis-planes.html');
 
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/lugares.js', 'js/shared/mapa.js', 'js/shared/planes.js', 'js/shared/momentos.js', 'js/cuenta/mis-planes.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/lugares.js',
+  'js/shared/mapa.js',
+  'js/shared/planes.js',
+  'js/shared/momentos.js',
+  'js/cuenta/mis-planes.js',
+];
 
 const USUARIO = {
   id: 1,
@@ -28,7 +32,10 @@ const USUARIO = {
   ciudad: 'Madrid',
 };
 
-const OPCIONES = { categorias: ['Cultura', 'Rincones'], momentos: [{ grupo: 'Franja del día', valores: ['Por la tarde'] }] };
+const OPCIONES = {
+  categorias: ['Cultura', 'Rincones'],
+  momentos: [{ grupo: 'Franja del día', valores: ['Por la tarde'] }],
+};
 
 const CIUDADES = [
   {
@@ -59,13 +66,9 @@ const respuesta = (status, cuerpo) =>
     json: async () => cuerpo,
   });
 
-const $ = (selector) =>
-  document.querySelector(selector);
+const $ = (selector) => document.querySelector(selector);
 
-const terminar = () =>
-  new Promise((resolve) =>
-    setTimeout(resolve, 0)
-  );
+const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 // Cursor que devuelve el servidor tras la primera página (null: no hay más)
 let paginaSiguiente = null;
@@ -79,57 +82,47 @@ beforeEach(async () => {
     dialogo.close = jest.fn();
   }
 
-  window.fetch = jest.fn(
-    (ruta) => {
-      if (ruta === '/api/perfil') {
-        return respuesta(
-          200,
-          USUARIO
-        );
-      }
-
-      if (ruta === '/api/experiencias/opciones') {
-        return respuesta(200, OPCIONES);
-      }
-
-      if (ruta === '/api/ciudades') {
-        return respuesta(
-          200,
-          CIUDADES
-        );
-      }
-
-      // CS-44: mis experiencias, por páginas
-      if (ruta === '/api/experiencias?autor=ana') {
-        return respuesta(200, { experiencias: [EXPERIENCIA], siguiente: paginaSiguiente });
-      }
-
-      if (ruta === '/api/experiencias?autor=ana&despuesDe=10') {
-        return respuesta(200, { experiencias: [EXPERIENCIA, { ...EXPERIENCIA, id: 4, titulo: 'Ruta antigua' }], siguiente: null });
-      }
-
-      if (ruta === '/api/experiencias') {
-        return respuesta(
-          201,
-          {
-            id: 99,
-            titulo: 'Nueva experiencia',
-            descripcion: 'Creada desde el formulario',
-            ciudadId: 1,
-            tipo: null,
-            momentos: [],
-            visibilidad: 'AMIGOS',
-            autorId: 1,
-            ciudad: CIUDADES[0],
-          }
-        );
-      }
-
-      throw new Error(
-        `Petición inesperada: ${ruta}`
-      );
+  window.fetch = jest.fn((ruta) => {
+    if (ruta === '/api/perfil') {
+      return respuesta(200, USUARIO);
     }
-  );
+
+    if (ruta === '/api/experiencias/opciones') {
+      return respuesta(200, OPCIONES);
+    }
+
+    if (ruta === '/api/ciudades') {
+      return respuesta(200, CIUDADES);
+    }
+
+    // CS-44: mis experiencias, por páginas
+    if (ruta === '/api/experiencias?autor=ana') {
+      return respuesta(200, { experiencias: [EXPERIENCIA], siguiente: paginaSiguiente });
+    }
+
+    if (ruta === '/api/experiencias?autor=ana&despuesDe=10') {
+      return respuesta(200, {
+        experiencias: [EXPERIENCIA, { ...EXPERIENCIA, id: 4, titulo: 'Ruta antigua' }],
+        siguiente: null,
+      });
+    }
+
+    if (ruta === '/api/experiencias') {
+      return respuesta(201, {
+        id: 99,
+        titulo: 'Nueva experiencia',
+        descripcion: 'Creada desde el formulario',
+        ciudadId: 1,
+        tipo: null,
+        momentos: [],
+        visibilidad: 'AMIGOS',
+        autorId: 1,
+        ciudad: CIUDADES[0],
+      });
+    }
+
+    throw new Error(`Petición inesperada: ${ruta}`);
+  });
 
   // Ejecuta api.js y bienvenida.js como lo haría el navegador.
   cargarScripts(SCRIPTS);
@@ -145,9 +138,7 @@ test('al enviar el formulario se incluye la visibilidad elegida', async () => {
   $('#descripcion').value = 'Descripción de prueba';
   $('input[name="visibilidad"][value="AMIGOS"]').checked = true;
 
-  $('#form-experiencia').dispatchEvent(
-    new Event('submit', { bubbles: true, cancelable: true })
-  );
+  $('#form-experiencia').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
   await terminar();
 
@@ -156,7 +147,7 @@ test('al enviar el formulario se incluye la visibilidad elegida', async () => {
     expect.objectContaining({
       method: 'POST',
       body: expect.stringContaining('"visibilidad":"AMIGOS"'),
-    })
+    }),
   );
 });
 
@@ -170,23 +161,14 @@ test('toda la tarjeta es un enlace a la página de la experiencia (CS-63)', () =
 test('el botón Editar sigue abriendo el formulario de edición', () => {
   $('.tarjeta-experiencia .boton-editar').click();
 
-  expect(
-    $('#dialogo-experiencia').showModal
-  ).toHaveBeenCalled();
+  expect($('#dialogo-experiencia').showModal).toHaveBeenCalled();
 
-  expect(
-    $('#titulo-dialogo').textContent
-  ).toBe('Editar plan');
+  expect($('#titulo-dialogo').textContent).toBe('Editar plan');
 
-  expect(
-    $('#titulo').value
-  ).toBe('Tarde cultural');
+  expect($('#titulo').value).toBe('Tarde cultural');
 
-  expect(
-    $('#descripcion').value
-  ).toBe('Visita a varios museos');
+  expect($('#descripcion').value).toBe('Visita a varios museos');
 });
-
 
 test('mis experiencias se cargan por páginas: «Cargar más» añade las siguientes sin repetir (CS-44)', async () => {
   paginaSiguiente = 10;
@@ -203,7 +185,9 @@ test('mis experiencias se cargan por páginas: «Cargar más» añade las siguie
   $('#mas-experiencias').click();
   await terminar();
 
-  const ids = [...document.querySelectorAll('#rejilla [data-id]')].map((columna) => columna.dataset.id);
+  const ids = [...document.querySelectorAll('#rejilla [data-id]')].map(
+    (columna) => columna.dataset.id,
+  );
   expect(ids).toEqual(['10', '4']);
   expect($('#mas-experiencias').classList.contains('d-none')).toBe(true);
   paginaSiguiente = null;
@@ -214,17 +198,20 @@ test.each([
   ['PUBLICA', 'etiqueta-publica', 'Pública'],
   ['AMIGOS', 'etiqueta-amigos', 'Amigos'],
   ['PRIVADA', 'etiqueta-privada', 'Privada'],
-])('la tarjeta de una experiencia %s lleva la etiqueta %s con el texto «%s»', async (visibilidad, clase, texto) => {
-  $('.tarjeta-experiencia .boton-editar').click();
-  // Se crea otra tarjeta desde el formulario de edición: la respuesta simulada trae esa visibilidad
-  window.fetch.mockImplementationOnce(() => respuesta(200, { ...EXPERIENCIA, visibilidad }));
-  $('#form-experiencia').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-  await terminar();
+])(
+  'la tarjeta de una experiencia %s lleva la etiqueta %s con el texto «%s»',
+  async (visibilidad, clase, texto) => {
+    $('.tarjeta-experiencia .boton-editar').click();
+    // Se crea otra tarjeta desde el formulario de edición: la respuesta simulada trae esa visibilidad
+    window.fetch.mockImplementationOnce(() => respuesta(200, { ...EXPERIENCIA, visibilidad }));
+    $('#form-experiencia').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await terminar();
 
-  const etiqueta = $(`.tarjeta-experiencia .${clase}`);
-  expect(etiqueta).not.toBeNull();
-  expect(etiqueta.textContent).toBe(texto);
-});
+    const etiqueta = $(`.tarjeta-experiencia .${clase}`);
+    expect(etiqueta).not.toBeNull();
+    expect(etiqueta.textContent).toBe(texto);
+  },
+);
 
 test('una experiencia nueva con id 7 enlaza a su detalle', async () => {
   // Una experiencia nueva con id 7 entra por el alta
@@ -245,7 +232,12 @@ describe('Publicar con espera (R11)', () => {
 
   test('«Publicar plan» pasa a «Guardando…», desactivado, mientras espera y se restaura al resolver', async () => {
     let resolver;
-    window.fetch.mockImplementationOnce(() => new Promise((r) => { resolver = r; }));
+    window.fetch.mockImplementationOnce(
+      () =>
+        new Promise((r) => {
+          resolver = r;
+        }),
+    );
     enviar();
     const boton = $('#form-experiencia button[type="submit"]');
     expect(boton.textContent.trim()).toBe('Guardando…');
@@ -290,7 +282,8 @@ describe('enlaces desde otras pantallas', () => {
       if (ruta === '/api/experiencias/opciones') return respuesta(200, OPCIONES);
       if (ruta === '/api/ciudades') return respuesta(200, CIUDADES);
       if (ruta === `/api/experiencias/${EXPERIENCIA.id}`) return respuesta(200, EXPERIENCIA);
-      if (ruta.startsWith('/api/experiencias?')) return respuesta(200, { experiencias: [], siguiente: null });
+      if (ruta.startsWith('/api/experiencias?'))
+        return respuesta(200, { experiencias: [], siguiente: null });
       throw new Error(`Petición inesperada: ${ruta}`);
     });
     cargarScripts(SCRIPTS);
@@ -324,9 +317,11 @@ describe('enlaces desde otras pantallas', () => {
 describe('error al cargar la lista con reintento', () => {
   test('si falla la carga, el aviso ofrece «Reintentar» y al pulsarlo se vuelve a pedir y se muestra la lista', async () => {
     const normal = window.fetch.getMockImplementation();
-    window.fetch.mockImplementation((ruta, ...resto) => (
-      ruta === '/api/experiencias?autor=ana' ? respuesta(500, { error: 'No se ha podido cargar' }) : normal(ruta, ...resto)
-    ));
+    window.fetch.mockImplementation((ruta, ...resto) =>
+      ruta === '/api/experiencias?autor=ana'
+        ? respuesta(500, { error: 'No se ha podido cargar' })
+        : normal(ruta, ...resto),
+    );
     cargarScripts(SCRIPTS);
     await terminar();
     await terminar();

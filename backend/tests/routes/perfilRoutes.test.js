@@ -8,7 +8,13 @@ const app = require('../../src/app');
 const usuarioRepository = require('../../src/repositories/usuarioRepository');
 
 const DATOS_LOGIN = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com' };
-const PERFIL = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', foto: 'https://res.cloudinary.com/demo/usuario-1.png', ciudad: null };
+const PERFIL = {
+  id: 1,
+  nombreUsuario: 'ana',
+  email: 'ana@ejemplo.com',
+  foto: 'https://res.cloudinary.com/demo/usuario-1.png',
+  ciudad: null,
+};
 let usuario;
 
 beforeAll(async () => {
@@ -63,7 +69,9 @@ describe('GET /api/perfil', () => {
 
 describe('PUT /api/perfil', () => {
   test('sin sesión responde 401', async () => {
-    const res = await request(app).put('/api/perfil').send({ nombreUsuario: 'ana', ciudad: 'Madrid' });
+    const res = await request(app)
+      .put('/api/perfil')
+      .send({ nombreUsuario: 'ana', ciudad: 'Madrid' });
 
     expect(res.status).toBe(401);
   });
@@ -97,7 +105,10 @@ describe('PUT /api/perfil', () => {
     // «José» con la tilde como carácter aparte (e + ´)
     await agente.put('/api/perfil').send({ nombreUsuario: 'José' });
 
-    expect(usuarioRepository.actualizarPerfil).toHaveBeenCalledWith(1, { nombreUsuario: 'José', ciudad: undefined });
+    expect(usuarioRepository.actualizarPerfil).toHaveBeenCalledWith(1, {
+      nombreUsuario: 'José',
+      ciudad: undefined,
+    });
   });
 
   test.each([
@@ -125,7 +136,10 @@ describe('PUT /api/perfil', () => {
     const res = await agente.put('/api/perfil').send({ ciudad });
 
     expect(res.status).toBe(200);
-    expect(usuarioRepository.actualizarPerfil).toHaveBeenCalledWith(1, { nombreUsuario: undefined, ciudad: guardada });
+    expect(usuarioRepository.actualizarPerfil).toHaveBeenCalledWith(1, {
+      nombreUsuario: undefined,
+      ciudad: guardada,
+    });
   });
 
   test('con un nombre de usuario ya en uso responde 400', async () => {
@@ -159,7 +173,10 @@ describe('PUT /api/perfil', () => {
     const res = await agente.put('/api/perfil');
 
     expect(res.status).toBe(200);
-    expect(usuarioRepository.actualizarPerfil).toHaveBeenCalledWith(1, { nombreUsuario: undefined, ciudad: undefined });
+    expect(usuarioRepository.actualizarPerfil).toHaveBeenCalledWith(1, {
+      nombreUsuario: undefined,
+      ciudad: undefined,
+    });
   });
 
   test('un fallo inesperado al guardar responde 500 sin revelar detalles internos', async () => {

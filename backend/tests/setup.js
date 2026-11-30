@@ -6,7 +6,9 @@ process.env.SESSION_SECRET = 'test';
 // nunca a la base online compartida.
 const baseUrl = process.env.DATABASE_URL;
 if (baseUrl && !/@(localhost|127\.0\.0\.1)[:/]/.test(baseUrl)) {
-  throw new Error('Las pruebas solo pueden usar la base local (backend/.env.test), no una base remota.');
+  throw new Error(
+    'Las pruebas solo pueden usar la base local (backend/.env.test), no una base remota.',
+  );
 }
 
 // Las pruebas guardan las sesiones en memoria en lugar de en MySQL
@@ -19,8 +21,12 @@ jest.mock('../src/repositories/shared/sesionStore', () => {
 // Los tests/middlewares/limitesMiddleware*.test.js los prueban de verdad con jest.unmock.
 jest.mock('../src/middlewares/limitesMiddleware', () => {
   const dejarPasar = (req, res, next) => next();
-  return { limiteLogin: dejarPasar, limiteRegistro: dejarPasar, limiteCambioPassword: dejarPasar,
-    limiteRecuperacion: dejarPasar };
+  return {
+    limiteLogin: dejarPasar,
+    limiteRegistro: dejarPasar,
+    limiteCambioPassword: dejarPasar,
+    limiteRecuperacion: dejarPasar,
+  };
 });
 
 // El CAPTCHA se da siempre por bueno (sin llamar a Cloudflare). Es una función normal y no

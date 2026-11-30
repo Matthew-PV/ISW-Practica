@@ -28,7 +28,12 @@ const RUTAS_PROTEGIDAS = [
 let usuario;
 
 beforeAll(async () => {
-  usuario = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', passwordHash: await bcrypt.hash('Secreta123', 4) };
+  usuario = {
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
+    passwordHash: await bcrypt.hash('Secreta123', 4),
+  };
 });
 
 beforeEach(() => {
@@ -40,16 +45,22 @@ test.each(RUTAS_PROTEGIDAS)('sin sesión, %s %s responde 401', async (metodo, ru
   expect((await request(app)[metodo](ruta)).status).toBe(401);
 });
 
-test.each(RUTAS_PROTEGIDAS)('con la sesión de un usuario que ya no existe, %s %s responde 401', async (metodo, ruta) => {
-  const agente = request.agent(app);
-  expect((await agente.post('/api/auth/login').send({ email: usuario.email, password: 'Secreta123' })).status).toBe(200);
-  usuarioRepository.buscarPorId.mockResolvedValue(null); // el usuario se borra después de iniciar sesión
+test.each(RUTAS_PROTEGIDAS)(
+  'con la sesión de un usuario que ya no existe, %s %s responde 401',
+  async (metodo, ruta) => {
+    const agente = request.agent(app);
+    expect(
+      (await agente.post('/api/auth/login').send({ email: usuario.email, password: 'Secreta123' }))
+        .status,
+    ).toBe(200);
+    usuarioRepository.buscarPorId.mockResolvedValue(null); // el usuario se borra después de iniciar sesión
 
-  const res = await agente[metodo](ruta);
+    const res = await agente[metodo](ruta);
 
-  expect(res.status).toBe(401);
-  expect(res.body).toEqual({ error: 'No hay sesión iniciada' });
-});
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: 'No hay sesión iniciada' });
+  },
+);
 
 test('si el usuario de la sesión ya no existe, la sesión se destruye: aunque reaparezca un usuario con ese id, sigue sin sesión', async () => {
   const agente = request.agent(app);

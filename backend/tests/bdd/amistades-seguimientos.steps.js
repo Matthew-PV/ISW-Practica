@@ -41,12 +41,10 @@ async function crearUsuario(mundo, prefijo) {
 async function iniciarSesion(usuario) {
   const agente = request.agent(app);
 
-  const respuesta = await agente
-    .post('/api/auth/login')
-    .send({
-      email: usuario.email,
-      password: PASSWORD,
-    });
+  const respuesta = await agente.post('/api/auth/login').send({
+    email: usuario.email,
+    password: PASSWORD,
+  });
 
   assert.equal(respuesta.status, 200);
 
@@ -108,53 +106,39 @@ async function listaSeguidores(agente) {
 // DATOS INICIALES
 // =====================================================
 
-Given(
-  'que Ana ha iniciado sesión para gestionar relaciones',
-  async function () {
-    this.ana = await crearUsuario(this, 'ana');
-    this.agente = await iniciarSesion(this.ana);
-  }
-);
+Given('que Ana ha iniciado sesión para gestionar relaciones', async function () {
+  this.ana = await crearUsuario(this, 'ana');
+  this.agente = await iniciarSesion(this.ana);
+});
 
-Given(
-  'que Beatriz es otra usuaria registrada',
-  async function () {
-    this.beatriz = await crearUsuario(this, 'bea');
-    this.agenteBeatriz = await iniciarSesion(this.beatriz);
-  }
-);
+Given('que Beatriz es otra usuaria registrada', async function () {
+  this.beatriz = await crearUsuario(this, 'bea');
+  this.agenteBeatriz = await iniciarSesion(this.beatriz);
+});
 
-Given(
-  'que Ana ha enviado una solicitud de amistad a Beatriz',
-  async function () {
-    await prepararPareja(this);
+Given('que Ana ha enviado una solicitud de amistad a Beatriz', async function () {
+  await prepararPareja(this);
 
-    this.amigosAntesAna = (await resumen(this.agente)).amigos;
-    this.amigosAntesBeatriz =
-      (await resumen(this.agenteBeatriz)).amigos;
+  this.amigosAntesAna = (await resumen(this.agente)).amigos;
+  this.amigosAntesBeatriz = (await resumen(this.agenteBeatriz)).amigos;
 
-    await enviarSolicitud(this);
-  }
-);
+  await enviarSolicitud(this);
+});
 
-Given(
-  'que Ana y Beatriz tienen una amistad aceptada',
-  async function () {
-    await prepararPareja(this);
-    await enviarSolicitud(this);
+Given('que Ana y Beatriz tienen una amistad aceptada', async function () {
+  await prepararPareja(this);
+  await enviarSolicitud(this);
 
-    const respuesta = await this.agenteBeatriz
-      .patch(`/api/amistades/${this.solicitudId}`)
-      .send({ aceptar: true });
+  const respuesta = await this.agenteBeatriz
+    .patch(`/api/amistades/${this.solicitudId}`)
+    .send({ aceptar: true });
 
-    assert.equal(respuesta.status, 200);
-    assert.equal(respuesta.body.estado, 'ACEPTADA');
+  assert.equal(respuesta.status, 200);
+  assert.equal(respuesta.body.estado, 'ACEPTADA');
 
-    this.amigosAntesAna = (await resumen(this.agente)).amigos;
-    this.amigosAntesBeatriz =
-      (await resumen(this.agenteBeatriz)).amigos;
-  }
-);
+  this.amigosAntesAna = (await resumen(this.agente)).amigos;
+  this.amigosAntesBeatriz = (await resumen(this.agenteBeatriz)).amigos;
+});
 
 Given('que Ana sigue a Beatriz', async function () {
   await prepararPareja(this);
@@ -166,56 +150,43 @@ Given('que Ana sigue a Beatriz', async function () {
   assert.equal(respuesta.status, 201);
 
   this.seguimientoId = respuesta.body.id;
-  this.seguidoresAntes =
-    (await resumen(this.agenteBeatriz)).seguidores;
+  this.seguidoresAntes = (await resumen(this.agenteBeatriz)).seguidores;
 });
 
 // =====================================================
 // ENVÍO DE SOLICITUDES
 // =====================================================
 
-When(
-  'Ana envía una solicitud de amistad a Beatriz',
-  async function () {
-    this.respuesta = await enviarSolicitud(this);
-  }
-);
+When('Ana envía una solicitud de amistad a Beatriz', async function () {
+  this.respuesta = await enviarSolicitud(this);
+});
 
-Then(
-  'la solicitud queda en estado PENDIENTE',
-  async function () {
-    assert.equal(this.respuesta.status, 201);
-    assert.equal(this.respuesta.body.estado, 'PENDIENTE');
+Then('la solicitud queda en estado PENDIENTE', async function () {
+  assert.equal(this.respuesta.status, 201);
+  assert.equal(this.respuesta.body.estado, 'PENDIENTE');
 
-    const solicitud = await prisma.amistad.findUnique({
-      where: { id: this.solicitudId },
-    });
+  const solicitud = await prisma.amistad.findUnique({
+    where: { id: this.solicitudId },
+  });
 
-    assert.ok(solicitud);
-    assert.equal(solicitud.estado, 'PENDIENTE');
-    assert.equal(solicitud.solicitanteId, this.ana.id);
-    assert.equal(solicitud.destinatarioId, this.beatriz.id);
-  }
-);
+  assert.ok(solicitud);
+  assert.equal(solicitud.estado, 'PENDIENTE');
+  assert.equal(solicitud.solicitanteId, this.ana.id);
+  assert.equal(solicitud.destinatarioId, this.beatriz.id);
+});
 
-Then(
-  'Beatriz puede verla entre sus solicitudes recibidas',
-  async function () {
-    const respuesta = await this.agenteBeatriz
-      .get('/api/amistades/solicitudes');
+Then('Beatriz puede verla entre sus solicitudes recibidas', async function () {
+  const respuesta = await this.agenteBeatriz.get('/api/amistades/solicitudes');
 
-    assert.equal(respuesta.status, 200);
+  assert.equal(respuesta.status, 200);
 
-    const solicitud = respuesta.body.find(
-      (item) => item.id === this.solicitudId
-    );
+  const solicitud = respuesta.body.find((item) => item.id === this.solicitudId);
 
-    assert.ok(solicitud);
-    assert.equal(solicitud.estado, 'PENDIENTE');
-    assert.equal(solicitud.solicitante.id, this.ana.id);
-    assert.equal(solicitud.solicitante.email, undefined);
-  }
-);
+  assert.ok(solicitud);
+  assert.equal(solicitud.estado, 'PENDIENTE');
+  assert.equal(solicitud.solicitante.id, this.ana.id);
+  assert.equal(solicitud.solicitante.email, undefined);
+});
 
 // =====================================================
 // ACEPTAR SOLICITUDES
@@ -244,16 +215,13 @@ Then('ambas usuarias quedan como amigas', async function () {
   assert.ok(amigosBeatriz.some((u) => u.id === this.ana.id));
 });
 
-Then(
-  'el contador de amigos de ambas aumenta en uno',
-  async function () {
-    const ana = await resumen(this.agente);
-    const beatriz = await resumen(this.agenteBeatriz);
+Then('el contador de amigos de ambas aumenta en uno', async function () {
+  const ana = await resumen(this.agente);
+  const beatriz = await resumen(this.agenteBeatriz);
 
-    assert.equal(ana.amigos, this.amigosAntesAna + 1);
-    assert.equal(beatriz.amigos, this.amigosAntesBeatriz + 1);
-  }
-);
+  assert.equal(ana.amigos, this.amigosAntesAna + 1);
+  assert.equal(beatriz.amigos, this.amigosAntesBeatriz + 1);
+});
 
 // =====================================================
 // RECHAZAR SOLICITUDES
@@ -274,14 +242,11 @@ Then('la solicitud desaparece', async function () {
 
   assert.equal(solicitud, null);
 
-  const recibidas = await this.agenteBeatriz
-    .get('/api/amistades/solicitudes');
+  const recibidas = await this.agenteBeatriz.get('/api/amistades/solicitudes');
 
   assert.equal(recibidas.status, 200);
 
-  assert.ok(
-    !recibidas.body.some((item) => item.id === this.solicitudId)
-  );
+  assert.ok(!recibidas.body.some((item) => item.id === this.solicitudId));
 });
 
 Then('no se crea ninguna amistad', async function () {
@@ -298,21 +263,15 @@ Then('no se crea ninguna amistad', async function () {
 // SOLICITUDES DUPLICADAS
 // =====================================================
 
-When(
-  'Ana intenta enviar otra solicitud a Beatriz',
-  async function () {
-    this.respuesta = await this.agente
-      .post('/api/amistades')
-      .send({ destinatarioId: this.beatriz.id });
-  }
-);
+When('Ana intenta enviar otra solicitud a Beatriz', async function () {
+  this.respuesta = await this.agente
+    .post('/api/amistades')
+    .send({ destinatarioId: this.beatriz.id });
+});
 
-Then(
-  'la operación de relaciones devuelve error 400',
-  function () {
-    assert.equal(this.respuesta.status, 400);
-  }
-);
+Then('la operación de relaciones devuelve error 400', function () {
+  assert.equal(this.respuesta.status, 400);
+});
 
 Then('no se crea una segunda solicitud', async function () {
   assert.equal(await contarRelaciones(this), 1);
@@ -329,34 +288,27 @@ Then('no se crea una segunda solicitud', async function () {
 // =====================================================
 
 When('Ana cancela su solicitud pendiente', async function () {
-  this.respuesta = await this.agente
-    .delete(`/api/amistades/${this.solicitudId}`);
+  this.respuesta = await this.agente.delete(`/api/amistades/${this.solicitudId}`);
 });
 
-Then(
-  'Ana puede volver a enviar otra solicitud',
-  async function () {
-    const anterior = this.solicitudId;
+Then('Ana puede volver a enviar otra solicitud', async function () {
+  const anterior = this.solicitudId;
 
-    const nueva = await this.agente
-      .post('/api/amistades')
-      .send({ destinatarioId: this.beatriz.id });
+  const nueva = await this.agente.post('/api/amistades').send({ destinatarioId: this.beatriz.id });
 
-    assert.equal(nueva.status, 201);
-    assert.equal(nueva.body.estado, 'PENDIENTE');
-    assert.notEqual(nueva.body.id, anterior);
+  assert.equal(nueva.status, 201);
+  assert.equal(nueva.body.estado, 'PENDIENTE');
+  assert.notEqual(nueva.body.id, anterior);
 
-    assert.equal(await contarRelaciones(this), 1);
-  }
-);
+  assert.equal(await contarRelaciones(this), 1);
+});
 
 // =====================================================
 // ELIMINAR UNA AMISTAD
 // =====================================================
 
 When('Ana elimina la amistad', async function () {
-  this.respuesta = await this.agente
-    .delete(`/api/amistades/${this.solicitudId}`);
+  this.respuesta = await this.agente.delete(`/api/amistades/${this.solicitudId}`);
 });
 
 Then('ambas dejan de aparecer como amigas', async function () {
@@ -370,133 +322,95 @@ Then('ambas dejan de aparecer como amigas', async function () {
   assert.ok(!amigosBeatriz.some((u) => u.id === this.ana.id));
 });
 
-Then(
-  'sus contadores de amigos disminuyen en uno',
-  async function () {
-    const ana = await resumen(this.agente);
-    const beatriz = await resumen(this.agenteBeatriz);
+Then('sus contadores de amigos disminuyen en uno', async function () {
+  const ana = await resumen(this.agente);
+  const beatriz = await resumen(this.agenteBeatriz);
 
-    assert.equal(ana.amigos, this.amigosAntesAna - 1);
-    assert.equal(beatriz.amigos, this.amigosAntesBeatriz - 1);
-  }
-);
+  assert.equal(ana.amigos, this.amigosAntesAna - 1);
+  assert.equal(beatriz.amigos, this.amigosAntesBeatriz - 1);
+});
 
 // =====================================================
 // SEGUIR A OTRO USUARIO
 // =====================================================
 
 When('Ana comienza a seguir a Beatriz', async function () {
-  this.seguidoresAntes =
-    (await resumen(this.agenteBeatriz)).seguidores;
+  this.seguidoresAntes = (await resumen(this.agenteBeatriz)).seguidores;
 
-  this.respuesta = await this.agente
-    .post('/api/seguimientos')
-    .send({ seguidoId: this.beatriz.id });
+  this.respuesta = await this.agente.post('/api/seguimientos').send({ seguidoId: this.beatriz.id });
 });
 
-Then(
-  'Ana aparece entre los seguidores de Beatriz',
-  async function () {
-    assert.equal(this.respuesta.status, 201);
+Then('Ana aparece entre los seguidores de Beatriz', async function () {
+  assert.equal(this.respuesta.status, 201);
 
-    const seguidores = await listaSeguidores(
-      this.agenteBeatriz
-    );
+  const seguidores = await listaSeguidores(this.agenteBeatriz);
 
-    assert.ok(
-      seguidores.some((usuario) => usuario.id === this.ana.id)
-    );
+  assert.ok(seguidores.some((usuario) => usuario.id === this.ana.id));
 
-    const guardado = await prisma.seguimiento.findUnique({
-      where: {
-        seguidorId_seguidoId: {
-          seguidorId: this.ana.id,
-          seguidoId: this.beatriz.id,
-        },
+  const guardado = await prisma.seguimiento.findUnique({
+    where: {
+      seguidorId_seguidoId: {
+        seguidorId: this.ana.id,
+        seguidoId: this.beatriz.id,
       },
-    });
+    },
+  });
 
-    assert.ok(guardado);
-  }
-);
+  assert.ok(guardado);
+});
 
-Then(
-  'el contador de seguidores de Beatriz aumenta en uno',
-  async function () {
-    const despues = await resumen(this.agenteBeatriz);
+Then('el contador de seguidores de Beatriz aumenta en uno', async function () {
+  const despues = await resumen(this.agenteBeatriz);
 
-    assert.equal(
-      despues.seguidores,
-      this.seguidoresAntes + 1
-    );
-  }
-);
+  assert.equal(despues.seguidores, this.seguidoresAntes + 1);
+});
 
-Then(
-  'no se crea una amistad automáticamente',
-  async function () {
-    assert.equal(await contarRelaciones(this), 0);
+Then('no se crea una amistad automáticamente', async function () {
+  assert.equal(await contarRelaciones(this), 0);
 
-    const amigos = await listaAmigos(this.agente);
-    assert.equal(amigos.length, 0);
-  }
-);
+  const amigos = await listaAmigos(this.agente);
+  assert.equal(amigos.length, 0);
+});
 
 // =====================================================
 // DEJAR DE SEGUIR
 // =====================================================
 
 When('Ana deja de seguir a Beatriz', async function () {
-  this.respuesta = await this.agente
-    .delete(`/api/seguimientos/${this.beatriz.id}`);
+  this.respuesta = await this.agente.delete(`/api/seguimientos/${this.beatriz.id}`);
 });
 
-Then(
-  'Ana desaparece de sus seguidores',
-  async function () {
-    assert.equal(this.respuesta.status, 204);
+Then('Ana desaparece de sus seguidores', async function () {
+  assert.equal(this.respuesta.status, 204);
 
-    const seguidores = await listaSeguidores(
-      this.agenteBeatriz
-    );
+  const seguidores = await listaSeguidores(this.agenteBeatriz);
 
-    assert.ok(
-      !seguidores.some((u) => u.id === this.ana.id)
-    );
+  assert.ok(!seguidores.some((u) => u.id === this.ana.id));
 
-    const seguimiento = await prisma.seguimiento.findUnique({
-      where: {
-        seguidorId_seguidoId: {
-          seguidorId: this.ana.id,
-          seguidoId: this.beatriz.id,
-        },
+  const seguimiento = await prisma.seguimiento.findUnique({
+    where: {
+      seguidorId_seguidoId: {
+        seguidorId: this.ana.id,
+        seguidoId: this.beatriz.id,
       },
-    });
+    },
+  });
 
-    assert.equal(seguimiento, null);
-  }
-);
+  assert.equal(seguimiento, null);
+});
 
-Then(
-  'el contador de seguidores de Beatriz disminuye en uno',
-  async function () {
-    const despues = await resumen(this.agenteBeatriz);
+Then('el contador de seguidores de Beatriz disminuye en uno', async function () {
+  const despues = await resumen(this.agenteBeatriz);
 
-    assert.equal(
-      despues.seguidores,
-      this.seguidoresAntes - 1
-    );
-  }
-);
+  assert.equal(despues.seguidores, this.seguidoresAntes - 1);
+});
 
 // =====================================================
 // IMPEDIR SEGUIRSE A UNO MISMO
 // =====================================================
 
 When('Ana intenta seguirse a sí misma', async function () {
-  this.respuesta = await this.agente
-    .post('/api/seguimientos')
-    .send({ seguidoId: this.ana.id });
+  this.respuesta = await this.agente.post('/api/seguimientos').send({ seguidoId: this.ana.id });
 });
 
 Then('no se crea ningún seguimiento', async function () {
@@ -522,19 +436,13 @@ After(async function () {
   // Primero eliminamos las relaciones entre usuarios.
   await prisma.amistad.deleteMany({
     where: {
-      OR: [
-        { solicitanteId: { in: ids } },
-        { destinatarioId: { in: ids } },
-      ],
+      OR: [{ solicitanteId: { in: ids } }, { destinatarioId: { in: ids } }],
     },
   });
 
   await prisma.seguimiento.deleteMany({
     where: {
-      OR: [
-        { seguidorId: { in: ids } },
-        { seguidoId: { in: ids } },
-      ],
+      OR: [{ seguidorId: { in: ids } }, { seguidoId: { in: ids } }],
     },
   });
 

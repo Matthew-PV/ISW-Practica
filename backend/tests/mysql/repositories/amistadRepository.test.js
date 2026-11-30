@@ -15,7 +15,10 @@ afterAll(() => prisma.$disconnect());
 test('una solicitud nueva queda PENDIENTE, con fecha y con la clave de la pareja', async () => {
   const solicitud = await amistadRepository.crear(u.ana.id, u.bea.id);
 
-  expect(solicitud).toMatchObject({ estado: 'PENDIENTE', parejaClave: `${Math.min(u.ana.id, u.bea.id)}-${Math.max(u.ana.id, u.bea.id)}` });
+  expect(solicitud).toMatchObject({
+    estado: 'PENDIENTE',
+    parejaClave: `${Math.min(u.ana.id, u.bea.id)}-${Math.max(u.ana.id, u.bea.id)}`,
+  });
   expect(solicitud.fecha).toEqual(expect.any(Date));
 });
 
@@ -66,5 +69,7 @@ test('contarAmigos y listarAmigos: solo las aceptadas, en cualquier sentido, con
   expect(amigos.map((fila) => fila.persona.id)).toEqual([u.carlos.id, u.bea.id]);
   expect(Object.keys(amigos[0].persona).sort()).toEqual(['foto', 'id', 'nombreUsuario']);
   // El cursor es el id de la amistad: después de la primera, solo queda la segunda
-  expect((await amistadRepository.listarAmigos(u.ana.id, amigos[0].id, 10)).map((f) => f.persona.id)).toEqual([u.bea.id]);
+  expect(
+    (await amistadRepository.listarAmigos(u.ana.id, amigos[0].id, 10)).map((f) => f.persona.id),
+  ).toEqual([u.bea.id]);
 });

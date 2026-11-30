@@ -9,7 +9,13 @@ const usuarioRepository = require('../../src/repositories/usuarioRepository');
 const fotoRepository = require('../../src/repositories/fotoRepository');
 
 const URL_FOTO = 'https://res.cloudinary.com/demo/image/upload/v1/planb/perfiles/usuario-1.png';
-const PERFIL = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', foto: URL_FOTO, ciudad: null };
+const PERFIL = {
+  id: 1,
+  nombreUsuario: 'ana',
+  email: 'ana@ejemplo.com',
+  foto: URL_FOTO,
+  ciudad: null,
+};
 
 // Archivos mínimos de cada formato: solo importan sus primeros bytes (la firma)
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
@@ -20,7 +26,12 @@ const GIF = Buffer.from('GIF89a\0\0\0\0');
 let usuario;
 
 beforeAll(async () => {
-  usuario = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', passwordHash: await bcrypt.hash('secreta123', 4) };
+  usuario = {
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
+    passwordHash: await bcrypt.hash('secreta123', 4),
+  };
 });
 
 beforeEach(() => {
@@ -60,16 +71,19 @@ test.each([
   ['PNG', PNG, 'foto.png'],
   ['JPG', JPG, 'foto.jpg'],
   ['WebP', WEBP, 'foto.webp'],
-])('una foto %s se sube a Cloudinary y en el perfil se guarda solo su URL', async (_, contenido, nombre) => {
-  const agente = await agenteConSesion();
+])(
+  'una foto %s se sube a Cloudinary y en el perfil se guarda solo su URL',
+  async (_, contenido, nombre) => {
+    const agente = await agenteConSesion();
 
-  const res = await agente.put('/api/perfil/foto').attach('foto', contenido, nombre);
+    const res = await agente.put('/api/perfil/foto').attach('foto', contenido, nombre);
 
-  expect(res.status).toBe(200);
-  expect(res.body).toEqual(PERFIL);
-  expect(fotoRepository.subirFotoPerfil).toHaveBeenCalledWith(1, contenido);
-  expect(usuarioRepository.actualizarFoto).toHaveBeenCalledWith(1, URL_FOTO);
-});
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(PERFIL);
+    expect(fotoRepository.subirFotoPerfil).toHaveBeenCalledWith(1, contenido);
+    expect(usuarioRepository.actualizarFoto).toHaveBeenCalledWith(1, URL_FOTO);
+  },
+);
 
 test('sin foto responde 400', async () => {
   const agente = await agenteConSesion();
@@ -120,7 +134,10 @@ test.each([
 
 test('si Cloudinary rechaza la imagen (dañada) responde 400 y no cambia el perfil', async () => {
   const agente = await agenteConSesion();
-  fotoRepository.subirFotoPerfil.mockRejectedValue({ http_code: 400, message: 'Invalid image file' });
+  fotoRepository.subirFotoPerfil.mockRejectedValue({
+    http_code: 400,
+    message: 'Invalid image file',
+  });
 
   const res = await agente.put('/api/perfil/foto').attach('foto', PNG, 'foto.png');
 

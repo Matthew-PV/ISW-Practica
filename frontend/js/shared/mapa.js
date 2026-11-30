@@ -2,7 +2,8 @@
 // El mapa es un apoyo: si no carga, se avisa y la lista de lugares sigue funcionando.
 
 const URL_TESELAS = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATRIBUCION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
+const ATRIBUCION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
 const ZOOM_LUGAR = 16;
 
 // Prepara un mapa dentro de `contenedor`; Leaflet no se arranca hasta que hay algo que mostrar.
@@ -23,7 +24,9 @@ function crearMapaLugares(contenedor) {
     mapa.attributionControl?.setPrefix(false);
     // OpenStreetMap exige saber qué web pide las teselas: se envía solo el origen, nunca la ruta
     const teselas = window.L.tileLayer(URL_TESELAS, {
-      attribution: ATRIBUCION, maxZoom: 19, referrerPolicy: 'origin',
+      attribution: ATRIBUCION,
+      maxZoom: 19,
+      referrerPolicy: 'origin',
     });
     teselas.on('tileerror', () => {
       aviso.textContent = 'No se ha podido cargar el fondo del mapa.';
@@ -39,8 +42,10 @@ function crearMapaLugares(contenedor) {
     // El globo recibe un elemento: un texto se interpretaría como HTML
     const nombre = document.createElement('span');
     nombre.textContent = lugar.nombre;
-    const nuevo = window.L.marker([lugar.lat, lugar.lon], { title: lugar.nombre, opacity: atenuado ? 0.6 : 1 })
-      .bindPopup(nombre);
+    const nuevo = window.L.marker([lugar.lat, lugar.lon], {
+      title: lugar.nombre,
+      opacity: atenuado ? 0.6 : 1,
+    }).bindPopup(nombre);
     if (alPulsar) nuevo.on('click', alPulsar);
     return nuevo;
   }

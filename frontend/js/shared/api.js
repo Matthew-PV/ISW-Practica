@@ -35,9 +35,12 @@ async function pedirAlServidor(ruta, opciones) {
   const conArchivo = opciones.body instanceof FormData;
   const temporizador = setTimeout(() => plazo.abort(), conArchivo ? PLAZO_ARCHIVO_MS : PLAZO_MS);
   // Si se corta una escritura, puede que el servidor la haya guardado: repetirla podría duplicarla
-  const tardanza = () => new Error(opciones.method && opciones.method !== 'GET'
-    ? 'El servidor ha tardado demasiado en responder. Puede que se haya guardado: compruébalo antes de repetirlo.'
-    : 'El servidor ha tardado demasiado en responder. Inténtalo de nuevo.');
+  const tardanza = () =>
+    new Error(
+      opciones.method && opciones.method !== 'GET'
+        ? 'El servidor ha tardado demasiado en responder. Puede que se haya guardado: compruébalo antes de repetirlo.'
+        : 'El servidor ha tardado demasiado en responder. Inténtalo de nuevo.',
+    );
   try {
     // La ruta es relativa (mismo servidor que sirve la página), así que el navegador envía
     // sola la cookie de sesión y no hace falta gestionarla aquí.

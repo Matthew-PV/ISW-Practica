@@ -10,17 +10,26 @@ const { cargarScripts } = require('../helpers/pantalla');
 const FRONTEND = path.join(__dirname, '..', '..', '..', 'frontend');
 const leer = (archivo) => fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
 const HTML = leer('/paginas/cuenta/perfil.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/pestanas.js', 'js/shared/planes.js', 'js/shared/experiencias.js', 'js/cuenta/perfil.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/pestanas.js',
+  'js/shared/planes.js',
+  'js/shared/experiencias.js',
+  'js/cuenta/perfil.js',
+];
 const PERFIL = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', foto: null, ciudad: null };
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const oculto = (selector) => $(selector).classList.contains('d-none');
 const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 // Personas de ejemplo con ids consecutivos: personas(2, 4) son los usuarios 2, 3 y 4.
 const persona = (id) => ({ id, nombreUsuario: `usuario_${id}`, foto: '/img/foto-por-defecto.svg' });
-const personas = (desde, hasta) => Array.from({ length: hasta - desde + 1 }, (_, i) => persona(desde + i));
+const personas = (desde, hasta) =>
+  Array.from({ length: hasta - desde + 1 }, (_, i) => persona(desde + i));
 // Respuesta de un listado paginado por cursor, como la devuelve el backend: `siguiente` es el
 // valor para pedir la página siguiente, o null si no hay más.
 const listado = (lista, siguiente = null) => ({ personas: lista, siguiente });
@@ -150,9 +159,16 @@ test('si falla «Cargar más» se avisa y el botón sigue disponible para reinte
 test('cada amigo y cada seguidor enlaza a su perfil', async () => {
   await abrirPerfil({
     [AMIGOS]: [200, listado([persona(2)])],
-    [SEGUIDORES]: [200, listado([{ id: 4, nombreUsuario: 'ana maría', foto: '/img/foto-por-defecto.svg' }])],
+    [SEGUIDORES]: [
+      200,
+      listado([{ id: 4, nombreUsuario: 'ana maría', foto: '/img/foto-por-defecto.svg' }]),
+    ],
   });
 
-  expect($('#lista-amigos a').getAttribute('href')).toBe('/paginas/social/usuario.html?nombre=usuario_2');
-  expect($('#lista-seguidores a').getAttribute('href')).toBe('/paginas/social/usuario.html?nombre=ana%20mar%C3%ADa');
+  expect($('#lista-amigos a').getAttribute('href')).toBe(
+    '/paginas/social/usuario.html?nombre=usuario_2',
+  );
+  expect($('#lista-seguidores a').getAttribute('href')).toBe(
+    '/paginas/social/usuario.html?nombre=ana%20mar%C3%ADa',
+  );
 });

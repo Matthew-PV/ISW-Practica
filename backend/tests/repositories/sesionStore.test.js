@@ -1,6 +1,12 @@
 // El almacén de sesiones distingue «no hay sesión» (401) de «la base ha fallado» (500).
 jest.mock('../../src/repositories/shared/prisma', () => ({
-  session: { findUnique: jest.fn(), findMany: jest.fn(async () => []), delete: jest.fn(), deleteMany: jest.fn(), update: jest.fn() },
+  session: {
+    findUnique: jest.fn(),
+    findMany: jest.fn(async () => []),
+    delete: jest.fn(),
+    deleteMany: jest.fn(),
+    update: jest.fn(),
+  },
   $connect: jest.fn(async () => {}),
   $disconnect: jest.fn(async () => {}),
 }));
@@ -8,14 +14,19 @@ jest.mock('../../src/repositories/shared/prisma', () => ({
 const prisma = require('../../src/repositories/shared/prisma');
 const store = jest.requireActual('../../src/repositories/shared/sesionStore');
 
-const leer = () => new Promise((resolver) => store.get('abc', (err, sesion) => resolver({ err, sesion })));
+const leer = () =>
+  new Promise((resolver) => store.get('abc', (err, sesion) => resolver({ err, sesion })));
 const MANANA = new Date(Date.now() + 86400000);
 
 beforeEach(() => jest.clearAllMocks());
 afterAll(() => store.shutdown?.());
 
 test('devuelve la sesión guardada', async () => {
-  prisma.session.findUnique.mockResolvedValue({ sid: 'abc', data: '{"usuarioId":7}', expiresAt: MANANA });
+  prisma.session.findUnique.mockResolvedValue({
+    sid: 'abc',
+    data: '{"usuarioId":7}',
+    expiresAt: MANANA,
+  });
   expect(await leer()).toEqual({ err: null, sesion: { usuarioId: 7 } });
 });
 

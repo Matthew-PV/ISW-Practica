@@ -8,15 +8,26 @@ test.each([1, 42, 2147483647])('acepta el entero positivo %p', (valor) => {
 
 test.each([0, -1, 1.5, NaN, '5', null, undefined, 2147483648])('rechaza %p con 400', (valor) => {
   expect(() => leerId(valor, 'de la amistad')).toThrow(
-    expect.objectContaining({ status: 400, message: 'El identificador de la amistad no es válido' })
+    expect.objectContaining({
+      status: 400,
+      message: 'El identificador de la amistad no es válido',
+    }),
   );
 });
 
 // idDeUrl: los ids de la URL llegan como texto; solo valen los enteros escritos de forma canónica
-test.each([['1', 1], ['42', 42]])('idDeUrl convierte %p en %p', (texto, esperado) => {
+test.each([
+  ['1', 1],
+  ['42', 42],
+])('idDeUrl convierte %p en %p', (texto, esperado) => {
   expect(idDeUrl(texto)).toBe(esperado);
 });
 
-test.each(['', ' 5', '5 ', '1e1', '0x10', '007', '7.0', '+5', '-1', 'abc'])('idDeUrl rechaza %p: leerId lo trata como no válido', (texto) => {
-  expect(() => leerId(idDeUrl(texto), 'de la amistad')).toThrow(expect.objectContaining({ status: 400 }));
-});
+test.each(['', ' 5', '5 ', '1e1', '0x10', '007', '7.0', '+5', '-1', 'abc'])(
+  'idDeUrl rechaza %p: leerId lo trata como no válido',
+  (texto) => {
+    expect(() => leerId(idDeUrl(texto), 'de la amistad')).toThrow(
+      expect.objectContaining({ status: 400 }),
+    );
+  },
+);

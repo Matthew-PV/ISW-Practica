@@ -31,7 +31,8 @@ function esperarActiva(n) {
   expect($(`#panel-${otra}`).hidden).toBe(true);
 }
 
-const tecla = (elemento, key) => elemento.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+const tecla = (elemento, key) =>
+  elemento.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 
 test('al inicio está seleccionada la primera pestaña y su panel es el único visible', () => {
   esperarActiva(1);

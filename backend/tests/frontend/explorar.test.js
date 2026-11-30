@@ -6,37 +6,62 @@
 const { leer, cargarScripts } = require('../helpers/pantalla');
 
 const HTML = leer('/paginas/experiencias/explorar.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/pestanas.js', 'js/shared/planes.js',
-  'js/shared/momentos.js', 'js/social/personas.js', 'js/experiencias/explorar.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/pestanas.js',
+  'js/shared/planes.js',
+  'js/shared/momentos.js',
+  'js/social/personas.js',
+  'js/experiencias/explorar.js',
+];
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const terminar = () => new Promise((r) => setTimeout(r, 0));
 
 const plan = (id, extra = {}) => ({
-  id, titulo: `Plan ${id}`, descripcion: 'Descripción', tipo: 'Gastronomía', visibilidad: 'PUBLICA',
-  ciudad: { id: 3, nombre: 'Sevilla', pais: 'España' }, autor: { id: 2, nombreUsuario: 'lucia', foto: null }, ...extra,
+  id,
+  titulo: `Plan ${id}`,
+  descripcion: 'Descripción',
+  tipo: 'Gastronomía',
+  visibilidad: 'PUBLICA',
+  ciudad: { id: 3, nombre: 'Sevilla', pais: 'España' },
+  autor: { id: 2, nombreUsuario: 'lucia', foto: null },
+  ...extra,
 });
 
 const OPCIONES = {
   categorias: ['Gastronomía', 'Cultura'],
-  momentos: [{ grupo: 'Franja del día', valores: ['Mañana', 'Noche'] }, { grupo: 'Estación', valores: ['Verano'] }],
+  momentos: [
+    { grupo: 'Franja del día', valores: ['Mañana', 'Noche'] },
+    { grupo: 'Estación', valores: ['Verano'] },
+  ],
 };
-const CIUDADES = [{ id: 1, nombre: 'Madrid', pais: 'España' }, { id: 3, nombre: 'Sevilla', pais: 'España' }];
+const CIUDADES = [
+  { id: 1, nombre: 'Madrid', pais: 'España' },
+  { id: 3, nombre: 'Sevilla', pais: 'España' },
+];
 
 // Servidor simulado: cada petición a /experiencias se responde con `planes(parametros)`
-function servidor(planes = () => ({ experiencias: [plan(1), plan(2)], siguiente: null }), perfil = { ciudad: 'Sevilla' }) {
+function servidor(
+  planes = () => ({ experiencias: [plan(1), plan(2)], siguiente: null }),
+  perfil = { ciudad: 'Sevilla' },
+) {
   return jest.fn((ruta) => {
     if (ruta === '/api/auth/yo') return respuesta(200, { id: 1, nombreUsuario: 'ana' });
     if (ruta === '/api/perfil') return respuesta(200, perfil);
     if (ruta === '/api/ciudades') return respuesta(200, CIUDADES);
     if (ruta === '/api/experiencias/opciones') return respuesta(200, OPCIONES);
-    if (ruta.startsWith('/api/experiencias?')) return respuesta(200, planes(new URLSearchParams(ruta.split('?')[1])));
+    if (ruta.startsWith('/api/experiencias?'))
+      return respuesta(200, planes(new URLSearchParams(ruta.split('?')[1])));
     return respuesta(404, { error: 'No encontrado' });
   });
 }
 
-const peticionesDePlanes = () => window.fetch.mock.calls.map(([ruta]) => ruta).filter((r) => r.startsWith('/api/experiencias?'));
+const peticionesDePlanes = () =>
+  window.fetch.mock.calls.map(([ruta]) => ruta).filter((r) => r.startsWith('/api/experiencias?'));
 
 async function abrir(busqueda = '', fetchSimulado = servidor()) {
   window.history.pushState({}, '', `/paginas/experiencias/explorar.html${busqueda}`);
@@ -46,11 +71,13 @@ async function abrir(busqueda = '', fetchSimulado = servidor()) {
   for (let i = 0; i < 6; i += 1) await terminar();
 }
 
-const botonCategoria = (texto) => [...document.querySelectorAll('#filtros button')].find((b) => b.textContent === texto);
+const botonCategoria = (texto) =>
+  [...document.querySelectorAll('#filtros button')].find((b) => b.textContent === texto);
 // CS-10: el filtro de momentos es un menú de casillas; marcar una lanza su `change`
 const casillaMomento = (valor) => $(`#filtro-momento input[value="${valor}"]`);
 const elegirMomentos = (...valores) => valores.forEach((valor) => casillaMomento(valor).click());
-const momentosMarcados = () => [...document.querySelectorAll('#filtro-momento input:checked')].map((c) => c.value);
+const momentosMarcados = () =>
+  [...document.querySelectorAll('#filtro-momento input:checked')].map((c) => c.value);
 const botonModo = (modo) => $(`#filtro-momento [data-modo="${modo}"]`);
 
 test('los filtros quedan en la URL y se recuperan al volver', async () => {
@@ -66,7 +93,9 @@ test('los filtros quedan en la URL y se recuperan al volver', async () => {
 
   expect(momentosMarcados()).toEqual(['Verano']);
   expect(botonCategoria('Cultura').getAttribute('aria-pressed')).toBe('true');
-  expect(peticionesDePlanes()).toEqual(['/api/experiencias?categoria=Cultura&momento=Verano&limite=12']);
+  expect(peticionesDePlanes()).toEqual([
+    '/api/experiencias?categoria=Cultura&momento=Verano&limite=12',
+  ]);
 });
 
 test('empieza con los planes reales, cada tarjeta enlaza a su detalle y «Todos» está marcado', async () => {
@@ -74,7 +103,8 @@ test('empieza con los planes reales, cada tarjeta enlaza a su detalle y «Todos�
 
   const tarjetas = [...document.querySelectorAll('#resultados .tarjeta-plan')];
   expect(tarjetas.map((t) => t.querySelector('a').getAttribute('href'))).toEqual([
-    '/paginas/experiencias/experiencia.html?id=1', '/paginas/experiencias/experiencia.html?id=2',
+    '/paginas/experiencias/experiencia.html?id=1',
+    '/paginas/experiencias/experiencia.html?id=2',
   ]);
   expect($('#filtros [aria-pressed="true"]').textContent).toBe('Todos');
   expect($('#total-planes').textContent).toBe('2 planes');
@@ -84,7 +114,11 @@ test('empieza con los planes reales, cada tarjeta enlaza a su detalle y «Todos�
 test('los botones de categoría salen de las opciones del backend', async () => {
   await abrir();
 
-  expect([...document.querySelectorAll('#filtros button')].map((b) => b.textContent)).toEqual(['Todos', 'Gastronomía', 'Cultura']);
+  expect([...document.querySelectorAll('#filtros button')].map((b) => b.textContent)).toEqual([
+    'Todos',
+    'Gastronomía',
+    'Cultura',
+  ]);
 });
 
 test('elegir una categoría vuelve a pedir los planes con ese filtro', async () => {
@@ -110,7 +144,9 @@ test('el momento, la ciudad y «solo amigos» se combinan en la misma petición'
   await terminar();
   await terminar();
 
-  expect(peticionesDePlanes().at(-1)).toBe('/api/experiencias?ciudadId=3&momento=Verano&amigos=true&limite=12');
+  expect(peticionesDePlanes().at(-1)).toBe(
+    '/api/experiencias?ciudadId=3&momento=Verano&amigos=true&limite=12',
+  );
 });
 
 // Escribe o elige un valor en un filtro y espera a que lleguen los planes
@@ -128,7 +164,9 @@ test('presupuesto, duración y valoración mínima filtran, y al vaciarlos dejan
   await cambiar('#filtro-duracion', '120');
   await cambiar('#filtro-minimo', '4');
 
-  expect(peticionesDePlanes().at(-1)).toBe('/api/experiencias?minimo=4&tarifaMax=20&duracionMax=120&limite=12');
+  expect(peticionesDePlanes().at(-1)).toBe(
+    '/api/experiencias?minimo=4&tarifaMax=20&duracionMax=120&limite=12',
+  );
 
   await cambiar('#filtro-tarifa', '');
   await cambiar('#filtro-duracion', '');
@@ -146,9 +184,11 @@ test('un presupuesto de 0 euros se envía: busca planes gratuitos', async () => 
 });
 
 test('«Cargar más» pide la página siguiente con el cursor y el contador avisa de que hay más', async () => {
-  const fetchSimulado = servidor((params) => (params.get('despuesDe')
-    ? { experiencias: [plan(3)], siguiente: null }
-    : { experiencias: [plan(5), plan(4)], siguiente: 4 }));
+  const fetchSimulado = servidor((params) =>
+    params.get('despuesDe')
+      ? { experiencias: [plan(3)], siguiente: null }
+      : { experiencias: [plan(5), plan(4)], siguiente: 4 },
+  );
   await abrir('', fetchSimulado);
   expect($('#total-planes').textContent).toBe('2 planes o más');
   expect($('#mas-planes').classList.contains('d-none')).toBe(false);
@@ -164,18 +204,25 @@ test('«Cargar más» pide la página siguiente con el cursor y el contador avis
 });
 
 test('sin planes para los filtros muestra el aviso de vacío', async () => {
-  await abrir('', servidor(() => ({ experiencias: [], siguiente: null })));
+  await abrir(
+    '',
+    servidor(() => ({ experiencias: [], siguiente: null })),
+  );
 
   expect($('#sin-resultados').classList.contains('d-none')).toBe(false);
   expect($('#total-planes').textContent).toBe('0 planes');
 });
 
 test('si falla la petición muestra el error con «Reintentar»', async () => {
-  await abrir('', jest.fn((ruta) => {
-    if (ruta === '/api/auth/yo') return respuesta(200, { id: 1 });
-    if (ruta.startsWith('/api/experiencias?')) return respuesta(500, { error: 'No se pudo cargar' });
-    return respuesta(200, ruta === '/api/experiencias/opciones' ? OPCIONES : []);
-  }));
+  await abrir(
+    '',
+    jest.fn((ruta) => {
+      if (ruta === '/api/auth/yo') return respuesta(200, { id: 1 });
+      if (ruta.startsWith('/api/experiencias?'))
+        return respuesta(500, { error: 'No se pudo cargar' });
+      return respuesta(200, ruta === '/api/experiencias/opciones' ? OPCIONES : []);
+    }),
+  );
 
   expect($('#error-planes').textContent).toContain('No se pudo cargar');
   expect($('#error-planes').classList.contains('d-none')).toBe(false);
@@ -211,7 +258,10 @@ const avisoVacio = () => $('#sin-resultados p').textContent;
 const hayAvisoVacio = () => !$('#sin-resultados').classList.contains('d-none');
 
 test('una ciudad sin planes lo dice con su nombre, y con más filtros vuelve a hablar de los filtros', async () => {
-  await abrir('?ciudad=3', servidor(() => ({ experiencias: [], siguiente: null })));
+  await abrir(
+    '?ciudad=3',
+    servidor(() => ({ experiencias: [], siguiente: null })),
+  );
 
   expect(hayAvisoVacio()).toBe(true);
   expect(avisoVacio()).toBe('Todavía no hay planes en Sevilla.');
@@ -253,11 +303,22 @@ test('?q= viene de la búsqueda y se envía como filtro', async () => {
 
 test('sin sesión vuelve al inicio de sesión', async () => {
   const locationReal = window.location;
-  Object.defineProperty(window, 'location', { value: { search: '', href: '' }, configurable: true, writable: true });
-  await abrir('', jest.fn(() => respuesta(401, { error: 'No autenticado' })));
+  Object.defineProperty(window, 'location', {
+    value: { search: '', href: '' },
+    configurable: true,
+    writable: true,
+  });
+  await abrir(
+    '',
+    jest.fn(() => respuesta(401, { error: 'No autenticado' })),
+  );
 
   expect(window.location.href).toBe('/paginas/acceso/iniciar-sesion.html');
-  Object.defineProperty(window, 'location', { value: locationReal, configurable: true, writable: true });
+  Object.defineProperty(window, 'location', {
+    value: locationReal,
+    configurable: true,
+    writable: true,
+  });
 });
 
 test('«Limpiar filtros» solo aparece con algún filtro puesto y los quita todos', async () => {
@@ -276,7 +337,9 @@ test('«Limpiar filtros» solo aparece con algún filtro puesto y los quita todo
 test('en «mi ciudad», si la ciudad del perfil no está en el catálogo se avisa', async () => {
   await abrir('?tira=ciudad', servidor(undefined, { ciudad: 'Villanueva' }));
 
-  expect($('#subtitulo-explorar').textContent).toBe('Tu ciudad no está en el catálogo: se muestran todas.');
+  expect($('#subtitulo-explorar').textContent).toBe(
+    'Tu ciudad no está en el catálogo: se muestran todas.',
+  );
 });
 
 describe('CS-10: varios momentos con «Alguno» o «Todos»', () => {
@@ -284,7 +347,9 @@ describe('CS-10: varios momentos con «Alguno» o «Todos»', () => {
     await abrir();
 
     expect($('#filtro-momento-boton').textContent).toBe('Cualquiera');
-    expect($('#filtro-momento-boton').getAttribute('aria-labelledby')).toBe('etiqueta-momento filtro-momento-boton');
+    expect($('#filtro-momento-boton').getAttribute('aria-labelledby')).toBe(
+      'etiqueta-momento filtro-momento-boton',
+    );
     expect(botonModo('alguno').getAttribute('aria-pressed')).toBe('true');
     expect(peticionesDePlanes()).toEqual(['/api/experiencias?limite=12']);
   });
@@ -296,7 +361,9 @@ describe('CS-10: varios momentos con «Alguno» o «Todos»', () => {
     await terminar();
 
     expect($('#filtro-momento-boton').textContent).toBe('Noche, Verano');
-    expect(peticionesDePlanes().at(-1)).toBe('/api/experiencias?momento=Noche&momento=Verano&limite=12');
+    expect(peticionesDePlanes().at(-1)).toBe(
+      '/api/experiencias?momento=Noche&momento=Verano&limite=12',
+    );
     expect(window.location.search).toBe('?momento=Noche&momento=Verano');
   });
 
@@ -306,7 +373,9 @@ describe('CS-10: varios momentos con «Alguno» o «Todos»', () => {
     botonModo('todos').click();
     await terminar();
 
-    expect(peticionesDePlanes().at(-1)).toBe('/api/experiencias?momento=Noche&momento=Verano&modoMomento=todos&limite=12');
+    expect(peticionesDePlanes().at(-1)).toBe(
+      '/api/experiencias?momento=Noche&momento=Verano&modoMomento=todos&limite=12',
+    );
     const busqueda = window.location.search;
     expect(busqueda).toBe('?momento=Noche&momento=Verano&modoMomento=todos');
 
@@ -314,7 +383,9 @@ describe('CS-10: varios momentos con «Alguno» o «Todos»', () => {
 
     expect(momentosMarcados()).toEqual(['Noche', 'Verano']);
     expect(botonModo('todos').getAttribute('aria-pressed')).toBe('true');
-    expect(peticionesDePlanes()).toEqual(['/api/experiencias?momento=Noche&momento=Verano&modoMomento=todos&limite=12']);
+    expect(peticionesDePlanes()).toEqual([
+      '/api/experiencias?momento=Noche&momento=Verano&modoMomento=todos&limite=12',
+    ]);
   });
 
   test('«Quitar selección» desmarca todo y vuelve a pedir sin momentos', async () => {

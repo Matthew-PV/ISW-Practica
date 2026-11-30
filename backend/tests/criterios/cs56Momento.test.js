@@ -17,7 +17,13 @@ let usuario;
 let guardadas;
 
 beforeAll(async () => {
-  usuario = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', passwordHash: await bcrypt.hash('secreta123', 4), foto: null };
+  usuario = {
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
+    passwordHash: await bcrypt.hash('secreta123', 4),
+    foto: null,
+  };
 });
 
 beforeEach(() => {
@@ -31,8 +37,15 @@ beforeEach(() => {
     guardadas.push(experiencia);
     return experiencia;
   });
-  experienciaRepository.buscarPorId.mockImplementation(async (id) => guardadas.find((e) => e.id === id) ?? null);
-  experienciaRepository.actualizar.mockImplementation(async (id, cambios) => Object.assign(guardadas.find((e) => e.id === id), cambios));
+  experienciaRepository.buscarPorId.mockImplementation(
+    async (id) => guardadas.find((e) => e.id === id) ?? null,
+  );
+  experienciaRepository.actualizar.mockImplementation(async (id, cambios) =>
+    Object.assign(
+      guardadas.find((e) => e.id === id),
+      cambios,
+    ),
+  );
 });
 
 async function agenteConSesion() {
@@ -43,7 +56,9 @@ async function agenteConSesion() {
 
 test('varios valores de la lista se guardan y aparecen al consultar la experiencia', async () => {
   const agente = await agenteConSesion();
-  const creada = await agente.post('/api/experiencias').send({ ...DATOS, momentos: ['Atardecer', 'Verano'] });
+  const creada = await agente
+    .post('/api/experiencias')
+    .send({ ...DATOS, momentos: ['Atardecer', 'Verano'] });
   expect(creada.status).toBe(201);
 
   const res = await agente.get(`/api/experiencias/${creada.body.id}`);
@@ -55,27 +70,37 @@ test('sin momentos el plan queda «Sin indicar» (lista vacía)', async () => {
   const agente = await agenteConSesion();
   const creada = await agente.post('/api/experiencias').send(DATOS);
   expect(creada.status).toBe(201);
-  expect(experienciaRepository.crear).toHaveBeenCalledWith(expect.objectContaining({ momentos: [] }));
+  expect(experienciaRepository.crear).toHaveBeenCalledWith(
+    expect.objectContaining({ momentos: [] }),
+  );
 });
 
 test('al editar, la lista enviada sustituye a la anterior', async () => {
   const agente = await agenteConSesion();
   const creada = await agente.post('/api/experiencias').send({ ...DATOS, momentos: ['Atardecer'] });
-  const editada = await agente.patch(`/api/experiencias/${creada.body.id}`).send({ momentos: ['Noche', 'Invierno'] });
+  const editada = await agente
+    .patch(`/api/experiencias/${creada.body.id}`)
+    .send({ momentos: ['Noche', 'Invierno'] });
   expect(editada.status).toBe(200);
   expect(guardadas[0].momentos).toEqual(['Noche', 'Invierno']);
 });
 
 test('un valor fuera de la lista o repetido no se acepta al crear ni al editar', async () => {
   const agente = await agenteConSesion();
-  const rechazada = await agente.post('/api/experiencias').send({ ...DATOS, momentos: ['Atardecer', 'En invierno'] });
+  const rechazada = await agente
+    .post('/api/experiencias')
+    .send({ ...DATOS, momentos: ['Atardecer', 'En invierno'] });
   expect(rechazada.status).toBe(400);
-  const repetida = await agente.post('/api/experiencias').send({ ...DATOS, momentos: ['Noche', 'Noche'] });
+  const repetida = await agente
+    .post('/api/experiencias')
+    .send({ ...DATOS, momentos: ['Noche', 'Noche'] });
   expect(repetida.status).toBe(400);
   expect(experienciaRepository.crear).not.toHaveBeenCalled();
 
   const creada = await agente.post('/api/experiencias').send({ ...DATOS, momentos: ['Atardecer'] });
-  const editada = await agente.patch(`/api/experiencias/${creada.body.id}`).send({ momentos: ['En invierno'] });
+  const editada = await agente
+    .patch(`/api/experiencias/${creada.body.id}`)
+    .send({ momentos: ['En invierno'] });
   expect(editada.status).toBe(400);
   expect(guardadas[0].momentos).toEqual(['Atardecer']);
 });

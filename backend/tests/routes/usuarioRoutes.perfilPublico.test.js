@@ -1,5 +1,8 @@
 // CS-62, objetivo 3: ruta GET /api/usuarios/:nombreUsuario (perfil público de otro usuario).
-jest.mock('../../src/services/usuarioService', () => ({ obtenerPerfilPublico: jest.fn(), buscarUsuarios: jest.fn() }));
+jest.mock('../../src/services/usuarioService', () => ({
+  obtenerPerfilPublico: jest.fn(),
+  buscarUsuarios: jest.fn(),
+}));
 jest.mock('../../src/repositories/usuarioRepository');
 
 const request = require('supertest');
@@ -11,8 +14,13 @@ const { crearError } = require('../../src/errores');
 
 const USUARIO = { id: 1, email: 'luis@ejemplo.com' };
 const PERFIL_ANA = {
-  id: 2, nombreUsuario: 'ana', foto: '/img/foto-por-defecto.svg', ciudad: 'Madrid',
-  amigos: 3, seguidores: 5, relacion: { amistad: 'ninguna', siguiendo: false },
+  id: 2,
+  nombreUsuario: 'ana',
+  foto: '/img/foto-por-defecto.svg',
+  ciudad: 'Madrid',
+  amigos: 3,
+  seguidores: 5,
+  relacion: { amistad: 'ninguna', siguiendo: false },
 };
 
 beforeAll(async () => {

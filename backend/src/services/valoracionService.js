@@ -51,7 +51,10 @@ async function valorarExperiencia(usuarioId, experienciaId, datos) {
   // Number.isInteger descarta el texto "4", los decimales y la ausencia de valor
   const puntuacion = datos?.puntuacion;
   if (!Number.isInteger(puntuacion) || puntuacion < PUNTUACION_MIN || puntuacion > PUNTUACION_MAX) {
-    throw crearError(`La puntuación debe ser un número entero del ${PUNTUACION_MIN} al ${PUNTUACION_MAX}`, 400);
+    throw crearError(
+      `La puntuación debe ser un número entero del ${PUNTUACION_MIN} al ${PUNTUACION_MAX}`,
+      400,
+    );
   }
   const comentario = leerComentario(datos?.comentario);
 
@@ -80,7 +83,10 @@ async function listarPagina(usuarioId, experienciaId, paginacion, consultar) {
   await experienciaService.obtenerExperiencia(usuarioId, experienciaId);
   const { elementos, siguiente } = cortarPagina(await consultar(despuesDe, limite + 1), limite);
   return {
-    valoraciones: elementos.map((valoracion) => ({ ...valoracion, usuario: conFotoPorDefecto(valoracion.usuario) })),
+    valoraciones: elementos.map((valoracion) => ({
+      ...valoracion,
+      usuario: conFotoPorDefecto(valoracion.usuario),
+    })),
     siguiente,
   };
 }
@@ -90,15 +96,17 @@ async function listarPagina(usuarioId, experienciaId, paginacion, consultar) {
 // - `paginacion`: { despuesDe, limite } de la URL (ver services/shared/paginacion.js).
 // Errores: 400 si la paginación no es válida y 404 «Contenido no disponible».
 async function listarValoraciones(usuarioId, experienciaId, paginacion) {
-  return listarPagina(usuarioId, experienciaId, paginacion,
-    (despuesDe, cantidad) => valoracionRepository.listar(experienciaId, despuesDe, cantidad));
+  return listarPagina(usuarioId, experienciaId, paginacion, (despuesDe, cantidad) =>
+    valoracionRepository.listar(experienciaId, despuesDe, cantidad),
+  );
 }
 
 // CS-48: igual que listarValoraciones, pero solo las de amigos del usuario de la sesión (con la
 // amistad aceptada) y de quienes lo siguen.
 async function listarValoracionesRelacionadas(usuarioId, experienciaId, paginacion) {
-  return listarPagina(usuarioId, experienciaId, paginacion,
-    (despuesDe, cantidad) => valoracionRepository.listarDeRelacionados(experienciaId, usuarioId, despuesDe, cantidad));
+  return listarPagina(usuarioId, experienciaId, paginacion, (despuesDe, cantidad) =>
+    valoracionRepository.listarDeRelacionados(experienciaId, usuarioId, despuesDe, cantidad),
+  );
 }
 
 // CS-14: resumen de las valoraciones de la experiencia:

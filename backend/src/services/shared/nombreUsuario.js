@@ -18,7 +18,10 @@ const NOMBRE_USUARIO = /^[\p{L}\p{N}_.-]{3,30}$/u;
 function validarNombreUsuario(valor) {
   const nombre = typeof valor === 'string' ? valor.normalize('NFC') : null;
   if (nombre === null || !NOMBRE_USUARIO.test(nombre)) {
-    throw crearError('El nombre de usuario debe tener de 3 a 30 caracteres: letras, números, _ . o -', 400);
+    throw crearError(
+      'El nombre de usuario debe tener de 3 a 30 caracteres: letras, números, _ . o -',
+      400,
+    );
   }
   return nombre;
 }

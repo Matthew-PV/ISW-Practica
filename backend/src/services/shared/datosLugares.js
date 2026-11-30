@@ -57,10 +57,20 @@ function leerListaLugares(valor) {
     }
     identificadores.add(lugar.proveedorId);
 
-    if (typeof lugar.lat !== 'number' || !Number.isFinite(lugar.lat) || lugar.lat < -90 || lugar.lat > 90) {
+    if (
+      typeof lugar.lat !== 'number' ||
+      !Number.isFinite(lugar.lat) ||
+      lugar.lat < -90 ||
+      lugar.lat > 90
+    ) {
       throw crearError('La latitud del lugar no es válida', 400);
     }
-    if (typeof lugar.lon !== 'number' || !Number.isFinite(lugar.lon) || lugar.lon < -180 || lugar.lon > 180) {
+    if (
+      typeof lugar.lon !== 'number' ||
+      !Number.isFinite(lugar.lon) ||
+      lugar.lon < -180 ||
+      lugar.lon > 180
+    ) {
       throw crearError('La longitud del lugar no es válida', 400);
     }
 
