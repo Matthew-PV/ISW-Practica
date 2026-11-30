@@ -188,7 +188,7 @@ Todas exigen sesión y trabajan sobre el usuario de la sesión.
 
 ## Experiencias (`experienciaRoutes.js` → `experienciaService`)
 
-Una experiencia es `{ id, titulo, descripcion, ciudadId, ciudad: { id, nombre, pais, codigoPais }, tipo, momentoAdecuado, duracionMinutos, tarifa, visibilidad, autorId }`. `duracionMinutos` (entero positivo) y `tarifa` (texto decimal en euros, p. ej. `"12.50"`) pueden ser `null`; `tipo` (la categoría) y `momentoAdecuado` pueden ser `null` o uno de los valores de `GET /api/experiencias/opciones`; `visibilidad` es `PRIVADA`, `AMIGOS` o `PUBLICA`.
+Una experiencia es `{ id, titulo, descripcion, ciudadId, ciudad: { id, nombre, pais, codigoPais }, tipo, momentos, duracionMinutos, tarifa, visibilidad, autorId }`. `duracionMinutos` (entero positivo) y `tarifa` (texto decimal en euros, p. ej. `"12.50"`) pueden ser `null`; `tipo` (la categoría) puede ser `null` o uno de los valores de `GET /api/experiencias/opciones`; `momentos` es una lista, en el orden en que se guardaron, de valores distintos de esos mismos momentos (`[]` = sin indicar); `visibilidad` es `PRIVADA`, `AMIGOS` o `PUBLICA`.
 
 ### `GET /api/experiencias/opciones`
 
@@ -201,9 +201,9 @@ Una experiencia es `{ id, titulo, descripcion, ciudadId, ciudad: { id, nombre, p
 
 `experienciaService.buscar` · Páginas: sí, 10 por defecto.
 
-* **Parámetros:** todos opcionales; vacío equivale a no enviarlo. `texto` (en el título o la descripción, como mucho 191 caracteres), `ciudadId`, `categoria` y `momento` (valores de `GET /api/experiencias/opciones`), `amigos=true` (solo de amigos con la amistad aceptada) `minimo` (media de valoraciones mínima, entero del 1 al 5; sin valoraciones no la alcanza), `tarifaMax` (euros, importe no negativo con hasta dos decimales) y `duracionMax` (minutos, entero positivo). Los dos últimos incluyen el límite y dejan fuera los planes sin ese dato.
+* **Parámetros:** todos opcionales; vacío equivale a no enviarlo. `texto` (en el título o la descripción, como mucho 191 caracteres), `ciudadId`, `categoria` y `momento` (valores de `GET /api/experiencias/opciones`; `momento` se puede repetir, `?momento=Noche&momento=Verano`), `modoMomento` (`alguno`, por defecto: planes con cualquiera de esos momentos; `todos`: planes con todos ellos), `amigos=true` (solo de amigos con la amistad aceptada) `minimo` (media de valoraciones mínima, entero del 1 al 5; sin valoraciones no la alcanza), `tarifaMax` (euros, importe no negativo con hasta dos decimales) y `duracionMax` (minutos, entero positivo). Los dos últimos incluyen el límite y dejan fuera los planes sin ese dato.
 * **Responde:** 200 `{ experiencias, siguiente }`, de la más reciente a la más antigua, cada una con su ciudad y `autor: { id, nombreUsuario, foto }`. Solo las que puede ver el usuario de la sesión: las públicas, las suyas y las «solo amigos» de quienes son sus amigos.
-* **Errores 400:** «El texto de búsqueda no puede superar los 191 caracteres», «El texto de búsqueda debe ser un texto», «El identificador de la ciudad no es válido», «La categoría debe ser una de: ...», «El momento adecuado debe ser una de: ...», «El filtro de amigos debe ser true o false», «La valoración mínima debe ser un número entero del 1 al 5», «La tarifa debe ser un importe válido», «La tarifa debe ser un importe no negativo con hasta dos decimales», «La duración máxima debe ser un número entero positivo de minutos».
+* **Errores 400:** «El texto de búsqueda no puede superar los 191 caracteres», «El texto de búsqueda debe ser un texto», «El identificador de la ciudad no es válido», «La categoría debe ser una de: ...», «El momento adecuado debe ser una de: ...», «El modo de los momentos debe ser alguno o todos», «El filtro de amigos debe ser true o false», «La valoración mínima debe ser un número entero del 1 al 5», «La tarifa debe ser un importe válido», «La tarifa debe ser un importe no negativo con hasta dos decimales», «La duración máxima debe ser un número entero positivo de minutos».
 * **Notas:** con `autor` en la URL responde el listado de CS-44 y se ignoran los filtros.
 
 ### `GET /api/experiencias?autor=`
@@ -225,14 +225,14 @@ Una experiencia es `{ id, titulo, descripcion, ciudadId, ciudad: { id, nombre, p
 
 `experienciaService.crearExperiencia`.
 
-* **Cuerpo:** `{ titulo, descripcion, ciudadId, tipo?, momentoAdecuado?, duracionMinutos?, tarifa?, visibilidad?, lugares? }`. `ciudadId` debe ser un número, no un texto; `duracionMinutos` es un entero positivo y `tarifa` un importe no negativo con hasta dos decimales (número o texto, admite coma), vacío = sin especificar; `visibilidad` es PUBLICA si no llega (al editar, `null` da 400). En creación, omitir `lugares` o enviar `[]` crea el plan sin lugares. Otros campos, como `autorId`, se ignoran.
+* **Cuerpo:** `{ titulo, descripcion, ciudadId, tipo?, momentos?, duracionMinutos?, tarifa?, visibilidad?, lugares? }`. `ciudadId` debe ser un número, no un texto; `momentos` es una lista de momentos sin repetir (omitirla o `null` al crear = `[]`; al editar, la lista enviada sustituye a la anterior); `duracionMinutos` es un entero positivo y `tarifa` un importe no negativo con hasta dos decimales (número o texto, admite coma), vacío = sin especificar; `visibilidad` es PUBLICA si no llega (al editar, `null` da 400). En creación, omitir `lugares` o enviar `[]` crea el plan sin lugares. Otros campos, como `autorId`, se ignoran.
 * **Lugares:** como máximo 20 objetos `{ proveedorId, nombre, tipo, direccion, lat, lon, imagen?, web?, nota? }`. Nombre, tipo, dirección, coordenadas e identificador son obligatorios; `lat` y `lon` deben estar en sus rangos geográficos; imagen, web y nota son opcionales. La nota admite hasta 300 caracteres. Imagen y web, si llegan, deben ser URLs HTTP(S). No se repiten identificadores. El servidor verifica las fichas externas nuevas con Nominatim y su municipio; los IDs demo se verifican contra el catálogo de compatibilidad. Guarda las fichas obtenidas por el servidor, no los campos modificables del navegador. La operación completa es atómica.
 * **Responde:** 201 con la experiencia creada, su ciudad y los lugares en orden. El autor es el usuario de la sesión.
 * **Errores 400:**
   * «Los datos del plan deben ser un objeto».
   * «El título es obligatorio», «La descripción es obligatoria», «... debe ser un texto».
   * «El título no puede superar los 191 caracteres».
-  * «La categoría debe ser una de: ...», «El momento adecuado debe ser una de: ...» (se comparan tal cual, con mayúsculas y tildes).
+  * «La categoría debe ser una de: ...», «El momento adecuado debe ser una de: ...» (se comparan tal cual, con mayúsculas y tildes), «Los momentos adecuados deben ser una lista», «Los momentos adecuados no pueden repetirse».
   * «La descripción es demasiado larga (máximo 65535 bytes en UTF-8)».
   * «La visibilidad debe ser una de: PRIVADA, AMIGOS o PUBLICA».
   * «Debes indicar una ciudad con un identificador entero positivo válido», «La ciudad seleccionada no existe», «La ciudad seleccionada ya no está disponible».

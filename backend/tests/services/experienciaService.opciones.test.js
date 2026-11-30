@@ -37,22 +37,22 @@ describe('CS-55: categoría', () => {
 });
 
 describe('CS-56: momento adecuado', () => {
-  test.each(['Atardecer', 'Fin de semana', 'Invierno'])('acepta el momento permitido %s', async (momentoAdecuado) => {
-    await expect(validarCreacion({ ...VALIDA, momentoAdecuado })).resolves.toMatchObject({ momentoAdecuado });
+  test.each(['Atardecer', 'Fin de semana', 'Invierno'])('acepta el momento permitido %s', async (momento) => {
+    await expect(validarCreacion({ ...VALIDA, momentos: [momento] })).resolves.toMatchObject({ momentos: [momento] });
   });
 
-  test.each(['En invierno', 'Cuando quieras'])('rechaza %p, que no está en la lista', async (momentoAdecuado) => {
-    await expect(validarCreacion({ ...VALIDA, momentoAdecuado })).rejects.toMatchObject({
+  test.each(['En invierno', 'Cuando quieras'])('rechaza %p, que no está en la lista', async (momento) => {
+    await expect(validarCreacion({ ...VALIDA, momentos: [momento] })).rejects.toMatchObject({
       status: 400, message: expect.stringMatching(/momento/i),
     });
   });
 
   test('al editar también se rechaza un momento fuera de la lista', async () => {
-    await expect(validarEdicion({ momentoAdecuado: 'Tarde' })).rejects.toMatchObject({ status: 400 });
+    await expect(validarEdicion({ momentos: ['Tarde'] })).rejects.toMatchObject({ status: 400 });
   });
 });
 
 test('categoría y momento siguen siendo opcionales', async () => {
-  await expect(validarCreacion({ ...VALIDA, tipo: '', momentoAdecuado: null }))
-    .resolves.toMatchObject({ tipo: null, momentoAdecuado: null });
+  await expect(validarCreacion({ ...VALIDA, tipo: '', momentos: null }))
+    .resolves.toMatchObject({ tipo: null, momentos: [] });
 });

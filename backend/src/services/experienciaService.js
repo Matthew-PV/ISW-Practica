@@ -161,10 +161,28 @@ function leerSoloAmigos(valor) {
   throw crearError('El filtro de amigos debe ser true o false', 400);
 }
 
+// CS-56: momentos del filtro de búsqueda. `momento` llega como texto o, repetido en la URL, como
+// lista; los vacíos no filtran y los repetidos cuentan una vez. Sin ninguno, lista vacía.
+function leerFiltroMomentos(valor) {
+  const valores = valor === undefined ? [] : [valor].flat();
+  const momentos = valores
+    .map((momento) => leerOpcion(momento, 'El momento adecuado', MOMENTOS_VALIDOS))
+    .filter((momento) => momento !== null);
+  return [...new Set(momentos)];
+}
+
+// CS-56: con varios momentos, «alguno» (por defecto) busca planes con cualquiera de ellos y «todos»,
+// planes que los tengan todos.
+function leerModoMomento(valor) {
+  if (valor === undefined || valor === '') return 'alguno';
+  if (valor === 'alguno' || valor === 'todos') return valor;
+  throw crearError('El modo de los momentos debe ser alguno o todos', 400);
+}
+
 // CS-10: busca entre las experiencias que puede ver el usuario de la sesión (las públicas, las
 // suyas y las «solo amigos» de sus amigos), de la más reciente a la más antigua y por páginas.
-// - `consulta`: la query de la URL { texto, ciudadId, categoria, momento, amigos, minimo,
-//   tarifaMax, duracionMax, despuesDe, limite }; todos opcionales. Un filtro vacío no filtra.
+// - `consulta`: la query de la URL { texto, ciudadId, categoria, momento, modoMomento, amigos,
+//   minimo, tarifaMax, duracionMax, despuesDe, limite }; todos opcionales. Un filtro vacío no filtra.
 // Devuelve { experiencias, siguiente }, cada una con su ciudad y su autor. Error 400 si algún
 // filtro o la paginación no son válidos, antes de consultar la base de datos.
 async function buscar(usuarioId, consulta) {
@@ -173,7 +191,8 @@ async function buscar(usuarioId, consulta) {
     texto: leerTextoCorto(consulta.texto, 'El texto de búsqueda', false),
     ciudadId: leerFiltroEntero(consulta.ciudadId, (id) => id > 0 && id <= ID_MAX, 'El identificador de la ciudad no es válido'),
     categoria: leerOpcion(consulta.categoria, 'La categoría', CATEGORIAS),
-    momento: leerOpcion(consulta.momento, 'El momento adecuado', MOMENTOS_VALIDOS),
+    momentos: leerFiltroMomentos(consulta.momento),
+    modoMomento: leerModoMomento(consulta.modoMomento),
     soloAmigos: leerSoloAmigos(consulta.amigos),
     minimo: leerFiltroEntero(consulta.minimo, (n) => n >= 1 && n <= 5, 'La valoración mínima debe ser un número entero del 1 al 5'),
     tarifaMax: leerTarifa(consulta.tarifaMax),

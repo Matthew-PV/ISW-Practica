@@ -75,11 +75,11 @@ test('datos válidos: crea y devuelve 201 con una única ciudad y el autor de la
   const res = await agente.post('/api/experiencias').send(DATOS);
   expect(res.status).toBe(201);
   expect(res.body).toEqual({
-    id: 10, ...DATOS, tipo: null, momentoAdecuado: null, visibilidad: 'PUBLICA', autorId: 1, ciudad: CIUDAD,
+    id: 10, ...DATOS, tipo: null, momentos: [], visibilidad: 'PUBLICA', autorId: 1, ciudad: CIUDAD,
   });
   expect(experienciaRepository.crear).toHaveBeenCalledTimes(1);
   expect(experienciaRepository.crear).toHaveBeenCalledWith({
-    ...DATOS, tipo: null, momentoAdecuado: null, visibilidad: 'PUBLICA', autorId: 1,
+    ...DATOS, tipo: null, momentos: [], visibilidad: 'PUBLICA', autorId: 1,
   });
 });
 
@@ -103,7 +103,7 @@ test('al crear toma la ficha del catálogo del servidor, no los datos de lugar e
   expect(experienciaRepository.crear).toHaveBeenCalledWith(expect.objectContaining({
     ...DATOS,
     tipo: null,
-    momentoAdecuado: null,
+    momentos: [],
     visibilidad: 'PUBLICA',
     autorId: 1,
     lugares: [{ ...PLAZA_MAYOR, nota: 'Encuentro aquí' }],
@@ -165,12 +165,12 @@ test('CS-50: si el proveedor falla, no guarda ni el plan ni sus lugares', async 
 test('normaliza textos y no permite elegir otro autor ni identificador', async () => {
   const agente = await agenteConSesion();
   const res = await agente.post('/api/experiencias').send({
-    ...DATOS, titulo: '  Cafe\u0301  ', tipo: ' Cultura ', momentoAdecuado: ' Por la tarde ',
+    ...DATOS, titulo: '  Cafe\u0301  ', tipo: ' Cultura ', momentos: [' Por la tarde '],
     autorId: 999, id: 999, ciudad: { id: 2 },
   });
   expect(res.status).toBe(201);
   expect(experienciaRepository.crear).toHaveBeenCalledWith({
-    ...DATOS, titulo: 'Café', tipo: 'Cultura', momentoAdecuado: 'Por la tarde', visibilidad: 'PUBLICA', autorId: 1,
+    ...DATOS, titulo: 'Café', tipo: 'Cultura', momentos: ['Por la tarde'], visibilidad: 'PUBLICA', autorId: 1,
   });
 });
 

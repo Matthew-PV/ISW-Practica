@@ -20,7 +20,7 @@ const datosValidos = {
   descripcion: 'Una ruta tranquila por las calles históricas.',
   ciudadId: CIUDAD_ID,
   tipo: 'Cultura',
-  momentoAdecuado: 'Primavera',
+  momentos: ['Primavera'],
 };
 
 beforeEach(() => {

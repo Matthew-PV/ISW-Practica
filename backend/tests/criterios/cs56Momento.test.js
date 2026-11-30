@@ -1,5 +1,5 @@
-// CS-56, criterio por HTTP: un momento recomendado de la lista se guarda y se ve en la experiencia;
-// uno fuera de la lista se rechaza. Los repositorios se simulan en memoria.
+// CS-56, criterio por HTTP: un plan guarda varios momentos de la lista y se ven en la experiencia;
+// uno fuera de la lista o repetido se rechaza. Los repositorios se simulan en memoria.
 jest.mock('../../src/repositories/usuarioRepository');
 jest.mock('../../src/repositories/ciudadRepository');
 jest.mock('../../src/repositories/experienciaRepository');
@@ -41,23 +41,41 @@ async function agenteConSesion() {
   return agente;
 }
 
-test('un valor de la lista se guarda y aparece al consultar la experiencia', async () => {
+test('varios valores de la lista se guardan y aparecen al consultar la experiencia', async () => {
   const agente = await agenteConSesion();
-  const creada = await agente.post('/api/experiencias').send({ ...DATOS, momentoAdecuado: 'Atardecer' });
+  const creada = await agente.post('/api/experiencias').send({ ...DATOS, momentos: ['Atardecer', 'Verano'] });
   expect(creada.status).toBe(201);
 
   const res = await agente.get(`/api/experiencias/${creada.body.id}`);
-  expect(res.body.momentoAdecuado).toBe('Atardecer');
+  expect(res.body.momentos).toEqual(['Atardecer', 'Verano']);
+  expect(res.body).not.toHaveProperty('momentoAdecuado');
 });
 
-test('un valor fuera de la lista no se acepta al crear ni al editar', async () => {
+test('sin momentos el plan queda «Sin indicar» (lista vacía)', async () => {
   const agente = await agenteConSesion();
-  const rechazada = await agente.post('/api/experiencias').send({ ...DATOS, momentoAdecuado: 'En invierno' });
+  const creada = await agente.post('/api/experiencias').send(DATOS);
+  expect(creada.status).toBe(201);
+  expect(experienciaRepository.crear).toHaveBeenCalledWith(expect.objectContaining({ momentos: [] }));
+});
+
+test('al editar, la lista enviada sustituye a la anterior', async () => {
+  const agente = await agenteConSesion();
+  const creada = await agente.post('/api/experiencias').send({ ...DATOS, momentos: ['Atardecer'] });
+  const editada = await agente.patch(`/api/experiencias/${creada.body.id}`).send({ momentos: ['Noche', 'Invierno'] });
+  expect(editada.status).toBe(200);
+  expect(guardadas[0].momentos).toEqual(['Noche', 'Invierno']);
+});
+
+test('un valor fuera de la lista o repetido no se acepta al crear ni al editar', async () => {
+  const agente = await agenteConSesion();
+  const rechazada = await agente.post('/api/experiencias').send({ ...DATOS, momentos: ['Atardecer', 'En invierno'] });
   expect(rechazada.status).toBe(400);
+  const repetida = await agente.post('/api/experiencias').send({ ...DATOS, momentos: ['Noche', 'Noche'] });
+  expect(repetida.status).toBe(400);
   expect(experienciaRepository.crear).not.toHaveBeenCalled();
 
-  const creada = await agente.post('/api/experiencias').send({ ...DATOS, momentoAdecuado: 'Atardecer' });
-  const editada = await agente.patch(`/api/experiencias/${creada.body.id}`).send({ momentoAdecuado: 'En invierno' });
+  const creada = await agente.post('/api/experiencias').send({ ...DATOS, momentos: ['Atardecer'] });
+  const editada = await agente.patch(`/api/experiencias/${creada.body.id}`).send({ momentos: ['En invierno'] });
   expect(editada.status).toBe(400);
-  expect(guardadas[0].momentoAdecuado).toBe('Atardecer');
+  expect(guardadas[0].momentos).toEqual(['Atardecer']);
 });

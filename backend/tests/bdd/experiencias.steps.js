@@ -605,7 +605,7 @@ When(
       .post('/api/experiencias')
       .send(datosExperiencia(this, {
         tipo: this.expCategoriaElegida,
-        momentoAdecuado: momento,
+        momentos: [momento],
       }));
 
     if (this.expRespuesta.status === 201) {
@@ -619,6 +619,7 @@ Then(
   async function () {
     const guardada = await prisma.experiencia.findUnique({
       where: { id: this.expExperiencia.id },
+      include: { momentos: true },
     });
 
     assert.equal(
@@ -626,9 +627,9 @@ Then(
       this.expCategoriaElegida
     );
 
-    assert.equal(
-      guardada.momentoAdecuado,
-      this.expMomentoElegido
+    assert.deepEqual(
+      guardada.momentos.map((fila) => fila.momento),
+      [this.expMomentoElegido]
     );
   }
 );

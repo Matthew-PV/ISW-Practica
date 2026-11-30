@@ -204,7 +204,7 @@ flowchart LR
 
 `valoracionService` usa `experienciaService.obtenerExperiencia` para comprobar que la experiencia existe y se puede ver: la regla de acceso de CS-30 está en un solo sitio. Todos los repositorios de MySQL usan `repositories/shared/prisma.js`; `fotoRepository` habla con Cloudinary y `emailRepository` con el servidor de correo.
 
-En CS-50, `nominatimRepository` consulta y adapta el proveedor externo, con cola y caché por proceso; `lugarService` coordina la verificación de fichas nuevas y la reutilización de las guardadas. `lugarRepository` conserva acceso a `backend/data/lugares-madrid.json` para IDs demo y semillas. `experienciaRepository` persiste fichas, notas y orden de manera transaccional. `LugarExperiencia` pertenece a `Experiencia` y se elimina con ella. El endpoint configurable está en `backend/.env.example`; el uso del servicio público requiere un único backend para respetar el límite conjunto de peticiones.
+En CS-50, `nominatimRepository` consulta y adapta el proveedor externo, con cola y caché por proceso; `lugarService` coordina la verificación de fichas nuevas y la reutilización de las guardadas. `lugarRepository` conserva acceso a `backend/data/lugares-madrid.json` para IDs demo y semillas. `experienciaRepository` persiste fichas, notas y orden de manera transaccional. `LugarExperiencia` pertenece a `Experiencia` y se elimina con ella. En CS-56, `MomentoExperiencia` guarda los momentos adecuados de cada experiencia, una fila por momento y sin repetir; también se elimina con ella, y la búsqueda filtra por «alguno» o «todos» sobre esa tabla. El endpoint configurable está en `backend/.env.example`; el uso del servicio público requiere un único backend para respetar el límite conjunto de peticiones.
 
 
 

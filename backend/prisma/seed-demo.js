@@ -200,11 +200,15 @@ async function main() {
 
   const experiencia = {};
   const experienciaPorClave = {};
-  for (const [autor, codigoPais, ciudadNombre, titulo, descripcion, tipo, momentoAdecuado, visibilidad, clave] of EXPERIENCIAS) {
+  for (const [autor, codigoPais, ciudadNombre, titulo, descripcion, tipo, momento, visibilidad, clave] of EXPERIENCIAS) {
     const ciudad = await prisma.ciudad.findFirst({ where: { codigoPais, nombre: ciudadNombre } });
     if (!ciudad) throw new Error(`La ciudad ${ciudadNombre} (${codigoPais}) no está en el catálogo: ejecuta antes db:seed.`);
     experiencia[titulo] = await prisma.experiencia.create({
-      data: { titulo, descripcion, tipo, momentoAdecuado, visibilidad, ciudadId: ciudad.id, autorId: usuario[autor].id },
+      data: {
+        titulo, descripcion, tipo, visibilidad, ciudadId: ciudad.id, autorId: usuario[autor].id,
+        // CS-56: un plan puede tener varios momentos; en la demo cada uno trae como mucho uno.
+        momentos: { create: momento ? [{ momento }] : [] },
+      },
     });
     if (clave) experienciaPorClave[clave] = experiencia[titulo];
   }

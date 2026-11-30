@@ -6,7 +6,7 @@ const experienciaRepository = require('../../src/repositories/experienciaReposit
 const { buscar } = require('../../src/services/experienciaService');
 const { FOTO_POR_DEFECTO } = require('../../src/services/shared/fotoPorDefecto');
 
-const SIN_FILTROS = { texto: null, ciudadId: null, categoria: null, momento: null, soloAmigos: false, minimo: null, tarifaMax: null, duracionMax: null };
+const SIN_FILTROS = { texto: null, ciudadId: null, categoria: null, momentos: [], modoMomento: 'alguno', soloAmigos: false, minimo: null, tarifaMax: null, duracionMax: null };
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -26,15 +26,27 @@ test('pasa al repositorio los filtros ya leídos y el cursor', async () => {
   });
 
   expect(experienciaRepository.buscar).toHaveBeenCalledWith(1, {
-    texto: 'tapas', ciudadId: 3, categoria: 'Gastronomía', momento: 'Atardecer', soloAmigos: true, minimo: 4,
+    texto: 'tapas', ciudadId: 3, categoria: 'Gastronomía', momentos: ['Atardecer'], modoMomento: 'alguno', soloAmigos: true, minimo: 4,
     tarifaMax: '20', duracionMax: 120,
   }, 30, 6);
 });
 
 test('los filtros vacíos (un formulario sin rellenar) no filtran', async () => {
-  await buscar(1, { texto: '  ', ciudadId: '', categoria: '', momento: '', amigos: 'false', minimo: '', tarifaMax: '', duracionMax: '' });
+  await buscar(1, { texto: '  ', ciudadId: '', categoria: '', momento: '', modoMomento: '', amigos: 'false', minimo: '', tarifaMax: '', duracionMax: '' });
 
   expect(experienciaRepository.buscar).toHaveBeenCalledWith(1, SIN_FILTROS, null, 11);
+});
+
+test('CS-56: varios momentos repetidos en la URL y el modo «todos» llegan como lista', async () => {
+  await buscar(1, { momento: ['Atardecer', 'Verano'], modoMomento: 'todos' });
+
+  expect(experienciaRepository.buscar).toHaveBeenCalledWith(1, { ...SIN_FILTROS, momentos: ['Atardecer', 'Verano'], modoMomento: 'todos' }, null, 11);
+});
+
+test('CS-56: un momento repetido en la URL cuenta una sola vez', async () => {
+  await buscar(1, { momento: ['Noche', 'Noche'] });
+
+  expect(experienciaRepository.buscar).toHaveBeenCalledWith(1, { ...SIN_FILTROS, momentos: ['Noche'] }, null, 11);
 });
 
 test('un presupuesto de 0 euros filtra: busca solo planes gratuitos', async () => {
@@ -62,6 +74,8 @@ test('devuelve la página, el cursor de la siguiente y la foto por defecto del a
 test.each([
   ['una categoría fuera de la lista', { categoria: 'Compras' }],
   ['un momento fuera de la lista', { momento: 'En invierno' }],
+  ['un momento fuera de la lista junto a uno válido', { momento: ['Noche', 'En invierno'] }],
+  ['un modo de momentos desconocido', { modoMomento: 'cualquiera' }],
   ['una ciudad que no es un id', { ciudadId: 'madrid' }],
   ['una valoración mínima fuera de 1 a 5', { minimo: '6' }],
   ['una valoración mínima con decimales', { minimo: '3.5' }],

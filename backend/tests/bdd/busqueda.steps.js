@@ -115,7 +115,7 @@ async function crearExperiencia(mundo, autor, opciones = {}) {
       descripcion: opciones.descripcion ?? 'Experiencia de prueba BDD',
       ciudadId: opciones.ciudadId ?? mundo.busqMadrid.id,
       tipo: opciones.tipo ?? null,
-      momentoAdecuado: opciones.momentoAdecuado ?? null,
+      momentos: { create: (opciones.momentos ?? []).map((momento) => ({ momento })) },
       visibilidad: opciones.visibilidad ?? 'PUBLICA',
       autorId: autor.id,
     },

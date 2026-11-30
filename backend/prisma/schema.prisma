@@ -55,29 +55,41 @@ enum Visibilidad {
 
 // Cada experiencia pertenece obligatoriamente a una única ciudad existente.
 model Experiencia {
-  id              Int          @id @default(autoincrement())
-  titulo          String
-  descripcion     String       @db.Text
-  ciudadId        Int
-  ciudad          Ciudad       @relation(fields: [ciudadId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  tipo            String?
-  momentoAdecuado String?
+  id          Int     @id @default(autoincrement())
+  titulo      String
+  descripcion String  @db.Text
+  ciudadId    Int
+  ciudad      Ciudad  @relation(fields: [ciudadId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  tipo        String?
 
   // CS-53: duración en minutos y tarifa en euros.
-duracionMinutos Int?
-tarifa          Decimal? @db.Decimal(10, 2)
+  duracionMinutos Int?
+  tarifa          Decimal? @db.Decimal(10, 2)
 
   // Pública por defecto: las experiencias anteriores y las creadas sin elegirla siguen visibles.
-  visibilidad     Visibilidad  @default(PUBLICA)
+  visibilidad  Visibilidad          @default(PUBLICA)
   // Solo nullable para conservar experiencias anteriores sin autor conocido.
   // La creación desde la aplicación siempre exige el usuario de la sesión.
-  autorId         Int?
-  autor           Usuario?     @relation(fields: [autorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  valoraciones    Valoracion[]
-  lugares         LugarExperiencia[]
+  autorId      Int?
+  autor        Usuario?             @relation(fields: [autorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  valoraciones Valoracion[]
+  lugares      LugarExperiencia[]
+  // CS-56: momentos adecuados (varios); sin ninguno = «Sin indicar».
+  momentos     MomentoExperiencia[]
 
   @@index([ciudadId])
   @@index([autorId])
+}
+
+// CS-56: un momento adecuado de una experiencia, de la lista de services/shared/opcionesExperiencia.js.
+// Se devuelven en el orden en que se guardaron (por id).
+model MomentoExperiencia {
+  id            Int         @id @default(autoincrement())
+  experienciaId Int
+  momento       String      @db.VarChar(191)
+  experiencia   Experiencia @relation(fields: [experienciaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([experienciaId, momento])
 }
 
 // Ficha de catálogo copiada al plan, con nota y orden propios de esa experiencia.

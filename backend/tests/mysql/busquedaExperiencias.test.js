@@ -21,8 +21,8 @@ beforeAll(async () => {
   const titulo = (texto) => `${MARCA} ${texto}`;
   e = {
     anaPrivada: await crearExperiencia(u.ana, { titulo: titulo('mía privada'), visibilidad: 'PRIVADA' }),
-    beaAmigos: await crearExperiencia(u.bea, { titulo: titulo('de bea para amigos'), visibilidad: 'AMIGOS', tipo: 'Noche', tarifa: '10.00', duracionMinutos: 60 }),
-    beaPublica: await crearExperiencia(u.bea, { titulo: titulo('de bea pública'), tipo: 'Gastronomía', momentoAdecuado: 'Atardecer', ciudadId: otraCiudad.id, tarifa: '25.00', duracionMinutos: 180 }),
+    beaAmigos: await crearExperiencia(u.bea, { titulo: titulo('de bea para amigos'), visibilidad: 'AMIGOS', tipo: 'Noche', momentos: { create: [{ momento: 'Noche' }, { momento: 'Verano' }] }, tarifa: '10.00', duracionMinutos: 60 }),
+    beaPublica: await crearExperiencia(u.bea, { titulo: titulo('de bea pública'), tipo: 'Gastronomía', momentos: { create: [{ momento: 'Atardecer' }, { momento: 'Verano' }] }, ciudadId: otraCiudad.id, tarifa: '25.00', duracionMinutos: 180 }),
     beaPrivada: await crearExperiencia(u.bea, { titulo: titulo('de bea privada'), visibilidad: 'PRIVADA' }),
     carlaAmigos: await crearExperiencia(u.carla, { titulo: titulo('de carla para amigos'), visibilidad: 'AMIGOS', tarifa: '0', duracionMinutos: 30 }),
     carlaPublica: await crearExperiencia(u.carla, { titulo: titulo('de carla pública'), descripcion: 'Churros con chocolate', tarifa: '0', duracionMinutos: 120 }),
@@ -79,6 +79,8 @@ test.each([
   ['la ciudad', () => `&ciudadId=${e.beaPublica.ciudadId}`, () => [e.beaPublica.id]],
   ['la categoría', () => '&categoria=Noche', () => [e.beaAmigos.id]],
   ['el momento', () => '&momento=Atardecer', () => [e.beaPublica.id]],
+  ['varios momentos, con alguno de ellos', () => '&momento=Atardecer&momento=Noche', () => [e.beaPublica.id, e.beaAmigos.id]],
+  ['varios momentos, con todos ellos', () => '&momento=Atardecer&momento=Verano&modoMomento=todos', () => [e.beaPublica.id]],
   ['«de mis amigos»', () => '&amigos=true', () => [e.beaPublica.id, e.beaAmigos.id]],
   ['la valoración media mínima', () => '&minimo=4', () => [e.beaPublica.id]],
   ['el presupuesto, límite incluido', () => '&tarifaMax=10', () => [e.carlaPublica.id, e.beaAmigos.id]],
@@ -87,6 +89,18 @@ test.each([
   ['un presupuesto de 0 euros', () => '&tarifaMax=0', () => [e.carlaPublica.id]],
 ])('filtra por %s', async (_filtro, query, esperado) => {
   expect(await buscar(query())).toEqual(esperado());
+});
+
+test('CS-56: el detalle trae la lista de momentos y editarla la sustituye', async () => {
+  const agente = await agenteDe(u.bea);
+  const antes = await agente.get(`/api/experiencias/${e.beaPublica.id}`);
+  expect(antes.body.momentos).toEqual(['Atardecer', 'Verano']);
+
+  const editada = await agente.patch(`/api/experiencias/${e.beaPublica.id}`).send({ momentos: ['Verano', 'Mediodía'] });
+  expect(editada.status).toBe(200);
+  expect(editada.body.momentos).toEqual(['Verano', 'Mediodía']);
+
+  await agente.patch(`/api/experiencias/${e.beaPublica.id}`).send({ momentos: ['Atardecer', 'Verano'] });
 });
 
 test('pagina por cursor sin repetir ni saltar resultados', async () => {

@@ -123,6 +123,23 @@ function leerOpcion(valor, nombre, permitidos) {
   return texto;
 }
 
+// CS-56: lista de momentos adecuados, cada uno de la lista de opciones y sin repetir. Sin
+// momentos (no llega, null o []) es una lista vacía: el plan queda «Sin indicar».
+function leerMomentos(valor) {
+  if (valor === undefined || valor === null) return [];
+  if (!Array.isArray(valor)) {
+    throw crearError('Los momentos adecuados deben ser una lista', 400);
+  }
+  const momentos = valor.map((momento) => leerOpcion(momento, 'El momento adecuado', MOMENTOS_VALIDOS));
+  if (momentos.includes(null)) {
+    throw crearError(`El momento adecuado debe ser una de: ${MOMENTOS_VALIDOS.join(', ')}`, 400);
+  }
+  if (new Set(momentos).size !== momentos.length) {
+    throw crearError('Los momentos adecuados no pueden repetirse', 400);
+  }
+  return momentos;
+}
+
 // Lee la descripción, obligatoria y que quepa en la columna TEXT.
 function leerDescripcion(valor) {
   const descripcion = leerTexto(valor, 'La descripción', true);
@@ -151,7 +168,7 @@ const LECTORES = {
   titulo: (valor) => leerTextoCorto(valor, 'El título', true),
   descripcion: leerDescripcion,
   tipo: (valor) => leerOpcion(valor, 'La categoría', CATEGORIAS),
-  momentoAdecuado: (valor) => leerOpcion(valor, 'El momento adecuado', MOMENTOS_VALIDOS),
+  momentos: leerMomentos,
   visibilidad: leerVisibilidad,
   duracionMinutos: leerDuracion,
   tarifa: leerTarifa,
@@ -168,7 +185,7 @@ function comprobarObjeto(datos) {
 
 // Devuelve únicamente los campos admitidos y preparados para guardar.
 // No crea registros. La ciudad se consulta solo después de validar los datos locales.
-// - `datos`: el cuerpo de la petición { titulo, descripcion, ciudadId, tipo?, momentoAdecuado?, visibilidad? }.
+// - `datos`: el cuerpo de la petición { titulo, descripcion, ciudadId, tipo?, momentos?, visibilidad? }.
 // Cualquier otro campo que llegue (por ejemplo autorId) se ignora.
 // Se exporta aparte para probar la validación sola (tests/services/experienciaService.validacion.test.js).
 async function validarCreacion(datos) {

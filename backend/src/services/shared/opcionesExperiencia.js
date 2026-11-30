@@ -6,7 +6,7 @@
 // Las mismas categorías que filtra Explorar; el frontend les da icono y color.
 const CATEGORIAS = ['Gastronomía', 'Cultura', 'Naturaleza', 'Noche', 'Deporte', 'Rincones'];
 
-// Agrupados para mostrarlos por bloques en el formulario; se guarda uno solo.
+// Agrupados para mostrarlos por bloques en el formulario; un plan puede tener varios.
 const MOMENTOS = [
   { grupo: 'Franja del día', valores: ['Por la mañana', 'Mediodía', 'Por la tarde', 'Atardecer', 'Noche'] },
   { grupo: 'Día de la semana', valores: ['Entre semana', 'Fin de semana'] },
