@@ -13,5 +13,19 @@ services:
     volumes:
       - planb-mysql-data:/var/lib/mysql
 
+  # Base exclusiva de las pruebas E2E (Playwright y Cucumber con navegador): npm run test:e2e
+  db-e2e:
+    image: mysql:8.4
+    container_name: planb-mysql-e2e
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: planb
+      MYSQL_DATABASE: planb_e2e
+    ports:
+      - "127.0.0.1:3309:3306"
+    volumes:
+      - planb-mysql-e2e-data:/var/lib/mysql
+
 volumes:
   planb-mysql-data:
+  planb-mysql-e2e-data:

@@ -63,7 +63,7 @@ y la configuración común del navegador.
 Requisitos:
 
 - Node.js 22 o superior.
-- Docker Desktop o Docker Engine.
+- Docker Desktop o Docker Engine (con Docker Compose).
 - Puerto 3309 disponible para MySQL.
 - Puerto 3010 disponible para PlanB.
 
@@ -75,40 +75,20 @@ npx.cmd prisma generate
 npx.cmd playwright install chromium
 ```
 
-## Preparación inicial en Windows
+## Preparación inicial
 
-Crear un contenedor exclusivo para las pruebas:
-
-```powershell
-$env:MYSQL_ROOT_PASSWORD = [guid]::NewGuid().ToString("N")
-
-docker run -d --name planb-mysql-e2e -p 127.0.0.1:3309:3306 -e MYSQL_ROOT_PASSWORD -e MYSQL_DATABASE=planb_e2e mysql:8.4
-```
-
-Esperar a que MySQL termine de inicializarse.
-
-Crear la configuración local desde backend:
+Desde la raíz del repositorio, levantar las bases MySQL locales
+(incluida la exclusiva de E2E, en el puerto 3309):
 
 ```powershell
-$clave = Read-Host "Contraseña de las cuentas demo" -AsSecureString
-$demo = [System.Net.NetworkCredential]::new("", $clave).Password
-
-@"
-DATABASE_URL=mysql://root:$($env:MYSQL_ROOT_PASSWORD)@127.0.0.1:3309/planb_e2e
-PORT=3010
-SESSION_SECRET=$([guid]::NewGuid().ToString("N"))
-SEED_SIN_FOTOS=1
-E2E_DEMO_PASSWORD=$demo
-"@ | Set-Content -Encoding ascii .env.e2e
+docker compose up -d
 ```
 
-La contraseña de demostración está definida en
-backend/prisma/seed-demo.js.
-
-El archivo .env.e2e es local y no debe subirse a Git.
-
-La creación del contenedor y del archivo de configuración
-solo es necesaria la primera vez.
+La configuración de las pruebas está en backend/.env.e2e. Se versiona
+porque solo contiene valores locales que coinciden con
+docker-compose.yml; nunca debe apuntar a la base online ni contener
+secretos reales. La contraseña de las cuentas demo es la pública
+definida en backend/prisma/seed-demo.js.
 
 En sesiones posteriores, si el contenedor está detenido:
 
