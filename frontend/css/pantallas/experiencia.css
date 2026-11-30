@@ -164,3 +164,20 @@
 #caja-formulario-valoracion {
   scroll-margin-top: calc(var(--alto-cabecera) + var(--espacio-16));
 }
+
+@media (max-width: 767.98px) {
+  .detalle-rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ficha-experiencia {
+    position: static;
+    top: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .resumen-cifras {
+    gap: var(--espacio-16);
+  }
+}

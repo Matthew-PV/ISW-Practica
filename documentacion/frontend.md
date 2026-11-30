@@ -3,7 +3,7 @@
 > Qué pantallas hay, cómo se pasa de una a otra, qué archivos usa cada una y qué llamadas hace a la API.
 > Documentos relacionados: [arquitectura](arquitectura.md), [flujos](flujos.md), [referencia de la API](api.md), [glosario](anexo/glosario.md) e [inventario de pantallas](inventario-pantallas.md) (estados y lagunas frente al diseño).
 
-El frontend son páginas HTML estáticas con JavaScript sin *framework* y estilos de Bootstrap 5 (solo su CSS, que carga `css/nucleo/tokens.css` en una capa) complementados por `css/nucleo/base.css`, `css/nucleo/componentes.css` y por el CSS propio de cada grupo de páginas. Está pensado para escritorio; la adaptación a pantallas pequeñas está aparcada. El mismo servidor Express sirve las páginas desde `frontend/` y la API desde `/api`, así que comparten origen y la cookie de sesión viaja sola en cada `fetch`.
+El frontend son páginas HTML estáticas con JavaScript sin *framework* y estilos de Bootstrap 5 (solo su CSS, que carga `css/nucleo/tokens.css` en una capa) complementados por `css/nucleo/base.css`, `css/nucleo/componentes.css` y por el CSS propio de cada grupo de páginas. El diseño prioriza escritorio y adapta sus composiciones principales a pantallas pequeñas. El mismo servidor Express sirve las páginas desde `frontend/` y la API desde `/api`, así que comparten origen y la cookie de sesión viaja sola en cada `fetch`.
 
 ## Mapa de navegación
 
@@ -384,7 +384,7 @@ Los módulos se cargan con `<script>` normales (no son módulos ES) y exponen su
 * **La seguridad está en el backend.** Ocultar un botón (por ejemplo, el formulario de valorar en una experiencia propia) solo mejora la interfaz: el servidor comprueba siempre los permisos.
 * **Llamadas con `api`.** Las páginas usan `shared/api.js` para todas las peticiones HTTP; el frontend no lee ficheros de lugares.
 * **Colores en variables.** Los colores solo se definen como variables en `css/nucleo/tokens.css`; los demás CSS las usan.
-* **Escritorio.** El diseño se comprueba en escritorio.
+* **Escritorio y móvil.** El diseño se comprueba en escritorio y en pantallas estrechas.
 
 ## Pruebas del frontend
 

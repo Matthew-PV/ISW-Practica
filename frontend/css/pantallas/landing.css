@@ -596,3 +596,65 @@ body:has(.landing) .cabecera-interior {
 .landing-onda + .landing-cierre {
   margin-top: -1px;
 }
+
+@media (max-width: 1279.98px) {
+  .landing-mancha-1 {
+    top: -24px;
+    right: 0;
+    width: min(280px, calc(100vw - 64px));
+    height: 260px;
+  }
+
+  .landing-sticker-estrellas {
+    left: 0;
+  }
+
+  .landing-sticker-garabato,
+  .landing-sticker-sol {
+    right: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .landing {
+    width: calc(100% - 32px);
+    padding: var(--espacio-32) 0;
+  }
+
+  .landing-portada {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-24);
+  }
+
+  .landing-ilustracion {
+    max-width: 32rem;
+    margin-inline: auto;
+  }
+
+  .landing-bloques {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .landing-bloques .bloque-landing:nth-child(2) {
+    margin-top: 0;
+  }
+
+  .landing-pasos ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-24);
+  }
+
+  .landing-pasos li:not(:last-child)::after {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .landing-bloques {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-cierre-acciones {
+    flex-wrap: wrap;
+  }
+}

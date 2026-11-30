@@ -84,3 +84,33 @@
 #captcha {
   min-height: 73px;
 }
+
+@media (max-width: 767.98px) {
+  .pantalla-dividida {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pantalla-dividida-marca {
+    gap: var(--espacio-16);
+    padding: var(--espacio-24);
+  }
+
+  .pantalla-dividida-formulario {
+    padding: var(--espacio-32) var(--espacio-24);
+  }
+}
+
+@media (max-width: 479.98px) {
+  .pantalla-dividida-marca {
+    padding: var(--espacio-16);
+  }
+
+  .acceso-lineas {
+    padding: var(--espacio-16);
+    font-size: 20px;
+  }
+
+  .pantalla-dividida-formulario {
+    padding: var(--espacio-24) var(--espacio-16);
+  }
+}

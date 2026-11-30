@@ -18,9 +18,14 @@
 }
 
 .cabecera {
-  background: var(--color-fondo);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: rgb(var(--color-blanco-rgb) / 0.82);
   color: var(--color-texto);
   border-bottom: 1px solid var(--color-borde-suave);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .cabecera-interior {
@@ -144,6 +149,10 @@
   order: 2;
   padding: 0 var(--espacio-8);
   border-bottom: 3px solid transparent;
+  transition:
+    color var(--duracion-corta),
+    border-color var(--duracion-corta),
+    background-color var(--duracion-corta);
 }
 
 /* Sección activa: negrita y línea gruesa debajo, además de aria-current */
@@ -171,7 +180,6 @@
   order: 5;
   position: relative;
 }
-
 .menu-cuenta summary {
   gap: var(--espacio-8);
   list-style: none;
@@ -257,7 +265,7 @@
 }
 
 /* Pantallas estrechas: el buscador baja a una segunda fila para que la barra se lea */
-@media (max-width: 767.98px) {
+@media (max-width: 991.98px) {
   .cabecera-interior {
     flex-wrap: wrap;
     padding: 0 var(--espacio-16);
@@ -274,23 +282,6 @@
     height: 44px;
     margin: 0 0 var(--espacio-8);
   }
-}
-
-/* La cabecera se queda arriba, translúcida */
-.cabecera {
-  position: sticky;
-  top: 0;
-  z-index: 1020;
-  background: rgb(var(--color-blanco-rgb) / 0.82);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-.cabecera-enlace {
-  transition:
-    color var(--duracion-corta),
-    border-color var(--duracion-corta),
-    background-color var(--duracion-corta);
 }
 
 .cabecera-enlace:hover {

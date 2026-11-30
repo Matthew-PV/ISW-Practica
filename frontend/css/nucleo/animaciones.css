@@ -40,13 +40,6 @@
   }
 }
 
-.btn {
-  transition:
-    transform var(--duracion-corta),
-    background-color var(--duracion-corta),
-    border-color var(--duracion-corta);
-}
-
 .btn:hover {
   transform: translateY(-1px);
 }
@@ -56,24 +49,9 @@
 }
 
 /* Las tarjetas se elevan al pasar el ratón */
-.tarjeta-experiencia {
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    border-color var(--duracion-corta),
-    background-color var(--duracion-corta);
-}
-
 .tarjeta-experiencia:hover {
   transform: translateY(-4px);
   box-shadow: 0 10px 24px -12px rgb(var(--color-texto-rgb-sp) / 0.35);
-}
-
-.tarjeta-nueva {
-  transition:
-    transform 180ms ease,
-    background-color var(--duracion-corta),
-    border-color var(--duracion-corta);
 }
 
 .tarjeta-nueva:hover {
@@ -123,10 +101,6 @@ dialog[open]::backdrop {
 }
 .tarjeta-experiencia:nth-child(n + 5) {
   animation-delay: 200ms;
-}
-
-.fila-resultado {
-  transition: background-color var(--duracion-corta);
 }
 
 /* Ilustraciones de los estados vacíos: flotan despacio */

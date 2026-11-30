@@ -47,6 +47,7 @@
     min-height: 44px;
     line-height: 1.5;
     transition:
+      transform var(--duracion-corta),
       color var(--duracion-corta),
       background-color var(--duracion-corta),
       border-color var(--duracion-corta),
@@ -437,6 +438,8 @@
     overflow: hidden;
     min-height: 10rem;
     transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
       border-color var(--duracion-corta),
       background-color var(--duracion-corta);
   }
@@ -481,6 +484,7 @@
     border: 2px dashed var(--color-borde-campo);
     border-radius: var(--radio-tarjeta);
     transition:
+      transform 180ms ease,
       background-color var(--duracion-corta),
       border-color var(--duracion-corta);
   }
@@ -835,5 +839,17 @@
     z-index: 5;
     margin: 0;
     transform: translateX(-50%);
+  }
+
+  @media (max-width: 991.98px) {
+    .rejilla-experiencias {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 359.98px) {
+    .rejilla-experiencias {
+      grid-template-columns: 1fr;
+    }
   }
 }
