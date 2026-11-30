@@ -69,6 +69,9 @@ Las pruebas BDD usan la base MySQL local `planb` en `127.0.0.1`.
 Los usuarios y experiencias temporales utilizados por los
 escenarios se eliminan al finalizar cada uno.
 
+`npm run test:mysql` usa también la base `planb`: no ejecutes las dos baterías a la vez, porque
+chocan al compartir los datos.
+
 ## Ejecución
 
 Desde la carpeta `backend`:
