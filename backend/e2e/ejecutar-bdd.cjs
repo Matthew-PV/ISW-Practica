@@ -51,8 +51,8 @@ async function ejecutar() {
             process.execPath,
             [
                 'node_modules/@cucumber/cucumber/bin/cucumber.js',
-                '--config',
-                'cucumber.e2e.cjs'
+                '--profile',
+                'e2e'
             ],
             {
                 cwd: path.join(__dirname, '..'),

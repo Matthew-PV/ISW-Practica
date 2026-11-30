@@ -43,8 +43,10 @@ Supertest y Cucumber, sin sustituirlas.
 
 ## Escenarios Cucumber E2E
 
-Los escenarios se encuentran en backend/e2e/features
-y sus implementaciones en backend/e2e/steps.
+Los escenarios están en este directorio (documentacion/aceptacion),
+con la etiqueta @e2e, y sus implementaciones en backend/e2e/steps.
+Los escenarios @bdd, de la API sin navegador, se ejecutan con
+`npm run test:bdd`.
 
 | Escenario | Comportamiento |
 |---|---|

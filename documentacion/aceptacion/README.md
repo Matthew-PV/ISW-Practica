@@ -16,6 +16,10 @@ escritos en Gherkin y automatizados mediante Cucumber.
 | valoraciones.feature | CS-01, CS-48, CS-63 |
 | cs53-duracion-tarifa.feature | CS-53 |
 
+Los escenarios E2E (inicio-sesion, crear-plan-lugares, seguimiento y busqueda-filtros) se describen en playwright-e2e.md. Los escenarios con la etiqueta `@bdd` se ejecutan con `npm run test:bdd` y los
+de `@e2e`, con navegador real, con `npm run test:bdd:e2e` (perfil `e2e` de
+`backend/cucumber.cjs`).
+
 ## CS-53: duración y tarifa de las experiencias
 
 La historia CS-53 permite indicar y consultar la duración
