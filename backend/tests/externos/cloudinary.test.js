@@ -11,7 +11,7 @@ jest.mock('cloudinary', () => ({
     },
   },
 }));
-const { subirFotoPerfil } = require('../../src/repositories/fotoRepository');
+const { subirFotoPerfil } = require('../../src/externos/cloudinary');
 
 test('devuelve la URL recortada a 300 px con formato y calidad automáticos', async () => {
   await expect(subirFotoPerfil(1, Buffer.from(''))).resolves.toBe(

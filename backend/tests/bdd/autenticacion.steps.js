@@ -2,9 +2,9 @@ const assert = require('node:assert/strict');
 const { Given, When, Then, After, AfterAll } = require('@cucumber/cucumber');
 const request = require('supertest');
 const bcrypt = require('bcrypt');
-const captchaService = require('../../src/services/captchaService');
+const turnstile = require('../../src/externos/turnstile');
 const crypto = require('node:crypto');
-const emailRepository = require('../../src/repositories/emailRepository');
+const envioEmail = require('../../src/externos/email');
 
 process.env.SESSION_SECRET = 'clave-local-exclusiva-para-bdd';
 
@@ -140,8 +140,8 @@ Given('proporciona datos válidos', function () {
 
 Given('supera la comprobación CAPTCHA', function () {
   // Solo se simula el servicio externo de Cloudflare.
-  this.verificadorCaptchaOriginal = captchaService.verificar;
-  captchaService.verificar = async () => true;
+  this.verificadorCaptchaOriginal = turnstile.verificar;
+  turnstile.verificar = async () => true;
 });
 
 When('solicita registrarse', async function () {
@@ -170,7 +170,7 @@ Then('se inicia su sesión automáticamente', async function () {
 // Restaurar CAPTCHA y borrar el usuario temporal.
 After(async function () {
   if (this.verificadorCaptchaOriginal) {
-    captchaService.verificar = this.verificadorCaptchaOriginal;
+    turnstile.verificar = this.verificadorCaptchaOriginal;
   }
 
   if (this.registro?.email) {
@@ -193,10 +193,10 @@ Given('que Ana tiene una cuenta registrada', async function () {
   });
 
   // Capturamos el email sin enviarlo realmente.
-  this.envioEmailOriginal = emailRepository.enviar;
+  this.envioEmailOriginal = envioEmail.enviar;
   this.correoRecuperacion = null;
 
-  emailRepository.enviar = async (correo) => {
+  envioEmail.enviar = async (correo) => {
     this.correoRecuperacion = correo;
   };
 });
@@ -241,7 +241,7 @@ Then('se genera un enlace de recuperación válido durante 30 minutos', async fu
 // Restauramos el envío original al acabar el escenario.
 After(function () {
   if (this.envioEmailOriginal) {
-    emailRepository.enviar = this.envioEmailOriginal;
+    envioEmail.enviar = this.envioEmailOriginal;
   }
 });
 
@@ -259,10 +259,10 @@ Given('que Ana ha solicitado recuperar su contraseña', async function () {
   });
 
   // Simulamos el envío del correo sin utilizar SMTP real.
-  this.envioEmailOriginal = emailRepository.enviar;
+  this.envioEmailOriginal = envioEmail.enviar;
   this.correoRecuperacion = null;
 
-  emailRepository.enviar = async (correo) => {
+  envioEmail.enviar = async (correo) => {
     this.correoRecuperacion = correo;
   };
 
@@ -362,10 +362,10 @@ Given('que existe un email que no pertenece a ningún usuario', async function (
   assert.equal(inexistente, null);
 
   // Evitamos enviar correos reales durante la prueba.
-  this.envioEmailOriginal = emailRepository.enviar;
+  this.envioEmailOriginal = envioEmail.enviar;
   this.correosCapturados = [];
 
-  emailRepository.enviar = async (correo) => {
+  envioEmail.enviar = async (correo) => {
     this.correosCapturados.push(correo);
   };
 });

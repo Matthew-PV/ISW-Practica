@@ -8,7 +8,7 @@ process.env.SESSION_SECRET ??= 'clave-local-exclusiva-para-bdd';
 
 const app = require('../../src/app');
 const prisma = require('../../src/repositories/shared/prisma');
-const fotoRepository = require('../../src/repositories/fotoRepository');
+const cloudinary = require('../../src/externos/cloudinary');
 
 setDefaultTimeout(20000);
 
@@ -71,12 +71,12 @@ async function iniciarSesion(mundo) {
 // Sustituye únicamente Cloudinary por una función local.
 // La actualización del perfil sigue usando MySQL real.
 function simularCloudinary(mundo) {
-  mundo.subidaFotoOriginal = fotoRepository.subirFotoPerfil;
+  mundo.subidaFotoOriginal = cloudinary.subirFotoPerfil;
   mundo.numeroSubidas = 0;
 
   mundo.urlFotoNueva = `https://res.cloudinary.com/demo/image/upload/bdd-${mundo.ana.id}.png`;
 
-  fotoRepository.subirFotoPerfil = async (usuarioId, archivo) => {
+  cloudinary.subirFotoPerfil = async (usuarioId, archivo) => {
     mundo.numeroSubidas++;
 
     assert.equal(usuarioId, mundo.ana.id);
@@ -394,7 +394,7 @@ Then('no se modifica ninguna foto', async function () {
 After(async function () {
   // Restauramos Cloudinary.
   if (this.subidaFotoOriginal) {
-    fotoRepository.subirFotoPerfil = this.subidaFotoOriginal;
+    cloudinary.subirFotoPerfil = this.subidaFotoOriginal;
   }
 
   // Solo eliminamos los usuarios creados

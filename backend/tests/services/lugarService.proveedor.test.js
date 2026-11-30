@@ -1,6 +1,6 @@
-jest.mock('../../src/repositories/nominatimRepository');
+jest.mock('../../src/externos/nominatim');
 jest.mock('../../src/repositories/ciudadRepository');
-const nominatim = require('../../src/repositories/nominatimRepository');
+const nominatim = require('../../src/externos/nominatim');
 const ciudades = require('../../src/repositories/ciudadRepository');
 const servicio = require('../../src/services/lugarService');
 const MADRID = { id: 1, nombre: 'Madrid', pais: 'España', codigoPais: 'ES' };

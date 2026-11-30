@@ -66,14 +66,15 @@ flowchart LR
 * **Interfaz:** lo que ve y usa la persona. Son páginas HTML que piden datos al backend y los muestran.
 * **Rutas:** reciben cada petición HTTP, comprueban con un *middleware* que el usuario tenga sesión iniciada y pasan la petición a la lógica de negocio.
 * **Lógica de negocio (servicios):** aplica las reglas de las historias de usuario: qué puede hacer cada usuario, cómo se valida cada dato y qué se calcula.
-* **Persistencia (repositorios):** la única parte del código que habla con la base de datos y con los servicios externos (Cloudinary y el correo). Lee y guarda datos y los devuelve como objetos de JavaScript.
+* **Persistencia (repositorios):** la única parte del código que habla con la base de datos. Lee y guarda datos y los devuelve como objetos de JavaScript.
+* **Servicios externos (`externos/`):** la única parte del código que habla con Cloudflare Turnstile (CAPTCHA), el servidor de correo, Cloudinary (fotos) y Nominatim (lugares). Los servicios los usan igual que a un repositorio.
 * **MySQL:** almacena los datos. No sabe nada de reglas de negocio.
 
 Cada capa solo se comunica con la de al lado, de modo que se puede probar o cambiar por separado sin tocar el resto.
 
 #### 2.1. Capas y archivos
 
-**D2 · Quién usa a quién.** Cada flecha es un `require` del código: la ruta llama a su servicio y el servicio a sus repositorios. Para que se pueda leer, va en tres diagramas por área. Las carpetas `shared/` reúnen lo que usan varios archivos de la misma capa.
+**D2 · Quién usa a quién.** Cada flecha es un `require` del código: la ruta llama a su servicio y el servicio a sus repositorios y a los módulos de `externos/`. Para que se pueda leer, va en tres diagramas por área. Las carpetas `shared/` reúnen lo que usan varios archivos de la misma capa.
 
 *D2a · Cuenta y perfil*
 
@@ -93,7 +94,6 @@ flowchart LR
     authS[authService]
     perfilS[perfilService]
     ciudadS[ciudadService]
-    captchaS[captchaService]
     subgraph serviciosShared["services/shared"]
       nombreSh[nombreUsuario]
       passwordSh[password]
@@ -101,11 +101,14 @@ flowchart LR
       paginacionSh[paginacion]
     end
   end
+  subgraph Externos
+    turnstileExt[turnstile]
+    emailExt[email]
+    cloudinaryExt[cloudinary]
+  end
   subgraph Repositorios
     usuarioRep[usuarioRepository]
     tokenRep[tokenRecuperacionRepository]
-    emailRep[emailRepository]
-    fotoRep[fotoRepository]
     ciudadRep[ciudadRepository]
     amistadRep[amistadRepository]
     seguimientoRep[seguimientoRepository]
@@ -115,8 +118,8 @@ flowchart LR
   perfilR --> perfilS & sesionM & fotoM & limitesM
   ciudadR --> ciudadS
   sesionM --> authS
-  authS --> usuarioRep & tokenRep & emailRep & captchaS & nombreSh & passwordSh
-  perfilS --> usuarioRep & fotoRep & amistadRep & seguimientoRep & nombreSh & passwordSh & fotoSh & paginacionSh
+  authS --> usuarioRep & tokenRep & emailExt & turnstileExt & nombreSh & passwordSh
+  perfilS --> usuarioRep & cloudinaryExt & amistadRep & seguimientoRep & nombreSh & passwordSh & fotoSh & paginacionSh
   ciudadS --> ciudadRep
 ```
 
@@ -183,11 +186,13 @@ flowchart LR
       fotoSh[fotoPorDefecto]
     end
   end
+  subgraph Externos
+    nominatimExt[nominatim]
+  end
   subgraph Repositorios
     experienciaRep[experienciaRepository]
     valoracionRep[valoracionRepository]
     lugarRep[lugarRepository]
-    nominatimRep[nominatimRepository]
     ciudadRep[ciudadRepository]
     usuarioRep[usuarioRepository]
   end
@@ -197,14 +202,14 @@ flowchart LR
   valoracionR --> valoracionS
   lugarR --> lugarS
   experienciaS --> experienciaRep & lugarS & ciudadRep & usuarioRep & visibilidadSh & paginacionSh & idSh & fotoSh
-  lugarS --> lugarRep & ciudadRep & nominatimRep
+  lugarS --> lugarRep & ciudadRep & nominatimExt
   valoracionS --> experienciaS & valoracionRep & paginacionSh & idSh & fotoSh
   visibilidadSh --> amistadS
 ```
 
-`valoracionService` usa `experienciaService.obtenerExperiencia` para comprobar que la experiencia existe y se puede ver: la regla de acceso de CS-30 está en un solo sitio. Todos los repositorios de MySQL usan `repositories/shared/prisma.js`; `fotoRepository` habla con Cloudinary y `emailRepository` con el servidor de correo.
+`valoracionService` usa `experienciaService.obtenerExperiencia` para comprobar que la experiencia existe y se puede ver: la regla de acceso de CS-30 está en un solo sitio. Todos los repositorios de MySQL usan `repositories/shared/prisma.js`; `externos/cloudinary.js` habla con Cloudinary, `externos/email.js` con el servidor de correo y `externos/turnstile.js` con Cloudflare.
 
-En CS-50, `nominatimRepository` consulta y adapta el proveedor externo, con cola y caché por proceso; `lugarService` coordina la verificación de fichas nuevas y la reutilización de las guardadas. `lugarRepository` conserva acceso a `backend/data/lugares-madrid.json` para IDs demo y semillas. `experienciaRepository` persiste fichas, notas y orden de manera transaccional. `LugarExperiencia` pertenece a `Experiencia` y se elimina con ella. En CS-56, `MomentoExperiencia` guarda los momentos adecuados de cada experiencia, una fila por momento y sin repetir; también se elimina con ella, y la búsqueda filtra por «alguno» o «todos» sobre esa tabla. El endpoint configurable está en `backend/.env.example`; el uso del servicio público requiere un único backend para respetar el límite conjunto de peticiones.
+En CS-50, `externos/nominatim.js` consulta y adapta el proveedor externo, con cola y caché por proceso; `lugarService` coordina la verificación de fichas nuevas y la reutilización de las guardadas. `lugarRepository` conserva acceso a `backend/data/lugares-madrid.json` para IDs demo y semillas. `experienciaRepository` persiste fichas, notas y orden de manera transaccional. `LugarExperiencia` pertenece a `Experiencia` y se elimina con ella. En CS-56, `MomentoExperiencia` guarda los momentos adecuados de cada experiencia, una fila por momento y sin repetir; también se elimina con ella, y la búsqueda filtra por «alguno» o «todos» sobre esa tabla. El endpoint configurable está en `backend/.env.example`; el uso del servicio público requiere un único backend para respetar el límite conjunto de peticiones.
 
 
 
@@ -291,8 +296,9 @@ ISW-Practica/
 │   │   ├── middlewares/       # sesión, límites de peticiones y recepción de la foto (xMiddleware.js)
 │   │   ├── services/          # lógica de negocio (xService.js)
 │   │   │   └── shared/        # reglas comunes: visibilidad, paginación, contraseña, ids, datos de experiencia...
-│   │   ├── repositories/      # acceso a datos: MySQL con Prisma, Cloudinary y correo (xRepository.js)
+│   │   ├── repositories/      # acceso a datos: MySQL con Prisma (xRepository.js)
 │   │   │   └── shared/        # conexión con MySQL, almacén de sesiones y campos públicos y condición de amistad
+│   │   ├── externos/          # servicios externos: turnstile.js, email.js, cloudinary.js y nominatim.js
 │   │   ├── errores.js         # crearError: errores con código HTTP, común a todas las capas
 │   │   ├── app.js             # configuración de Express
 │   │   └── server.js          # arranque del servidor
@@ -316,9 +322,9 @@ ISW-Practica/
     └── *.md                   # propuesta, arquitectura, api, flujos, frontend, glosario...
 ```
 
-Las carpetas de `backend/src` se corresponden con las capas de la sección 2. Las rutas solo llaman a servicios, los servicios solo llaman a repositorios (y a otros servicios cuando hace falta) y solo los repositorios usan Prisma, Cloudinary o el correo.
+Las carpetas de `backend/src` se corresponden con las capas de la sección 2. Las rutas solo llaman a servicios, los servicios solo llaman a repositorios y a `externos/` (y a otros servicios cuando hace falta), solo los repositorios usan Prisma y solo `externos/` usa Cloudflare, el correo, Cloudinary o Nominatim.
 
-Cada archivo lleva el nombre de su capa como sufijo, de modo que el nombre indica dónde está y con quién habla: `perfilRoutes.js` → `perfilService.js` → `usuarioRepository.js`. Cada `xRoutes.js` atiende un prefijo de la URL y llama solo a `xService.js` (la tabla de prefijos está en `routes/index.js`), y cada ruta lleva un comentario con el formato `// GET /api/... → servicio.función`. Las rutas y los servicios se agrupan por funcionalidad y los repositorios por tabla o almacén de datos, por eso varios servicios pueden usar el mismo repositorio. Lo que no pertenece a ninguna funcionalidad ni tabla concreta va en la carpeta `shared/` de su capa. Cada archivo empieza con un comentario que indica su capa, quién lo usa y qué usa.
+Cada archivo lleva el nombre de su capa como sufijo, de modo que el nombre indica dónde está y con quién habla: `perfilRoutes.js` → `perfilService.js` → `usuarioRepository.js`. Los de `externos/` se llaman como el servicio que envuelven (`cloudinary.js`). Cada `xRoutes.js` atiende un prefijo de la URL y llama solo a `xService.js` (la tabla de prefijos está en `routes/index.js`), y cada ruta lleva un comentario con el formato `// GET /api/... → servicio.función`. Las rutas y los servicios se agrupan por funcionalidad y los repositorios por tabla o almacén de datos, por eso varios servicios pueden usar el mismo repositorio. Lo que no pertenece a ninguna funcionalidad ni tabla concreta va en la carpeta `shared/` de su capa. Cada archivo empieza con un comentario que indica su capa, quién lo usa y qué usa.
 
 Las claves y contraseñas (conexión a MySQL, credenciales de Cloudinary, secreto de sesión, servidor de correo) se guardan en `backend/.env`, que **no se sube a git**. El archivo `backend/.env.example` indica qué variables hay que rellenar.
 
@@ -417,6 +423,7 @@ backend/tests/
 ├── routes/           # una por archivo de rutas (archivo.tema.test.js si hay varias)
 ├── middlewares/      # sesión y límites de peticiones
 ├── services/         # una por servicio, y shared/ para las reglas comunes
+├── externos/         # una por módulo de externos/, con el servicio de fuera simulado
 ├── criterios/        # el criterio de una historia de principio a fin, por HTTP (csXX...)
 ├── frontend/         # una por página, y shared/ para los módulos comunes
 └── mysql/            # con MySQL real: repositories/, restricciones y peticiones simultáneas

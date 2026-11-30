@@ -1,4 +1,4 @@
-// Adaptador de Nominatim (CS-50). Solo este repositorio llama al proveedor.
+// Adaptador de Nominatim (CS-50). Capa: externos (externos). Solo este módulo llama al proveedor.
 // Un único backend debe atender el tráfico de PlanB al servicio público: su límite es global.
 const { crearError } = require('../errores');
 

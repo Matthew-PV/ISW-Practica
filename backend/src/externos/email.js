@@ -1,5 +1,5 @@
 // Envío de emails (CS-64: enlace para restablecer la contraseña).
-// Capa: repositorios (repositories): es la frontera con un servicio externo, el servidor de correo.
+// Capa: externos (externos): es la frontera con un servicio externo, el servidor de correo.
 // Lo usa: services/authService.js.
 // Usa: la librería nodemailer y las variables SMTP_URL y EMAIL_REMITENTE de .env.
 //

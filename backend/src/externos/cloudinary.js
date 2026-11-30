@@ -1,7 +1,6 @@
 // Almacenamiento de las fotos en Cloudinary (fuera de la base de datos).
 // El SDK lee las credenciales de la variable CLOUDINARY_URL de .env.
-// Capa: repositorios (repositories). Es un repositorio aunque no use MySQL: guarda datos
-//       (las imágenes) en un servicio externo.
+// Capa: externos (externos): es la frontera con un servicio externo, Cloudinary.
 // Lo usa: services/perfilService.js.
 // Usa: la librería cloudinary (por internet).
 //

@@ -2,13 +2,13 @@
 // perfil y después lo vuelve a consultar (GET /api/perfil) para comprobar qué ha quedado.
 // Se simulan MySQL y Cloudinary; el repositorio simulado guarda el perfil en memoria.
 jest.mock('../../src/repositories/usuarioRepository');
-jest.mock('../../src/repositories/fotoRepository');
+jest.mock('../../src/externos/cloudinary');
 
 const request = require('supertest');
 const bcrypt = require('bcrypt');
 const app = require('../../src/app');
 const usuarioRepository = require('../../src/repositories/usuarioRepository');
-const fotoRepository = require('../../src/repositories/fotoRepository');
+const cloudinary = require('../../src/externos/cloudinary');
 const { FOTO_POR_DEFECTO } = require('../../src/services/shared/fotoPorDefecto');
 
 const URL_FOTO = 'https://res.cloudinary.com/demo/image/upload/v1/planb/perfiles/usuario-1.png';
@@ -48,7 +48,7 @@ beforeEach(() => {
     guardado.foto = foto;
     return { ...guardado };
   });
-  fotoRepository.subirFotoPerfil.mockResolvedValue(URL_FOTO);
+  cloudinary.subirFotoPerfil.mockResolvedValue(URL_FOTO);
 });
 
 // Devuelve un agente (guarda la cookie de sesión entre peticiones) ya logueado como `usuario`

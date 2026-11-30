@@ -1,12 +1,12 @@
 // Subida de la foto de perfil (PUT /api/perfil/foto). Se simulan MySQL y Cloudinary.
 jest.mock('../../src/repositories/usuarioRepository');
-jest.mock('../../src/repositories/fotoRepository');
+jest.mock('../../src/externos/cloudinary');
 
 const request = require('supertest');
 const bcrypt = require('bcrypt');
 const app = require('../../src/app');
 const usuarioRepository = require('../../src/repositories/usuarioRepository');
-const fotoRepository = require('../../src/repositories/fotoRepository');
+const cloudinary = require('../../src/externos/cloudinary');
 
 const URL_FOTO = 'https://res.cloudinary.com/demo/image/upload/v1/planb/perfiles/usuario-1.png';
 const PERFIL = {
@@ -36,7 +36,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   jest.resetAllMocks();
-  fotoRepository.subirFotoPerfil.mockResolvedValue(URL_FOTO);
+  cloudinary.subirFotoPerfil.mockResolvedValue(URL_FOTO);
   usuarioRepository.actualizarFoto.mockResolvedValue(PERFIL);
 });
 
@@ -56,7 +56,7 @@ async function agenteConSesion() {
 
 // Comprueba que no se ha subido nada a Cloudinary ni se ha cambiado la foto en MySQL
 function noSeHaGuardadoNada() {
-  expect(fotoRepository.subirFotoPerfil).not.toHaveBeenCalled();
+  expect(cloudinary.subirFotoPerfil).not.toHaveBeenCalled();
   expect(usuarioRepository.actualizarFoto).not.toHaveBeenCalled();
 }
 
@@ -80,7 +80,7 @@ test.each([
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual(PERFIL);
-    expect(fotoRepository.subirFotoPerfil).toHaveBeenCalledWith(1, contenido);
+    expect(cloudinary.subirFotoPerfil).toHaveBeenCalledWith(1, contenido);
     expect(usuarioRepository.actualizarFoto).toHaveBeenCalledWith(1, URL_FOTO);
   },
 );
@@ -134,7 +134,7 @@ test.each([
 
 test('si Cloudinary rechaza la imagen (dañada) responde 400 y no cambia el perfil', async () => {
   const agente = await agenteConSesion();
-  fotoRepository.subirFotoPerfil.mockRejectedValue({
+  cloudinary.subirFotoPerfil.mockRejectedValue({
     http_code: 400,
     message: 'Invalid image file',
   });
@@ -149,7 +149,7 @@ test('si Cloudinary rechaza la imagen (dañada) responde 400 y no cambia el perf
 test('si Cloudinary no responde, 500 sin revelar detalles y no cambia el perfil', async () => {
   const agente = await agenteConSesion();
   const error = { http_code: 500, message: 'Detalle interno de Cloudinary' };
-  fotoRepository.subirFotoPerfil.mockRejectedValue(error);
+  cloudinary.subirFotoPerfil.mockRejectedValue(error);
   const registro = jest.spyOn(console, 'error').mockImplementation(() => {});
 
   const res = await agente.put('/api/perfil/foto').attach('foto', PNG, 'foto.png');

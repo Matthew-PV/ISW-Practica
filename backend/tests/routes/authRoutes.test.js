@@ -6,7 +6,7 @@ const request = require('supertest');
 const bcrypt = require('bcrypt');
 const app = require('../../src/app');
 const usuarioRepository = require('../../src/repositories/usuarioRepository');
-const captchaService = require('../../src/services/captchaService');
+const turnstile = require('../../src/externos/turnstile');
 
 const DATOS_PUBLICOS = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com' };
 let usuario;
@@ -84,7 +84,7 @@ describe('POST /api/auth/registro', () => {
   });
 
   test('sin superar el CAPTCHA responde 400 y no consulta la base de datos', async () => {
-    jest.spyOn(captchaService, 'verificar').mockResolvedValue(false);
+    jest.spyOn(turnstile, 'verificar').mockResolvedValue(false);
 
     const res = await request(app).post('/api/auth/registro').send({
       nombreUsuario: 'ana',

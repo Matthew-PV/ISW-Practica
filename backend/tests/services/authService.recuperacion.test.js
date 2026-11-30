@@ -3,11 +3,11 @@
 // tests/mysql/recuperacionPassword.test.js.
 jest.mock('../../src/repositories/usuarioRepository');
 jest.mock('../../src/repositories/tokenRecuperacionRepository');
-jest.mock('../../src/repositories/emailRepository', () => ({ enviar: jest.fn() }));
+jest.mock('../../src/externos/email', () => ({ enviar: jest.fn() }));
 
 const usuarioRepository = require('../../src/repositories/usuarioRepository');
 const tokenRecuperacionRepository = require('../../src/repositories/tokenRecuperacionRepository');
-const emailRepository = require('../../src/repositories/emailRepository');
+const envioEmail = require('../../src/externos/email');
 const { solicitarRecuperacion } = require('../../src/services/authService');
 
 beforeEach(() => {
@@ -21,15 +21,15 @@ beforeEach(() => {
 });
 
 test('no espera al envío del email: la respuesta no tarda más si el email existe', async () => {
-  emailRepository.enviar.mockReturnValue(new Promise(() => {})); // un envío que no termina nunca
+  envioEmail.enviar.mockReturnValue(new Promise(() => {})); // un envío que no termina nunca
 
   await expect(solicitarRecuperacion({ email: 'ana@ejemplo.com' })).resolves.toBeUndefined();
-  expect(emailRepository.enviar).toHaveBeenCalled();
+  expect(envioEmail.enviar).toHaveBeenCalled();
 });
 
 test('si el envío falla, la petición no falla (se anota en la consola del servidor)', async () => {
   const consola = jest.spyOn(console, 'error').mockImplementation(() => {});
-  emailRepository.enviar.mockRejectedValue(new Error('SMTP caído'));
+  envioEmail.enviar.mockRejectedValue(new Error('SMTP caído'));
 
   await expect(solicitarRecuperacion({ email: 'ana@ejemplo.com' })).resolves.toBeUndefined();
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -38,12 +38,12 @@ test('si el envío falla, la petición no falla (se anota en la consola del serv
 });
 
 test('el enlace lleva a /paginas/acceso/restablecer.html con un token aleatorio de 64 caracteres', async () => {
-  emailRepository.enviar.mockResolvedValue();
+  envioEmail.enviar.mockResolvedValue();
 
   await solicitarRecuperacion({ email: '  Ana@Ejemplo.com ' });
 
   expect(usuarioRepository.buscarPorEmail).toHaveBeenCalledWith('ana@ejemplo.com');
-  expect(emailRepository.enviar.mock.calls[0][0].texto).toMatch(
+  expect(envioEmail.enviar.mock.calls[0][0].texto).toMatch(
     /\/paginas\/acceso\/restablecer\.html\?token=[0-9a-f]{64}/,
   );
 });

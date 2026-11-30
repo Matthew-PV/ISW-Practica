@@ -6,13 +6,13 @@
 // ciudades: solo para reiniciar una base de desarrollo.
 // Capa: script suelto (no forma parte del servidor). Como las pruebas de tests/mysql, escribe con
 //       Prisma directamente porque carga datos en bloque.
-// Usa: repositories/shared/prisma.js, repositories/fotoRepository.js y services/shared/password.js.
+// Usa: repositories/shared/prisma.js, externos/cloudinary.js y services/shared/password.js.
 //
 // Qué base usa lo decide el archivo de entorno con el que se arranca:
 //   npm run db:seed-demo                                   (base local, .env)
 //   node --env-file=.env.online prisma/seed-demo.js        (base online compartida)
 const prisma = require('../src/repositories/shared/prisma');
-const fotoRepository = require('../src/repositories/fotoRepository');
+const cloudinary = require('../src/externos/cloudinary');
 const { cifrarPassword } = require('../src/services/shared/password');
 const lugarRepository = require('../src/repositories/lugarRepository');
 
@@ -539,7 +539,7 @@ async function main() {
     // Con SEED_SIN_FOTOS (modo demo sin internet) no se sube nada a Cloudinary
     const foto = process.env.SEED_SIN_FOTOS
       ? null
-      : await fotoRepository.subirFotoDemo(nombreUsuario, fotoOrigen);
+      : await cloudinary.subirFotoDemo(nombreUsuario, fotoOrigen);
     usuario[nombreUsuario] = await prisma.usuario.create({
       data: { nombreUsuario, email: `${nombreUsuario}@planb.local`, passwordHash, ciudad, foto },
     });

@@ -31,9 +31,9 @@ Por orden: instrucciones de la persona; criterios de la historia; código y prue
 
 ## Arquitectura
 
-Monolito por capas: `rutas → servicios → repositorios → Prisma/MySQL o servicio externo`.
+Monolito por capas: `rutas → servicios → repositorios → Prisma/MySQL` o `→ externos → servicio externo`.
 
-- `routes/*Routes.js`: HTTP, sin reglas de negocio ni repositorios. `middlewares/*Middleware.js`: tareas comunes de rutas. `services/*Service.js`: validaciones y reglas. `repositories/*Repository.js`: única frontera con Prisma, MySQL, Cloudinary u otros externos.
+- `routes/*Routes.js`: HTTP, sin reglas de negocio ni repositorios. `middlewares/*Middleware.js`: tareas comunes de rutas. `services/*Service.js`: validaciones y reglas. `repositories/*Repository.js`: única frontera con Prisma/MySQL; `externos/`: servicios externos (Cloudflare Turnstile, correo, Cloudinary y Nominatim), un módulo por servicio con su nombre (`cloudinary.js`).
 - Lo compartido va en `shared/` de su capa. Antes de duplicar, busca el helper existente (sesión, validaciones, paginación, errores HTTP, `USUARIO_PUBLICO`): su ubicación está en el código.
 
 Convenciones de API (detalle en `documentacion/api.md`):

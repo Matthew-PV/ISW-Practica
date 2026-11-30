@@ -31,8 +31,8 @@ jest.mock('../src/middlewares/limitesMiddleware', () => {
 
 // El CAPTCHA se da siempre por bueno (sin llamar a Cloudflare). Es una función normal y no
 // jest.fn() para que jest.resetAllMocks() no la anule; los tests la cambian con jest.spyOn.
-// tests/services/captchaService.test.js prueba el servicio real.
-jest.mock('../src/services/captchaService', () => ({ verificar: async () => true }));
+// tests/externos/turnstile.test.js prueba el servicio real.
+jest.mock('../src/externos/turnstile', () => ({ verificar: async () => true }));
 
 // jsdom (el navegador simulado de las pruebas de pantallas) no trae TextEncoder, que sí tienen
 // todos los navegadores. Se usa el de Node para que el frontend funcione igual que en el

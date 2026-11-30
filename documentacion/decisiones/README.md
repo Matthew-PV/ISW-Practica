@@ -30,3 +30,4 @@ Una por archivo, con la plantilla de [plantilla.md](plantilla.md). Orden cronol�
 - 2026-11-28 · [Etiquetas de lugares en español](2026-11-28-etiquetas-lugares-espanol.md)
 - 2026-11-30 · [Simulación del proveedor de lugares en las pruebas E2E](2026-11-30-proveedor-lugares-e2e.md)
 - 2026-11-30 ? [Puerto configurable para el MySQL de pruebas locales](2026-11-30-puerto-mysql-pruebas-locales.md)
+- 2026-11-30 · [Capa `externos/` para los servicios de fuera](2026-11-30-capa-externos.md)

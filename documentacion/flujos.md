@@ -21,7 +21,7 @@ En todos los flujos con sesión, antes de la ruta actúa `requiereSesion` ([F2](
 
 ### F1. Registro
 
-CS-59 y CS-64. Archivos: `registro.js` → `authRoutes.js` → `authService.registrar` → `captchaService`, `services/shared/nombreUsuario.js` y `password.js` → `usuarioRepository`.
+CS-59 y CS-64. Archivos: `registro.js` → `authRoutes.js` → `authService.registrar` → `externos/turnstile.js`, `services/shared/nombreUsuario.js` y `password.js` → `usuarioRepository`.
 
 ```mermaid
 sequenceDiagram
@@ -41,7 +41,7 @@ sequenceDiagram
   alt algún dato no es válido
     S-->>P: 400 con el requisito que falla
   else datos válidos
-    S->>CF: captchaService.verificar(token, ip)
+    S->>CF: turnstile.verificar(token, ip)
     alt CAPTCHA no superado
       S-->>P: 400 «No se ha podido comprobar que no eres un robot. Inténtalo de nuevo.»
     else CAPTCHA correcto
@@ -108,7 +108,7 @@ Qué protege: una sesión nueva en cada login impide reutilizar un identificador
 
 ### F3. Foto de perfil
 
-CS-47. Archivos: `perfil.js` → `perfilRoutes.js` → `fotoMiddleware.recibirFoto` → `perfilService.actualizarFotoPropia` → `fotoRepository` (Cloudinary) y `usuarioRepository`.
+CS-47. Archivos: `perfil.js` → `perfilRoutes.js` → `fotoMiddleware.recibirFoto` → `perfilService.actualizarFotoPropia` → `externos/cloudinary.js` (Cloudinary) y `usuarioRepository`.
 
 ```mermaid
 sequenceDiagram
@@ -116,7 +116,7 @@ sequenceDiagram
   participant P as perfil.js
   participant F as fotoMiddleware
   participant S as perfilService
-  participant C as fotoRepository
+  participant C as externos/cloudinary
   participant CL as Cloudinary
   participant DB as usuarioRepository
   U->>P: elige un archivo
@@ -157,7 +157,7 @@ sequenceDiagram
   participant S as experienciaService
   participant LR as lugarRoutes
   participant LS as lugarService
-  participant LRepo as nominatimRepository / lugarRepository (demo)
+  participant LRepo as externos/nominatim / lugarRepository (demo)
   participant CR as ciudadRepository
   participant ER as experienciaRepository
   U->>P: busca lugares y rellena categoría, ciudad, momento, duración, tarifa y visibilidad
@@ -452,7 +452,7 @@ Qué protege: el listado filtra la visibilidad dentro de la consulta, así que n
 
 ### F11. Recuperar y restablecer la contraseña
 
-CS-64. Archivos: `recuperar.js` y `restablecer.js` → `authRoutes.js` (`limiteRecuperacion`) → `authService.solicitarRecuperacion` y `restablecerPassword` → `tokenRecuperacionRepository` y `emailRepository`.
+CS-64. Archivos: `recuperar.js` y `restablecer.js` → `authRoutes.js` (`limiteRecuperacion`) → `authService.solicitarRecuperacion` y `restablecerPassword` → `tokenRecuperacionRepository` y `externos/email.js`.
 
 ```mermaid
 sequenceDiagram
@@ -460,7 +460,7 @@ sequenceDiagram
   participant P as recuperar.js / restablecer.js
   participant S as authService
   participant T as tokenRecuperacionRepository
-  participant E as emailRepository
+  participant E as externos/email
   participant BD as MySQL
   U->>P: escribe su email
   P->>S: POST /api/auth/recuperar

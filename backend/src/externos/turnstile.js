@@ -1,7 +1,7 @@
 // Verificación del CAPTCHA (Cloudflare Turnstile) en el servidor.
 // El navegador resuelve el CAPTCHA y envía un token de un solo uso; aquí se pregunta a
 // Cloudflare si ese token es válido usando la clave secreta (TURNSTILE_SECRET_KEY).
-// Capa: servicios (services).
+// Capa: externos (externos): es la frontera con un servicio externo, Cloudflare.
 // Lo usa: services/authService.js (en el registro).
 // Usa: la API de Cloudflare, por internet.
 //

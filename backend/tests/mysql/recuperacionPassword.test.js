@@ -1,13 +1,13 @@
 // CS-64: recuperar la contraseña por email, con MySQL real. El envío del email se simula para
 // leer el enlace que recibiría el usuario. Se ejecuta con `npm run test:mysql`; crea y borra sus datos.
-jest.mock('../../src/repositories/emailRepository', () => ({ enviar: jest.fn(async () => {}) }));
+jest.mock('../../src/externos/email', () => ({ enviar: jest.fn(async () => {}) }));
 
 const crypto = require('node:crypto');
 const request = require('supertest');
 const bcrypt = require('bcrypt');
 const app = require('../../src/app');
 const prisma = require('../../src/repositories/shared/prisma');
-const emailRepository = require('../../src/repositories/emailRepository');
+const envioEmail = require('../../src/externos/email');
 
 const sufijo = `${Date.now()}`;
 let usuario;
@@ -22,10 +22,10 @@ const login = (password) =>
   request(app).post('/api/auth/login').send({ email: usuario.email, password });
 // El token del último enlace enviado: /paginas/acceso/restablecer.html?token=<64 caracteres hexadecimales>
 const tokenEnviado = () =>
-  emailRepository.enviar.mock.calls.at(-1)[0].texto.match(/token=([0-9a-f]{64})/)[1];
+  envioEmail.enviar.mock.calls.at(-1)[0].texto.match(/token=([0-9a-f]{64})/)[1];
 
 beforeEach(async () => {
-  emailRepository.enviar.mockClear();
+  envioEmail.enviar.mockClear();
   usuario = await prisma.usuario.create({
     data: {
       nombreUsuario: `ana_${sufijo}_${Math.random().toString(36).slice(2, 7)}`,
@@ -49,8 +49,8 @@ test('la respuesta es la misma exista o no el email, y solo se envía el enlace 
   expect(existente.status).toBe(200);
   expect(inexistente.status).toBe(200);
   expect(inexistente.body).toEqual(existente.body);
-  expect(emailRepository.enviar).toHaveBeenCalledTimes(1);
-  expect(emailRepository.enviar.mock.calls[0][0].para).toBe(usuario.email);
+  expect(envioEmail.enviar).toHaveBeenCalledTimes(1);
+  expect(envioEmail.enviar.mock.calls[0][0].para).toBe(usuario.email);
 });
 
 test('en la base de datos solo se guarda el hash del enlace, que caduca a los 30 minutos', async () => {

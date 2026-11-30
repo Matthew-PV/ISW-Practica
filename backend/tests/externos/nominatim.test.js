@@ -40,7 +40,7 @@ beforeEach(() => {
   jest.resetModules();
   jest.useFakeTimers();
   global.fetch = jest.fn();
-  repo = require('../../src/repositories/nominatimRepository');
+  repo = require('../../src/externos/nominatim');
 });
 afterEach(() => {
   jest.useRealTimers();

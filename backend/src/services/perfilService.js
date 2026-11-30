@@ -2,7 +2,7 @@
 // Capa: servicios (services).
 // Lo usa: routes/perfilRoutes.js.
 // Usa: repositories/usuarioRepository.js (leer y guardar el perfil),
-//      repositories/fotoRepository.js (subir la foto a Cloudinary),
+//      externos/cloudinary.js (subir la foto a Cloudinary),
 //      repositories/amistadRepository.js y repositories/seguimientoRepository.js (contadores y
 //      listados de CS-45), services/shared/nombreUsuario.js (reglas del nombre),
 //      services/shared/fotoPorDefecto.js, services/shared/paginacion.js (cursor de los
@@ -13,7 +13,7 @@
 // ver y cambiar su propio perfil.
 const bcrypt = require('bcrypt');
 const usuarioRepository = require('../repositories/usuarioRepository');
-const fotoRepository = require('../repositories/fotoRepository');
+const cloudinary = require('../externos/cloudinary');
 const amistadRepository = require('../repositories/amistadRepository');
 const seguimientoRepository = require('../repositories/seguimientoRepository');
 const { leerPaginacion, cortarPagina } = require('./shared/paginacion');
@@ -102,7 +102,7 @@ async function actualizarFotoPropia(id, archivo) {
 
   let url;
   try {
-    url = await fotoRepository.subirFotoPerfil(id, archivo.buffer);
+    url = await cloudinary.subirFotoPerfil(id, archivo.buffer);
   } catch (err) {
     // Cloudinary responde 400 si el archivo empieza como una imagen pero está dañado
     if (err.http_code === 400) {

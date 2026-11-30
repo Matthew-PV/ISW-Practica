@@ -234,7 +234,7 @@ Middleware que **limita cuántas peticiones** puede hacer una misma IP en un per
 Librería para enviar emails desde Node.js a través de un servidor de correo **SMTP**. PlanB la usa para el enlace de recuperación de la contraseña (CS-64).
 
 * La dirección del servidor y sus credenciales van en la variable `SMTP_URL` de `.env`, así que se puede cambiar de proveedor sin tocar el código.
-* Sin `SMTP_URL` (desarrollo), `repositories/emailRepository.js` escribe el email en la consola del servidor, para poder abrir el enlace sin configurar ningún proveedor.
+* Sin `SMTP_URL` (desarrollo), `externos/email.js` escribe el email en la consola del servidor, para poder abrir el enlace sin configurar ningún proveedor.
 
 
 

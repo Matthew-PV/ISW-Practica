@@ -3,7 +3,7 @@
 // Usa: repositories/lugarRepository.js y repositories/ciudadRepository.js.
 const ciudadRepository = require('../repositories/ciudadRepository');
 const lugarRepository = require('../repositories/lugarRepository');
-const nominatimRepository = require('../repositories/nominatimRepository');
+const nominatim = require('../externos/nominatim');
 const { leerTextoCorto, ID_MAX } = require('./shared/datosExperiencia');
 const { crearError } = require('../errores');
 
@@ -23,7 +23,7 @@ async function buscar({ q, ciudadId }) {
   const id = leerCiudadId(ciudadId);
   const ciudad = await ciudadRepository.buscarPorId(id);
   if (!ciudad) throw crearError('La ciudad seleccionada no existe', 400);
-  return nominatimRepository.buscar(texto, ciudad);
+  return nominatim.buscar(texto, ciudad);
 }
 
 async function resolverLugares(lugares, ciudad, existentes = []) {
@@ -43,7 +43,7 @@ async function resolverLugares(lugares, ciudad, existentes = []) {
   }
   const externos = nuevos.filter((lugar) => !lugar.proveedorId.startsWith('demo-'));
   if (externos.length) {
-    const fichas = await nominatimRepository.resolver(
+    const fichas = await nominatim.resolver(
       externos.map((lugar) => lugar.proveedorId),
       ciudad,
     );

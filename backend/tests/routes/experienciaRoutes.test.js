@@ -3,7 +3,7 @@ jest.mock('../../src/repositories/usuarioRepository');
 jest.mock('../../src/repositories/ciudadRepository');
 jest.mock('../../src/repositories/experienciaRepository');
 jest.mock('../../src/services/shared/visibilidad');
-jest.mock('../../src/repositories/nominatimRepository');
+jest.mock('../../src/externos/nominatim');
 
 const request = require('supertest');
 const bcrypt = require('bcrypt');
@@ -12,7 +12,7 @@ const usuarioRepository = require('../../src/repositories/usuarioRepository');
 const ciudadRepository = require('../../src/repositories/ciudadRepository');
 const experienciaRepository = require('../../src/repositories/experienciaRepository');
 const visibilidad = require('../../src/services/shared/visibilidad');
-const nominatimRepository = require('../../src/repositories/nominatimRepository');
+const nominatim = require('../../src/externos/nominatim');
 
 const CIUDAD = { id: 1, nombre: 'Madrid', pais: 'España' };
 const DATOS = { titulo: 'Tarde cultural', descripcion: 'Museo y paseo', ciudadId: 1 };
@@ -162,7 +162,7 @@ test('al crear rechaza lugares de otra ciudad sin crear el plan', async () => {
 
 test('CS-50: una ficha externa se obtiene del proveedor antes de guardar', async () => {
   const externa = { ...PLAZA_MAYOR, proveedorId: 'osm:R2:tourism' };
-  nominatimRepository.resolver.mockResolvedValue([externa]);
+  nominatim.resolver.mockResolvedValue([externa]);
   const agente = await agenteConSesion();
   const res = await agente.post('/api/experiencias').send({
     ...DATOS,
@@ -177,9 +177,7 @@ test('CS-50: una ficha externa se obtiene del proveedor antes de guardar', async
 });
 
 test('CS-50: si el proveedor falla, no guarda ni el plan ni sus lugares', async () => {
-  nominatimRepository.resolver.mockRejectedValue(
-    Object.assign(new Error('Sin proveedor'), { status: 503 }),
-  );
+  nominatim.resolver.mockRejectedValue(Object.assign(new Error('Sin proveedor'), { status: 503 }));
   const agente = await agenteConSesion();
   const res = await agente.post('/api/experiencias').send({
     ...DATOS,

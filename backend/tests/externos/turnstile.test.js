@@ -1,7 +1,7 @@
 // Servicio real del CAPTCHA, simulando la respuesta de Cloudflare (setup.js lo sustituye en el resto)
-jest.unmock('../../src/services/captchaService');
+jest.unmock('../../src/externos/turnstile');
 
-const captchaService = require('../../src/services/captchaService');
+const turnstile = require('../../src/externos/turnstile');
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -17,7 +17,7 @@ test('token válido según Cloudflare → true, enviando la clave secreta y el t
   process.env.TURNSTILE_SECRET_KEY = 'secreto';
   const fetch = cloudflareResponde({ success: true });
 
-  expect(await captchaService.verificar('token', '1.2.3.4')).toBe(true);
+  expect(await turnstile.verificar('token', '1.2.3.4')).toBe(true);
   const cuerpo = fetch.mock.calls[0][1].body;
   expect(cuerpo.get('secret')).toBe('secreto');
   expect(cuerpo.get('response')).toBe('token');
@@ -26,26 +26,26 @@ test('token válido según Cloudflare → true, enviando la clave secreta y el t
 test('token rechazado por Cloudflare → false', async () => {
   cloudflareResponde({ success: false });
 
-  expect(await captchaService.verificar('token')).toBe(false);
+  expect(await turnstile.verificar('token')).toBe(false);
 });
 
 test('sin token → false, sin llamar a Cloudflare', async () => {
   const fetch = cloudflareResponde({ success: true });
 
-  expect(await captchaService.verificar(undefined)).toBe(false);
+  expect(await turnstile.verificar(undefined)).toBe(false);
   expect(fetch).not.toHaveBeenCalled();
 });
 
 test('si no se puede contactar con Cloudflare → false', async () => {
   jest.spyOn(global, 'fetch').mockRejectedValue(new Error('sin red'));
 
-  expect(await captchaService.verificar('token')).toBe(false);
+  expect(await turnstile.verificar('token')).toBe(false);
 });
 
 test('la llamada a Cloudflare lleva un plazo máximo para no dejar el registro colgado', async () => {
   const fetch = cloudflareResponde({ success: true });
 
-  await captchaService.verificar('token');
+  await turnstile.verificar('token');
 
   expect(fetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
 });
