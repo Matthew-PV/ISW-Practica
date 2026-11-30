@@ -23,6 +23,13 @@ test('la búsqueda consulta al proveedor externo con la ciudad del servidor', as
   expect(nominatim.buscar).toHaveBeenCalledWith('museo', MADRID);
 });
 
+test('un identificador de ciudad fuera del rango de la base responde 400', async () => {
+  await expect(servicio.buscar({ q: 'museo', ciudadId: '2147483648' })).rejects.toMatchObject({
+    status: 400,
+  });
+  expect(nominatim.buscar).not.toHaveBeenCalled();
+});
+
 test('resuelve una ficha nueva en el proveedor y conserva solo la nota del autor', async () => {
   nominatim.resolver.mockResolvedValue([ficha]);
   expect(
