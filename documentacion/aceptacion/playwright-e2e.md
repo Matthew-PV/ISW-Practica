@@ -17,6 +17,7 @@ Supertest y Cucumber, sin sustituirlas.
 - Express: servidor real de PlanB.
 - Prisma y MySQL: persistencia real.
 - Docker: aislamiento de la base de datos.
+- Node.js HTTP: simulación del proveedor externo de lugares.
 
 ## Pruebas implementadas
 
@@ -29,9 +30,31 @@ Supertest y Cucumber, sin sustituirlas.
 | amistades.spec.js | Amistades y seguimiento | CS-61, CS-45 |
 | visibilidad.spec.js | Privacidad y permisos | CS-22, CS-30 |
 | compartir-enlace.spec.js | Copia y apertura de enlaces | CS-37 |
+| seguidos.spec.js | Listado de seguidos y persistencia del seguimiento | CS-72 |
+| crear-plan-lugares.spec.js | Publicación de planes con lugares y notas | CS-50 |
+| editar-lugares.spec.js | Edición, reordenación y eliminación de lugares | CS-50 |
+| mapa.spec.js | Marcadores, interacción y tolerancia a fallos del mapa | CS-73 |
+| busqueda-filtros.spec.js | Combinación y persistencia de filtros | CS-10, CS-53 |
+| navegacion-ciudad.spec.js | Navegación a los planes de una ciudad | CS-75 |
+| ciudad-sin-resultados.spec.js | Ciudades vacías e inexistentes | CS-75 |
+| pagina-no-encontrada.spec.js | Errores HTTP 404 y recuperación de la navegación | CS-76 |
+| inicio-sesion-incorrecto.spec.js | Rechazo de credenciales incorrectas | CS-59 |
+| cerrar-sesion.spec.js | Cierre de sesión y protección de recursos | CS-59 |
 
-También se incluye un escenario Gherkin de inicio de
-sesión ejecutado mediante Cucumber y Playwright.
+## Escenarios Cucumber E2E
+
+Los escenarios se encuentran en backend/e2e/features
+y sus implementaciones en backend/e2e/steps.
+
+| Escenario | Comportamiento |
+|---|---|
+| inicio-sesion.feature | Inicio de sesión correcto |
+| crear-plan-lugares.feature | Publicación de planes con lugares y notas |
+| seguimiento.feature | Seguir y dejar de seguir a un usuario |
+| busqueda-filtros.feature | Búsqueda mediante filtros combinados |
+
+Los escenarios reutilizan los pasos de autenticación
+y la configuración común del navegador.
 
 ## Instalación
 
@@ -108,7 +131,7 @@ npm.cmd run test:bdd:e2e
 Prueba individual:
 
 ```powershell
-npm.cmd run test:e2e -- valoraciones.spec.js
+npm.cmd run test:e2e -- mapa.spec.js
 ```
 
 Los dos sistemas preparan los datos, arrancan el servidor,
@@ -116,6 +139,29 @@ ejecutan las pruebas y cierran el servidor automáticamente.
 
 No deben ejecutarse simultáneamente porque comparten
 el mismo puerto y la misma base de datos.
+
+## Simulación del proveedor de lugares
+
+El servidor E2E inicia un proveedor HTTP local mediante
+backend/e2e/proveedor-lugares.cjs.
+
+Este proveedor reproduce las operaciones search y lookup
+de Nominatim utilizando lugares ficticios y respuestas
+controladas.
+
+La variable NOMINATIM_URL se configura exclusivamente
+en el proceso del servidor E2E, antes de cargar PlanB.
+
+De esta manera se comprueba el recorrido real entre
+el navegador, el frontend, el backend y MySQL sin
+depender del servicio público de Nominatim.
+
+No se modifica el comportamiento de producción ni
+se añaden dependencias externas.
+
+La prueba del mapa simula además un fallo de descarga
+de las teselas de OpenStreetMap y comprueba que los
+marcadores y el listado siguen funcionando.
 
 ## Informes
 
@@ -156,11 +202,16 @@ ni para guardar información que se quiera conservar.
 No se utilizan las credenciales de la base compartida,
 ni se suben fotografías a Cloudinary.
 
+Las nuevas pruebas preparan sus propios planes o
+utilizan los datos de demostración cuando es necesario.
+
 ## Limitaciones
 
 - Las pruebas están configuradas para Chromium.
 - Se necesita Docker en funcionamiento.
 - La prueba de compartir enlaces utiliza el portapapeles.
+- No se comprueba la disponibilidad real de Nominatim.
+- La prueba específica del mapa simula un fallo de su fondo.
 - No se cubren todavía todos los escenarios de PlanB.
 - La integración con Jenkins u otro sistema CI queda
   fuera del alcance de esta implementación.
@@ -173,5 +224,14 @@ ni se suben fotografías a Cloudinary.
 - Regresión de MySQL: superada.
 - Regresión de Cucumber original: superada.
 
-La incorporación de Playwright no requiere modificar
-las funcionalidades existentes de PlanB.
+## Ampliación — 30/11/2026
+
+- Playwright: 17 pruebas superadas.
+- Cucumber con Playwright: 4 escenarios superados.
+- Regresión general de Jest: superada.
+
+Se incorporan diez pruebas Playwright y tres escenarios
+Cucumber E2E adicionales.
+
+La ampliación no modifica las funcionalidades existentes
+de PlanB ni requiere nuevas dependencias.
