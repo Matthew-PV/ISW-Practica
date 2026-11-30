@@ -1,24 +1,7 @@
-const { passwordDemo } = require('./credenciales.cjs');
 const { test, expect } = require('@playwright/test');
+const { iniciarSesion } = require('./sesion.cjs');
 
 const baseURL = 'http://localhost:3010';
-
-async function iniciarSesion(page, usuario) {
-  await page.goto(baseURL + '/paginas/acceso/iniciar-sesion.html');
-
-  await page.getByLabel('Email').fill(usuario + '@planb.local');
-
-  await page.getByLabel('Contraseña', { exact: true }).fill(passwordDemo);
-
-  await page
-    .getByRole('button', {
-      name: 'Entrar',
-      exact: true,
-    })
-    .click();
-
-  await expect(page.locator('#nombre-usuario')).toHaveText(usuario);
-}
 
 test('Un usuario puede copiar y compartir el enlace de un plan', async ({
   page,

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { passwordDemo } = require('./credenciales.cjs');
+const { iniciarSesion } = require('./sesion.cjs');
 const catalogo = require('../data/lugares-madrid.json');
 
 const baseURL = 'http://localhost:3010';
@@ -12,20 +12,7 @@ test('Un usuario puede editar, reordenar y eliminar lugares de un plan', async (
 
   // 1. Iniciar sesión
 
-  await page.goto(baseURL + '/paginas/acceso/iniciar-sesion.html');
-
-  await page.getByLabel('Email').fill('demo_ana@planb.local');
-
-  await page.getByLabel('Contraseña', { exact: true }).fill(passwordDemo);
-
-  await page
-    .getByRole('button', {
-      name: 'Entrar',
-      exact: true,
-    })
-    .click();
-
-  await expect(page.locator('#nombre-usuario')).toHaveText('demo_ana');
+  await iniciarSesion(page);
 
   // 2. Obtener la ciudad de Madrid
 

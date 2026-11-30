@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { iniciarSesion } = require('./sesion.cjs');
 const { passwordDemo } = require('./credenciales.cjs');
 
 const baseURL = 'http://localhost:3010';
@@ -8,20 +9,7 @@ test('Cerrar sesión impide acceder a contenido protegido', async ({ page }) => 
 
   // 1. Iniciar sesión
 
-  await page.goto(baseURL + '/paginas/acceso/iniciar-sesion.html');
-
-  await page.getByLabel('Email').fill('demo_ana@planb.local');
-
-  await page.getByLabel('Contraseña', { exact: true }).fill(passwordDemo);
-
-  await page
-    .getByRole('button', {
-      name: 'Entrar',
-      exact: true,
-    })
-    .click();
-
-  await expect(page.locator('#nombre-usuario')).toHaveText('demo_ana');
+  await iniciarSesion(page);
 
   // 2. Comprobar que existe una sesión válida
 

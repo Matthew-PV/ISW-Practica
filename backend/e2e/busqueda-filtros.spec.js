@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { iniciarSesion } = require('./sesion.cjs');
 const { passwordDemo } = require('./credenciales.cjs');
 
 const baseURL = 'http://localhost:3010';
@@ -94,20 +95,7 @@ test('La búsqueda combina correctamente los filtros de planes', async ({ page, 
 
     // 4. Ana inicia sesión en el navegador
 
-    await page.goto(baseURL + '/paginas/acceso/iniciar-sesion.html');
-
-    await page.getByLabel('Email').fill('demo_ana@planb.local');
-
-    await page.getByLabel('Contraseña', { exact: true }).fill(passwordDemo);
-
-    await page
-      .getByRole('button', {
-        name: 'Entrar',
-        exact: true,
-      })
-      .click();
-
-    await expect(page.locator('#nombre-usuario')).toHaveText('demo_ana');
+    await iniciarSesion(page);
 
     // 5. Buscar exclusivamente nuestros planes
 

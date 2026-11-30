@@ -1,5 +1,6 @@
 const { passwordDemo } = require('./credenciales.cjs');
 const { test, expect } = require('@playwright/test');
+const { iniciarSesion } = require('./sesion.cjs');
 
 test('Un usuario puede publicar y actualizar una valoración', async ({ page, request }) => {
   test.setTimeout(90000);
@@ -44,20 +45,7 @@ test('Un usuario puede publicar y actualizar una valoración', async ({ page, re
   const plan = await respuestaPlan.json();
 
   // 4. Ana inicia sesión desde el navegador
-  await page.goto(baseURL + '/paginas/acceso/iniciar-sesion.html');
-
-  await page.getByLabel('Email').fill('demo_ana@planb.local');
-
-  await page.getByLabel('Contraseña', { exact: true }).fill(passwordDemo);
-
-  await page
-    .getByRole('button', {
-      name: 'Entrar',
-      exact: true,
-    })
-    .click();
-
-  await expect(page.locator('#nombre-usuario')).toHaveText('demo_ana');
+  await iniciarSesion(page);
 
   // 5. Abrir el plan de Luis
   await page.goto(baseURL + '/paginas/experiencias/experiencia.html?id=' + plan.id);

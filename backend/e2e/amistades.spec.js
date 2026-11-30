@@ -1,25 +1,13 @@
-const { passwordDemo } = require('./credenciales.cjs');
 const { test, expect } = require('@playwright/test');
+const { iniciarSesion: iniciarSesionComun } = require('./sesion.cjs');
 
 const baseURL = 'http://localhost:3010';
 
-// Función reutilizable para iniciar sesión
+// Inicia sesión y comprueba que se llega a la bienvenida
 async function iniciarSesion(page, usuario) {
-  await page.goto(baseURL + '/paginas/acceso/iniciar-sesion.html');
-
-  await page.getByLabel('Email').fill(usuario + '@planb.local');
-
-  await page.getByLabel('Contraseña', { exact: true }).fill(passwordDemo);
-
-  await page
-    .getByRole('button', {
-      name: 'Entrar',
-      exact: true,
-    })
-    .click();
+  await iniciarSesionComun(page, usuario);
 
   await expect(page).toHaveURL(/\/paginas\/cuenta\/bienvenida\.html$/, { timeout: 15000 });
-  await expect(page.locator('#nombre-usuario')).toHaveText(usuario);
 }
 
 // Función reutilizable para visitar un perfil

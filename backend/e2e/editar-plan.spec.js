@@ -1,5 +1,5 @@
-const { passwordDemo } = require('./credenciales.cjs');
 const { test, expect } = require('@playwright/test');
+const { iniciarSesion } = require('./sesion.cjs');
 
 test('Un usuario puede editar un plan propio', async ({ page }) => {
   test.setTimeout(60000);
@@ -9,20 +9,7 @@ test('Un usuario puede editar un plan propio', async ({ page }) => {
   const tituloNuevo = tituloOriginal + ' editado';
 
   // 1. Iniciar sesión
-  await page.goto(baseURL + '/paginas/acceso/iniciar-sesion.html');
-
-  await page.getByLabel('Email').fill('demo_ana@planb.local');
-
-  await page.getByLabel('Contraseña', { exact: true }).fill(passwordDemo);
-
-  await page
-    .getByRole('button', {
-      name: 'Entrar',
-      exact: true,
-    })
-    .click();
-
-  await expect(page.locator('#nombre-usuario')).toHaveText('demo_ana');
+  await iniciarSesion(page);
 
   // 2. Obtener la ciudad de Madrid
   const respuestaCiudades = await page.request.get(baseURL + '/api/ciudades');
