@@ -20,10 +20,7 @@ setDefaultTimeout(30000);
 Before(async function () {
 
 
-    this.browser = await chromium.launch({
-        headless: false,
-        slowMo: 500
-    });
+    this.browser = await chromium.launch();
 
     this.context = await this.browser.newContext({
         viewport: {

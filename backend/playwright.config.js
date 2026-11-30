@@ -34,15 +34,9 @@ module.exports = defineConfig({
 
         browserName: 'chromium',
 
-        headless: false,
-
         viewport: {
             width: 1280,
             height: 800
-        },
-
-        launchOptions: {
-            slowMo: 500
         },
 
         screenshot: 'only-on-failure',
