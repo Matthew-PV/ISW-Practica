@@ -29,7 +29,7 @@ Funcionalidades implementadas, con su historia de usuario:
 | CS-01 · Valorar una experiencia | Puntuación del 1 al 5 y comentario opcional |
 | CS-63 · Pantalla de valoraciones | La página de una experiencia con sus valoraciones (sin «Útil» ni «Reportar», retirados en CS-77) |
 | CS-48 · Valoraciones de amigos y seguidores | Sección propia en la página de la experiencia |
-| CS-77 · Gestión de mis contenidos y notificaciones | Borrar un plan propio, mi valoración y quitar un seguidor |
+| CS-77 · Gestión de mis contenidos y notificaciones | Borrar un plan propio, mi valoración y quitar un seguidor; página de notificaciones (solo solicitudes de amistad pendientes) |
 
 El resto de módulos se construye después sobre la misma arquitectura.
 

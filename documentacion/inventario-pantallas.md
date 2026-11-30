@@ -39,7 +39,7 @@
 | 21 | `seguidores.html` | Personas y social | diseño futuro | Seguidores y seguidos | [seguidores.svg](diseno/seguidores.svg) |
 | 22 | `/paginas/social/amigos.html` | Personas y social | implementada | Amigos | [solicitudes.svg](diseno/solicitudes.svg) |
 | 23 | `/paginas/cuenta/ajustes.html` | Cuenta | a reorganizar | Ajustes | [ajustes.svg](diseno/ajustes.svg) |
-| 24 | `notificaciones.html` | Sistema | diseño futuro | Notificaciones | [notificaciones.svg](diseno/notificaciones.svg) |
+| 24 | `notificaciones.html` | Social | implementada (CS-77, solo solicitudes de amistad) | Notificaciones | [notificaciones.svg](diseno/notificaciones.svg) |
 | 25 | `error.html` | Sistema | diseño futuro | Error del servidor | [error.svg](diseno/error.svg) |
 | 26 | `sin-permiso.html` | Sistema | diseño futuro | Sin permiso | [sin-permiso.svg](diseno/sin-permiso.svg) |
 

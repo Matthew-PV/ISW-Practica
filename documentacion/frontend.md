@@ -49,7 +49,7 @@ flowchart TB
         ajustes["Ajustes<br/>/paginas/cuenta/ajustes.html<br/>(a reorganizar)"]
     end
     subgraph g_5["Sistema"]
-        notificaciones["Notificaciones<br/>notificaciones.html<br/>(diseño futuro)"]
+        notificaciones["Notificaciones<br/>/paginas/social/notificaciones.html<br/>(implementada)"]
         error["Error del servidor<br/>error.html<br/>(diseño futuro)"]
         sin_permiso["Sin permiso<br/>sin-permiso.html<br/>(diseño futuro)"]
     end
@@ -115,9 +115,7 @@ flowchart TB
     amigos -->|"Una persona"| usuario
     seguidores -->|"Una persona"| usuario
     amigos -->|"Solicitante"| usuario
-    notificaciones -->|"Solicitud de amistad"| amigos
-    notificaciones -->|"Valoración o plan"| experiencia
-    notificaciones -->|"Nuevo seguidor"| usuario
+    notificaciones -->|"Solicitante"| usuario
     experiencia -->|"Contenido no visible"| sin_permiso
     usuario -->|"Usuario no existe"| no_encontrada
     bienvenida -->|"Fallo del servidor"| error
@@ -130,11 +128,11 @@ flowchart TB
 
 **Entrada:** `/` sirve `index.html`, la landing pública, con enlaces a `/paginas/acceso/iniciar-sesion.html` y `/paginas/acceso/registro.html`. Con la sesión ya iniciada, la landing lleva a `/paginas/cuenta/bienvenida.html` (`landing.js`); un inicio de sesión o un registro correctos también.
 
-**Cabecera común:** las páginas con sesión (`bienvenida`, `explorar`, `mis-planes`, `amigos`, `perfil`, `ajustes`, `usuario` y `experiencia`) comparten `header.cabecera`: la marca PlanB, las pestañas «Inicio», «Explorar», «Mis planes» y «Amigos», un buscador (salvo en `explorar`, que lo lleva en la fila de sus pestañas), la campana de notificaciones y el menú de cuenta (ver «Cabecera común» más abajo).
+**Cabecera común:** las páginas con sesión (`bienvenida`, `explorar`, `mis-planes`, `amigos`, `notificaciones`, `perfil`, `ajustes`, `usuario` y `experiencia`) comparten `header.cabecera`: la marca PlanB, las pestañas «Inicio», «Explorar», «Mis planes» y «Amigos», un buscador (salvo en `explorar`, que lo lleva en la fila de sus pestañas), la campana de notificaciones y el menú de cuenta (ver «Cabecera común» más abajo).
 
 **Sesión no válida:** si una página con sesión recibe 401, `irAlLogin` (en `js/shared/pantalla.js`) lleva a `/paginas/acceso/iniciar-sesion.html`. Si la carga falla por otro motivo, `alFallarCarga` deja a la persona en la página con un aviso y «Reintentar». Al volver con «atrás» a una pantalla que el navegador restaura tal cual, se recarga.
 
-**Red lenta o caída:** una carga que falla no se muestra como vacía y ofrece «Reintentar» (la campana reintenta al abrirse). Mientras se envía una acción de amistad o seguimiento no se admite otra; el formulario de plan no se cierra mientras guarda; el de valoración no se puede usar hasta saber si ya hay una; «Nuevo plan» espera al catálogo de ciudades y opciones.
+**Red lenta o caída:** una carga que falla no se muestra como vacía y ofrece «Reintentar». Mientras se envía una acción de amistad o seguimiento no se admite otra; el formulario de plan no se cierra mientras guarda; el de valoración no se puede usar hasta saber si ya hay una; «Nuevo plan» espera al catálogo de ciudades y opciones.
 
 Las URL de detalle incluyen parámetros: `/paginas/social/usuario.html?nombre=...` identifica a la persona, `/paginas/experiencias/experiencia.html?id=...` la experiencia, `/paginas/experiencias/explorar.html?q=...` el texto a buscar y `/paginas/acceso/restablecer.html?token=...` recibe el código del enlace de recuperación. Un enlace a un usuario lleva a `/paginas/cuenta/perfil.html` si es el propio usuario y a `/paginas/social/usuario.html?nombre=...` si es otro: lo decide `crearEnlacePerfil`.
 
@@ -158,6 +156,7 @@ Cada página carga primero `js/shared/api.js`, después los módulos compartidos
 | `/paginas/cuenta/perfil.html` | `perfil.js` | `perfil.css` | `api`, `pantalla`, `pestanas`, `cabecera`, `planes`, `experiencias` | `GET /perfil`, `GET /perfil/resumen`, `/perfil/amigos`, `/perfil/seguidores` y `/perfil/seguidos`, `GET /experiencias?autor=` | CS-45, CS-44, CS-72 |
 | `/paginas/cuenta/ajustes.html` | `ajustes.js` | ninguno | `api`, `pantalla`, `pestanas`, `cabecera`, `password`, `movimiento` | `GET` y `PUT /perfil`, `GET /ciudades`, `PUT /perfil/foto`, `PUT /perfil/password` | CS-47, CS-64 |
 | `/paginas/social/amigos.html` | `social/amigos.js` | `perfil.css` | `api`, `pantalla`, `cabecera` | `GET /amistades/solicitudes`, `PATCH /amistades/:id`, `GET /perfil/amigos` | CS-61, CS-45 |
+| `/paginas/social/notificaciones.html` | `social/notificaciones.js` | `perfil.css` | `api`, `pantalla`, `cabecera` | `GET /amistades/solicitudes`, `PATCH /amistades/:id` | CS-77 |
 | `/paginas/social/usuario.html` | `usuario.js` | `perfil.css` | `api`, `pantalla`, `cabecera`, `planes`, `experiencias` | `GET /usuarios/:nombre`, `POST` y `DELETE /amistades`, `PATCH /amistades/:id`, `POST` y `DELETE /seguimientos`, `GET /experiencias?autor=` | CS-62, CS-61, CS-44 |
 | `/paginas/experiencias/experiencia.html` | `valoraciones.js`, `experiencia.js` | `experiencia.css` | `api`, `pestanas`, `pantalla`, `cabecera`, `lugares`, `mapa` (y Leaflet) | `GET /experiencias/:id` (incluye lugares), `GET /auth/yo`, `GET /experiencias/:id/resumen`, `GET` y `PUT /experiencias/:id/valoracion`, `GET /experiencias/:id/valoraciones` y `/valoraciones/amigos` | CS-30, CS-63, CS-48, CS-01, CS-14, CS-50, CS-73 |
 
@@ -221,7 +220,7 @@ Las páginas con sesión llevan `header.cabecera`, con el mismo HTML en todas (E
 
 * La marca PlanB y los enlaces «Inicio», «Explorar», «Mis planes» y «Amigos», dentro de un `nav` con `aria-label="Principal"`; en la página actual el enlace lleva `aria-current="page"`.
 * Un buscador de planes y personas (`form[role="search"]`, píldora con el botón relleno encajado) que envía a `/paginas/experiencias/explorar.html?q=`. No se envía si el texto está vacío (`cabecera.js` lo aplica a todo `form[role="search"]`, también al de Explorar).
-* La campana, un `<details class="menu-notificaciones">` con el contador `#contador-notificaciones`, la lista `#lista-notificaciones` (una por solicitud de amistad pendiente, de `GET /api/amistades/solicitudes`; el nombre lleva al perfil de quien la envía y «Aceptar» y «Rechazar» la responden ahí mismo, con mensaje de resultado, foco en él y contador actualizado), `#sin-notificaciones` (dice «Cargando…», que no hay nada nuevo o que no se han podido cargar) y el enlace «Ver amigos y solicitudes» a `/paginas/social/amigos.html`. Se cierra con clic fuera o Escape.
+* La campana, un enlace `a.enlace-notificaciones` a `/paginas/social/notificaciones.html` (`aria-label="Notificaciones"`) con el contador `#contador-notificaciones`: `cabecera.js` pide `GET /api/amistades/solicitudes` y muestra cuántas solicitudes de amistad hay pendientes (oculto si no hay o si la petición falla); al responder una en Notificaciones o en Amigos, el evento `solicitud-respondida` descuenta una.
 * El menú de cuenta, un `<details class="menu-cuenta">` cuyo resumen lleva el avatar (`img.menu-avatar`, 32 px: la foto del usuario que `cabecera.js` pide a `/api/perfil`, o la foto por defecto) y que contiene «Mi perfil», «Ajustes» y el botón «Cerrar sesión» (`data-cerrar-sesion`). Se cierra al hacer clic fuera, al pulsar Escape (el foco vuelve al resumen) y al elegir una opción, salvo «Cerrar sesión», que deja ver la espera.
 
 `js/shared/cabecera.js` engancha esos comportamientos. «Cerrar sesión» llama a `POST /api/auth/logout` y va a `/paginas/acceso/iniciar-sesion.html`; mientras espera, el botón se desactiva y muestra «Cerrando sesión…», y si falla se restaura y aparece un aviso `role="alert"` bajo la cabecera.
@@ -333,7 +332,11 @@ Pruebas: `ajustes.test.js`, `ajustes.foto.test.js`, `ajustes.password.test.js` y
 
 Arriba, las solicitudes recibidas, cada una con «Aceptar» y «Rechazar»; si no hay ninguna se ve «No tienes solicitudes pendientes.». Al responder, la fila pasa a un mensaje («Ahora sois amigos de X» con «Ver perfil», o «Solicitud rechazada: X») que recibe el foco. Los botones de amistad de todas las pantallas salen de `crearBotonesAmistad`. Si una de las dos listas falla, su aviso ofrece «Reintentar». Debajo, «Tus amigos» (`#lista-amigos`, de `GET /api/perfil/amigos`, con «Cargar más») que se actualiza al aceptar. Si la solicitud ya no se puede responder (400 o 404), la lista se vuelve a pedir y la campana la marca con el motivo. La campana, esta página y el perfil de otro usuario se enteran con el evento `solicitud-respondida` (`detail.id`, `detail.aceptada`).
 
-Se llega desde la pestaña «Amigos» o desde la campana de la cabecera. Pruebas: `amigos.test.js` y `estados.test.js`.
+Se llega desde la pestaña «Amigos». Pruebas: `amigos.test.js` y `estados.test.js`.
+
+### `/paginas/social/notificaciones.html`: notificaciones
+
+CS-77. Solo las solicitudes de amistad pendientes (`#lista-notificaciones`, de `GET /api/amistades/solicitudes`), cada una con el nombre que lleva al perfil, «Aceptar» y «Rechazar» (los mismos botones y fila que en Amigos, `crearFilaSolicitud`). No hay otros tipos de aviso ni historial: al aceptar o rechazar, la solicitud desaparece de la lista y se emite `solicitud-respondida`. Sin solicitudes se ve `#sin-notificaciones` con `vacio-solicitudes.svg`. Si la carga falla, `#error-notificaciones` ofrece «Reintentar»; si responder falla, la solicitud sigue y sale el motivo (si ya no existe, se recarga la lista). Se llega desde la campana de la cabecera. La sección «Solicitudes recibidas» de Amigos se mantiene. Pruebas: `notificaciones.test.js` y `cabecera.test.js`.
 
 ### `/paginas/social/usuario.html?nombre=`: perfil de otro usuario
 

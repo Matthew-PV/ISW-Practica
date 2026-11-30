@@ -77,6 +77,32 @@ Then(
   },
 );
 
+Given('que Beatriz ha enviado una solicitud de amistad a Ana para CS-77', async function () {
+  const res = await this.cs77Beatriz.agente
+    .post('/api/amistades')
+    .send({ destinatarioId: this.cs77Ana.usuario.id });
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  this.cs77Solicitud = res.body;
+});
+
+When('Ana acepta la solicitud de Beatriz para CS-77', async function () {
+  this.cs77Respuesta = await this.cs77Ana.agente
+    .patch(`/api/amistades/${this.cs77Solicitud.id}`)
+    .send({ aceptar: true });
+});
+
+When('Ana rechaza la solicitud de Beatriz para CS-77', async function () {
+  this.cs77Respuesta = await this.cs77Ana.agente
+    .patch(`/api/amistades/${this.cs77Solicitud.id}`)
+    .send({ aceptar: false });
+});
+
+Then('Ana tiene {int} solicitudes pendientes para CS-77', async function (total) {
+  const res = await this.cs77Ana.agente.get('/api/amistades/solicitudes');
+  assert.equal(res.status, 200);
+  assert.equal(res.body.length, total);
+});
+
 When('Ana borra su plan para CS-77', async function () {
   this.cs77Respuesta = await this.cs77Ana.agente.delete(`/api/experiencias/${this.cs77Plan.id}`);
 });

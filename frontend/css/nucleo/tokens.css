@@ -29,7 +29,7 @@ layer(bootstrap);
     --color-foco: #1d4ed8;
     --color-borde-campo: #7a6f8c;
     --color-borde-suave: #e8e3ee;
-    /* Solo los paneles que flotan sobre la página (menú de cuenta y notificaciones) */
+    /* Solo los paneles que flotan sobre la página (menú de cuenta) */
     --color-borde-flotante: #cfc6da;
     --sombra-flotante: 0 12px 32px rgb(45 20 60 / 0.18);
 

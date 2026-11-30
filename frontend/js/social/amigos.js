@@ -1,9 +1,9 @@
 // Página Amigos (/paginas/social/amigos.html): arriba las solicitudes de amistad pendientes que ha recibido la
 // persona de la sesión, con «Aceptar» y «Rechazar»; debajo, su lista de amigos. Se ejecuta nada más
 // cargar la página. Usa `api` de shared/api.js y `crearEnlacePerfil`, `crearFilaPersona`,
-// `listaConCargarMas`, `crearHuecoCarga`, `crearBotonesAmistad`, `mostrarErrorConReintento` y `ocultarMensaje` de shared/pantalla.js.
-// La campana de la cabecera (shared/cabecera.js) también responde solicitudes: las dos partes se avisan con
-// el evento 'solicitud-respondida' ({ detail: { id, aceptada } }).
+// `listaConCargarMas`, `crearHuecoCarga`, `crearFilaSolicitud`, `mostrarErrorConReintento` y `ocultarMensaje` de shared/pantalla.js.
+// La página de notificaciones también responde solicitudes: se avisan con el evento
+// 'solicitud-respondida' ({ detail: { id, aceptada } }), que también descuenta la campana de la cabecera.
 
 const solicitudesRecibidas = document.getElementById('solicitudes-recibidas');
 const sinSolicitudes = document.getElementById('sin-solicitudes');
@@ -16,36 +16,10 @@ function actualizarEstadoSolicitudes() {
   sinSolicitudes.classList.toggle('d-none', hay);
 }
 
-// Crea una solicitud con sus dos acciones. El nombre se incorpora como texto para que nunca se
-// interprete como HTML aportado por otra persona.
 function crearSolicitud(solicitud) {
-  const fila = document.createElement('div');
-  fila.className =
-    'list-group-item d-flex justify-content-between align-items-center gap-3 fila-solicitud';
-  fila.dataset.solicitudId = solicitud.id;
-
-  const persona = crearEnlacePerfil(document.createElement('a'), solicitud.solicitante);
-  persona.className = 'd-flex align-items-center gap-3 fila-solicitud-persona';
-  const foto = document.createElement('img');
-  foto.src = solicitud.solicitante.foto;
-  foto.alt = '';
-  foto.width = 40;
-  foto.height = 40;
-  foto.className = 'rounded-circle';
-  const nombre = document.createElement('span');
-  nombre.textContent = solicitud.solicitante.nombreUsuario;
-  persona.replaceChildren(foto, nombre);
-
-  const acciones = document.createElement('div');
-  acciones.className = 'd-flex gap-2';
-  acciones.append(
-    ...crearBotonesAmistad('recibida', (accion) =>
-      responderSolicitud(solicitud, accion === 'aceptar', fila),
-    ),
+  return crearFilaSolicitud(solicitud, (aceptar, fila) =>
+    responderSolicitud(solicitud, aceptar, fila),
   );
-
-  fila.append(persona, acciones);
-  return fila;
 }
 
 function mostrarSolicitudes(solicitudes) {
@@ -111,7 +85,7 @@ async function responderSolicitud(solicitud, aceptar, fila) {
   }
 }
 
-// Una solicitud respondida (aquí o en la campana): se quita de las pendientes y, si se aceptó, se
+// Una solicitud respondida (aquí o en Notificaciones): se quita de las pendientes y, si se aceptó, se
 // recarga la lista de amigos
 document.addEventListener('solicitud-respondida', (e) => {
   solicitudesRecibidas.querySelector(`[data-solicitud-id="${e.detail.id}"]`)?.remove();

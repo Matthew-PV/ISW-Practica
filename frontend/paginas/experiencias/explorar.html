@@ -34,39 +34,29 @@
           <a class="cabecera-enlace" href="/paginas/cuenta/mis-planes.html">Mis planes</a>
           <a class="cabecera-enlace" href="/paginas/social/amigos.html">Amigos</a>
         </nav>
-        <details class="menu-notificaciones">
-          <summary aria-label="Notificaciones">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-              <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
-            </svg>
-            <span
-              id="contador-notificaciones"
-              class="contador-notificaciones d-none"
-              aria-live="polite"
-            ></span>
-          </summary>
-          <div class="menu-notificaciones-lista">
-            <p class="menu-notificaciones-titulo">Notificaciones</p>
-            <div id="lista-notificaciones"></div>
-            <p id="sin-notificaciones" class="menu-notificaciones-vacio"
-              >No tienes notificaciones nuevas.</p
-            >
-            <a class="menu-notificaciones-pie" href="/paginas/social/amigos.html"
-              >Ver amigos y solicitudes</a
-            >
-          </div>
-        </details>
+        <a
+          class="enlace-notificaciones"
+          href="/paginas/social/notificaciones.html"
+          aria-label="Notificaciones"
+          ><svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" /></svg
+          ><span
+            id="contador-notificaciones"
+            class="contador-notificaciones d-none"
+            aria-live="polite"
+          ></span
+        ></a>
         <details class="menu-cuenta">
           <summary
             ><img

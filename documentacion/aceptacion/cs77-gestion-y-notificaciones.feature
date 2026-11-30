@@ -46,3 +46,17 @@ Característica: Gestión de mis contenidos y notificaciones
     Dado que Ana y Beatriz han iniciado sesión para CS-77
     Cuando Ana quita a Beatriz de sus seguidores para CS-77
     Entonces la respuesta de CS-77 es 404
+
+  Escenario: Las notificaciones son las solicitudes pendientes y desaparecen al responderlas
+    Dado que Ana y Beatriz han iniciado sesión para CS-77
+    Y que Beatriz ha enviado una solicitud de amistad a Ana para CS-77
+    Entonces Ana tiene 1 solicitudes pendientes para CS-77
+    Cuando Ana acepta la solicitud de Beatriz para CS-77
+    Entonces la respuesta de CS-77 es 200
+    Y Ana tiene 0 solicitudes pendientes para CS-77
+
+  Escenario: Una solicitud rechazada también desaparece de las notificaciones
+    Dado que Ana y Beatriz han iniciado sesión para CS-77
+    Y que Beatriz ha enviado una solicitud de amistad a Ana para CS-77
+    Cuando Ana rechaza la solicitud de Beatriz para CS-77
+    Entonces Ana tiene 0 solicitudes pendientes para CS-77

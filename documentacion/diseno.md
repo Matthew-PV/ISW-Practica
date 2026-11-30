@@ -40,7 +40,7 @@ Esquema: [diseno/cabecera.svg](diseno/cabecera.svg) (con el menú de cuenta abie
 - **En `/paginas/social/personas.html`** el campo de la cabecera se oculta porque la página lleva el suyo.
 - **Sin sesión:** páginas públicas con logo, «Iniciar sesión» (secundario) y «Crear cuenta» (principal), y **pie** con Ayuda y Términos y privacidad. Las pantallas de acceso van divididas, sin cabecera.
 - Enlace «Saltar al contenido» y `nav` con `aria-label="Principal"`.
-- **Estado:** Explorar, Amigos, la campana y Guardados aún no existen; sus entradas se muestran como en la maqueta.
+- **Estado:** Guardados aún no existe; sus entradas se muestran como en la maqueta.
 
 ## Interacciones
 
@@ -158,7 +158,7 @@ Maquetas de escritorio en color, con contenido de ejemplo y estado vacío. Las d
 | `seguidores.html` | Personas y social | diseño futuro | Pestañas: Seguidores | Seguidos; Filas de persona. Aún no tienes seguidores | [seguidores.svg](diseno/seguidores.svg) |
 | `/paginas/social/solicitudes.html` | Personas y social | implementada | Solicitudes | [solicitudes.svg](diseno/solicitudes.svg) |
 | `/paginas/cuenta/ajustes.html` | Cuenta | a reorganizar | Pestañas: Datos | Foto | Contraseña | Privacidad | Notificaciones; Formulario de la pestaña activa; Botón secundario «Guardar cambios» | [ajustes.svg](diseno/ajustes.svg) |
-| `notificaciones.html` | Sistema | diseño futuro | Filas de actividad (nuevo seguidor, solicitud, valoración); «Marcar todo como leído». No tienes notificaciones | [notificaciones.svg](diseno/notificaciones.svg) |
+| `/paginas/social/notificaciones.html` | Social | implementada (CS-77) | Solo solicitudes de amistad pendientes con «Aceptar» y «Rechazar»; sin solicitudes, estado vacío. El dibujo muestra más tipos de aviso y «Marcar todo como leído», que no existen | [notificaciones.svg](diseno/notificaciones.svg) |
 | `error.html` | Sistema | diseño futuro | Icono y «Algo ha fallado»; Botón «Reintentar». Estado de error | [error.svg](diseno/error.svg) |
 | `sin-permiso.html` | Sistema | diseño futuro | Icono y «Contenido no disponible»; Botón «Ir al inicio». Mismo texto que el 404 de plan | [sin-permiso.svg](diseno/sin-permiso.svg) |
 

@@ -231,6 +231,37 @@ function crearFilaPersona(persona) {
   return fila;
 }
 
+// Fila de una solicitud de amistad recibida (foto, nombre que enlaza al perfil, «Aceptar» y «Rechazar»).
+// `alResponder(aceptar, fila)` se llama al pulsar un botón. La usan Amigos y Notificaciones; el nombre
+// se incorpora como texto para que nunca se interprete como HTML aportado por otra persona.
+function crearFilaSolicitud(solicitud, alResponder) {
+  const fila = document.createElement('div');
+  fila.className =
+    'list-group-item d-flex justify-content-between align-items-center gap-3 fila-solicitud';
+  fila.dataset.solicitudId = solicitud.id;
+
+  const persona = crearEnlacePerfil(document.createElement('a'), solicitud.solicitante);
+  persona.className = 'd-flex align-items-center gap-3 fila-solicitud-persona';
+  const foto = document.createElement('img');
+  foto.src = solicitud.solicitante.foto;
+  foto.alt = '';
+  foto.width = 40;
+  foto.height = 40;
+  foto.className = 'rounded-circle';
+  const nombre = document.createElement('span');
+  nombre.textContent = solicitud.solicitante.nombreUsuario;
+  persona.replaceChildren(foto, nombre);
+
+  const acciones = document.createElement('div');
+  acciones.className = 'd-flex gap-2';
+  acciones.append(
+    ...crearBotonesAmistad('recibida', (accion) => alResponder(accion === 'aceptar', fila)),
+  );
+
+  fila.append(persona, acciones);
+  return fila;
+}
+
 // Categorías de las tarjetas de experiencia: palabras clave para reconocerlas en `tipo` (texto libre)
 // y trazo del icono (24x24, de línea). El color de cada una está en componentes.css (.bloque-categoria).
 const CATEGORIAS = {
@@ -299,6 +330,7 @@ Object.assign(window, {
   formatearDuracion,
   formatearTarifa,
   crearFilaPersona,
+  crearFilaSolicitud,
   listaConCargarMas,
   crearBloqueCategoria,
 });
