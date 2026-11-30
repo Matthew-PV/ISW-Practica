@@ -565,8 +565,10 @@
     min-height: 15rem;
   }
 
+  /* Mismo ancho y alto que las tarjetas de la tira (descubrir.css), para que no salten al llegar */
   .tira-fila > .hueco-carga {
-    flex: 0 0 16rem;
+    flex: 0 0 max(220px, calc((100% - 3 * var(--espacio-16)) / 4));
+    min-height: 19.125rem;
   }
 
   @keyframes latido-hueco {
