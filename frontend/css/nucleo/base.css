@@ -57,4 +57,16 @@ h3, .h3, h4, .h4, h5, .h5, h6, .h6 { font-size: 18px; font-weight: 700; }
   --bs-gutter-x: var(--espacio-48);
   max-width: var(--ancho-contenido);
 }
+
+/* Campos numéricos (duración, tarifa...) sin las flechas de subir y bajar: se escribe el valor */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 }
