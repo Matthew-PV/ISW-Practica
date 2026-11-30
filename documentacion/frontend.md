@@ -316,6 +316,8 @@ Pruebas: `mis-planes.test.js`, `mis-planes.formulario.test.js`, `cs50LugaresForm
 * **Cabecera:** foto, nombre, ciudad (`#ciudad-perfil`), contadores de experiencias, amigos, seguidores y personas a las que sigue («siguiendo», CS-72), y el botón «Editar perfil», que lleva a los ajustes. Hasta que llegan los datos se ve «Cargando…» (`#cargando`) y los contadores muestran «–».
 * **Pestañas** (`shared/pestanas.js`): *Experiencias* (con `mostrarExperienciasDe`, incluidas las privadas), *Amigos*, *Seguidores* y *Siguiendo* (CS-72) (listas de 20 en 20 con «Cargar más»; cada nombre lleva a su perfil). Quien no sigue a nadie ve un aviso con un enlace para buscar personas.
 
+* **Quitar un seguidor** (CS-77): cada fila de *Seguidores* lleva un botón «Quitar» que abre `#dialogo-quitar-seguidor`; al confirmar pide `DELETE /api/seguimientos/seguidores/:id` y recarga contador y lista. Si falla, el motivo sale en `#error-quitar-seguidor`.
+
 Pruebas: `perfil.relaciones.test.js`, `perfil.seguidos.test.js`, `perfil.cabecera.test.js`, `estados.test.js` y `shared/experiencias.test.js`.
 
 ### `/paginas/cuenta/ajustes.html`: ajustes

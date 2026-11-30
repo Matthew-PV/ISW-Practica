@@ -54,6 +54,29 @@ Given('que Ana tiene un plan que Beatriz ha valorado para CS-77', async function
   assert.equal(valorada.status, 201, JSON.stringify(valorada.body));
 });
 
+Given('que Beatriz sigue a Ana para CS-77', async function () {
+  const res = await this.cs77Beatriz.agente
+    .post('/api/seguimientos')
+    .send({ seguidoId: this.cs77Ana.usuario.id });
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+});
+
+When('Ana quita a Beatriz de sus seguidores para CS-77', async function () {
+  this.cs77Respuesta = await this.cs77Ana.agente.delete(
+    `/api/seguimientos/seguidores/${this.cs77Beatriz.usuario.id}`,
+  );
+});
+
+Then(
+  'Ana tiene {int} seguidores y Beatriz ya no ve a Ana entre sus seguidos para CS-77',
+  async function (total) {
+    const resumen = await this.cs77Ana.agente.get('/api/perfil/resumen');
+    assert.equal(resumen.body.seguidores, total);
+    const seguidos = await this.cs77Beatriz.agente.get('/api/perfil/seguidos');
+    assert.deepEqual(seguidos.body.personas, []);
+  },
+);
+
 When('Ana borra su plan para CS-77', async function () {
   this.cs77Respuesta = await this.cs77Ana.agente.delete(`/api/experiencias/${this.cs77Plan.id}`);
 });

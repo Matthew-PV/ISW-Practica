@@ -61,6 +61,7 @@
 | [`DELETE /api/amistades/:id`](#delete-apiamistadesid) | sí | Eliminar una amistad | CS-61 |
 | [`POST /api/seguimientos`](#post-apiseguimientos) | sí | Seguir | CS-61 |
 | [`DELETE /api/seguimientos/:seguidoId`](#delete-apiseguimientosseguidoid) | sí | Dejar de seguir | CS-61 |
+| [`DELETE /api/seguimientos/seguidores/:seguidorId`](#delete-apiseguimientosseguidoresseguidorid) | sí | Quitar un seguidor | CS-77 |
 
 Cada ficha indica la ruta, el servicio que la atiende, qué recibe, qué devuelve y sus errores propios. Los 401 por falta de sesión, los 400 por un identificador no válido y los 500 son comunes y no se repiten.
 
@@ -396,3 +397,10 @@ Ver [F8](flujos.md#f8-seguir-y-dejar-de-seguir).
 
 * **Responde:** 204.
 * **Errores:** 400 «No puedes dejar de seguirte a ti mismo»; 404 «El usuario no existe» o «No sigues a este usuario».
+
+### `DELETE /api/seguimientos/seguidores/:seguidorId`
+
+`seguimientoService.quitarSeguidor`. Borra el seguimiento de esa persona hacia mí: deja de salir en mis seguidores, mi contador baja en uno y yo dejo de salir entre sus seguidos.
+
+* **Responde:** 204.
+* **Errores:** 400 «No puedes quitarte a ti mismo de tus seguidores» o identificador no válido; 404 «Esta persona no te sigue» (también si otra petición ya la quitó).

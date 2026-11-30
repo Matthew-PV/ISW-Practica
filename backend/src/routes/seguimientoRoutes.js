@@ -28,4 +28,11 @@ router.delete('/:seguidoId', async (req, res) => {
   res.status(204).send();
 });
 
+// DELETE /api/seguimientos/seguidores/:seguidorId → seguimientoService.quitarSeguidor
+// CS-77: quita a una persona de mis seguidores.
+router.delete('/seguidores/:seguidorId', async (req, res) => {
+  await seguimientoService.quitarSeguidor(req.session.usuarioId, idDeUrl(req.params.seguidorId));
+  res.status(204).send();
+});
+
 module.exports = router;

@@ -60,7 +60,7 @@ function mostrarErrorRelaciones(err, reintentar) {
 }
 
 // Un listado con «Cargar más» de 'amigos' o 'seguidores' (ver shared/pantalla.js)
-function crearListadoPersonas(tipo, idLista, idVacio, idBoton) {
+function crearListadoPersonas(tipo, idLista, idVacio, idBoton, crear = crearFilaPersona) {
   return listaConCargarMas({
     lista: document.getElementById(idLista),
     vacio: document.getElementById(idVacio),
@@ -73,17 +73,34 @@ function crearListadoPersonas(tipo, idLista, idVacio, idBoton) {
       );
       return { elementos: personas, siguiente };
     },
-    crear: crearFilaPersona,
+    crear,
     alFallar: mostrarErrorRelaciones,
   });
 }
 
 const listadoAmigos = crearListadoPersonas('amigos', 'lista-amigos', 'sin-amigos', 'mas-amigos');
+// CS-77: cada seguidor lleva un botón «Quitar» junto a su fila (un botón no puede ir dentro del enlace)
+function crearFilaSeguidor(persona) {
+  const quitar = document.createElement('button');
+  quitar.type = 'button';
+  quitar.className = 'btn btn-sm btn-outline-danger ms-2';
+  quitar.textContent = 'Quitar';
+  quitar.addEventListener('click', () => abrirQuitarSeguidor(persona));
+
+  const fila = document.createElement('div');
+  fila.className = 'd-flex align-items-center';
+  const enlace = crearFilaPersona(persona);
+  enlace.classList.add('flex-grow-1');
+  fila.replaceChildren(enlace, quitar);
+  return fila;
+}
+
 const listadoSeguidores = crearListadoPersonas(
   'seguidores',
   'lista-seguidores',
   'sin-seguidores',
   'mas-seguidores',
+  crearFilaSeguidor,
 );
 const listadoSeguidos = crearListadoPersonas(
   'seguidos',
@@ -105,6 +122,33 @@ async function cargarContadores() {
     mostrarErrorRelaciones(err, cargarContadores);
   }
 }
+
+// CS-77: confirmación de «Quitar» a un seguidor. Tras borrarlo se recargan contador y lista.
+const dialogoQuitar = document.getElementById('dialogo-quitar-seguidor');
+const errorQuitar = document.getElementById('error-quitar-seguidor');
+let seguidorAQuitar = null;
+
+function abrirQuitarSeguidor(persona) {
+  seguidorAQuitar = persona;
+  document.getElementById('nombre-quitar-seguidor').textContent = persona.nombreUsuario;
+  ocultarMensaje(errorQuitar);
+  dialogoQuitar.showModal();
+}
+
+document
+  .getElementById('cancelar-quitar-seguidor')
+  .addEventListener('click', () => dialogoQuitar.close());
+document.getElementById('confirmar-quitar-seguidor').addEventListener('click', async () => {
+  try {
+    await api(`/seguimientos/seguidores/${seguidorAQuitar.id}`, { method: 'DELETE' });
+  } catch (err) {
+    mostrarMensaje(errorQuitar, err.message);
+    return;
+  }
+  dialogoQuitar.close();
+  cargarContadores();
+  listadoSeguidores.reiniciar();
+});
 
 // Al abrir la página (y al reintentar): los contadores y la primera página de cada listado, cada cosa
 // por su lado para que un fallo no impida ver las demás.

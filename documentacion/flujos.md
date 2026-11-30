@@ -343,7 +343,7 @@ Qué protege: `parejaClave` es única, así que dos solicitudes cruzadas que lle
 
 ### F8. Seguir y dejar de seguir
 
-CS-61. Archivos: `usuario.js` → `seguimientoRoutes.js` → `seguimientoService` → `seguimientoRepository`.
+CS-61. Archivos: `usuario.js` → `seguimientoRoutes.js` → `seguimientoService` → `seguimientoRepository`. CS-77 añade el camino inverso: desde Mi perfil, `perfil.js` pide `DELETE /api/seguimientos/seguidores/:id` y `seguimientoService.quitarSeguidor` borra el seguimiento de esa persona hacia mí con el mismo `dejarDeSeguir` del repositorio.
 
 ```mermaid
 sequenceDiagram

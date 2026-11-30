@@ -263,6 +263,30 @@
       </div>
     </main>
 
+    <!-- CS-77: confirmación de «Quitar» a un seguidor (js/cuenta/perfil.js) -->
+    <dialog
+      id="dialogo-quitar-seguidor"
+      class="dialogo-experiencia"
+      aria-labelledby="titulo-quitar-seguidor"
+    >
+      <div class="p-4">
+        <h2 id="titulo-quitar-seguidor" class="h5 mb-2">¿Quitar a este seguidor?</h2>
+        <p class="mb-3"
+          ><strong id="nombre-quitar-seguidor"></strong> dejará de seguirte y ya no te verá entre
+          sus seguidos.</p
+        >
+        <div id="error-quitar-seguidor" class="alert alert-danger d-none" role="alert"></div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" id="cancelar-quitar-seguidor" class="btn btn-outline-primary"
+            >Cancelar</button
+          >
+          <button type="button" id="confirmar-quitar-seguidor" class="btn btn-danger"
+            >Quitar</button
+          >
+        </div>
+      </div>
+    </dialog>
+
     <script src="/js/shared/api.js"></script>
     <script src="/js/shared/pantalla.js"></script>
     <script src="/js/shared/cabecera.js"></script>
