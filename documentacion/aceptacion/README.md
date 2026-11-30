@@ -59,8 +59,8 @@ en MySQL local, la consulta por API y las validaciones.
 
 ### Seguridad de las pruebas BDD
 
-Las pruebas de CS-53 solo admiten la base de datos local
-`127.0.0.1:3308/planb`.
+Las pruebas BDD solo admiten la base de datos local de Docker
+`localhost:3306/planb` (o `127.0.0.1`), la de `.env.test`.
 
 Los usuarios y experiencias temporales utilizados por los
 escenarios se eliminan al finalizar cada uno.
@@ -84,8 +84,6 @@ npm.cmd test -- --runInBand
 ### Pruebas BDD de CS-53
 
 ```powershell
-$env:DATABASE_URL = "mysql://root:planb@127.0.0.1:3308/planb"
-$env:SESSION_SECRET = "clave-local-exclusiva-para-bdd"
 npm.cmd run test:bdd -- --tags "@cs53"
 ```
 

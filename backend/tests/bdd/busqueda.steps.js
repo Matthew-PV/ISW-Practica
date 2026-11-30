@@ -15,12 +15,12 @@ if (!process.env.DATABASE_URL) {
 const destino = new URL(process.env.DATABASE_URL);
 
 if (
-  destino.hostname !== '127.0.0.1' ||
-  destino.port !== '3308' ||
+  !['localhost', '127.0.0.1'].includes(destino.hostname) ||
+  destino.port !== '3306' ||
   destino.pathname !== '/planb'
 ) {
   throw new Error(
-    'BDD de búsqueda solo permite 127.0.0.1:3308/planb'
+    'BDD de búsqueda solo permite localhost:3306/planb (Docker de pruebas, .env.test)'
   );
 }
 
