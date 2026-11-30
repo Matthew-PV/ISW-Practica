@@ -491,32 +491,18 @@ describe('CS-77: borrar mi valoración', () => {
   });
 });
 
-describe('CS-63: «Útil» y «Reportar» (sin guardar hasta CS-02 y CS-04)', () => {
-  const boton = (id, texto) =>
-    [...$(`[data-valoracion-id="${id}"]`).querySelectorAll('button')].find((b) =>
-      b.textContent.includes(texto),
-    );
-
-  test('«Útil» no se puede marcar y avisa de que aún no está disponible', async () => {
+describe('CS-77: sin «Útil» ni «Reportar»', () => {
+  test('los comentarios no llevan botones «Útil» ni «Reportar», ni existe el diálogo de reporte', async () => {
     await abrir({
       [`GET ${BASE}/valoraciones`]: [200, pagina([valoracion(30, CARLOS, { utiles: 2 })])],
     });
 
-    expect(boton(30, 'Útil').disabled).toBe(true);
-    expect(boton(30, 'Útil').title).toBe('Todavía no está disponible');
-  });
-
-  test('al enviar un reporte se dice que todavía no se envía', async () => {
-    await abrir({ [`GET ${BASE}/valoraciones`]: [200, pagina([valoracion(30, CARLOS)])] });
-
-    boton(30, 'Reportar').click();
-    $('#motivoSpam').checked = true;
-    $('#form-reporte').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await terminar();
-
-    expect($('#mensaje-reporte').textContent).toBe(
-      'Los reportes todavía no se pueden enviar: no se ha guardado nada.',
+    const textos = [...$(`[data-valoracion-id="30"]`).querySelectorAll('button')].map(
+      (b) => b.textContent,
     );
+    expect(textos.join(' ')).not.toMatch(/Útil|Reportar/);
+    expect($('#dialogo-reporte')).toBeNull();
+    expect($('#form-reporte')).toBeNull();
   });
 });
 

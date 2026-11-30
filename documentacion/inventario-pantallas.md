@@ -121,7 +121,7 @@ Qué componentes de [arte.md](arte.md) usa cada pantalla, y cuál es su botón p
 | `perfil` | Ninguno (todos secundarios: «Aceptar», «Rechazar», «Guardar cambios», «Cambiar contraseña») | Cabecera con sesión, cabecera de perfil con contadores, banda de solicitudes, campos, tarjetas, avisos, lista con «Cargar más», etiquetas de visibilidad |
 | `personas` | **Buscar** | Cabecera con sesión, campo, pestañas, filas de resultado, botón con estado de espera, aviso de vacío |
 | `usuario` | **Añadir amigo** (o «Aceptar», según la relación) | Cabecera con sesión, cabecera de perfil con contadores, botones de amistad y de seguir, rejilla de tarjetas, etiquetas de visibilidad, avisos |
-| `experiencia` | **Guardar** (la valoración) | Cabecera con sesión, tarjetas, campos, pestañas, listas con «Cargar más», diálogo de reporte, avisos |
+| `experiencia` | **Guardar** (la valoración) | Cabecera con sesión, tarjetas, campos, pestañas, listas con «Cargar más», diálogos de confirmación de borrado, avisos |
 
 Cada pantalla tiene como máximo un botón principal (Perfil, ninguno). Hoy ninguna pantalla lleva todavía esta identidad: la aplicación usa los colores por defecto de Bootstrap. Aplicarla es la historia de implementación.
 
@@ -135,10 +135,9 @@ Estados que la tarjeta pide y que **no existían** al revisar el código el 26/1
 | 2 | **La bienvenida sin experiencias no explicaba nada**: solo se veía la tarjeta «+» | `bienvenida` | «Todavía no has publicado planes.» | ✔ Cubierta (26/10/2026) |
 | 3 | **`personas` antes de buscar no tenía texto de ayuda** | `personas` | «Escribe parte de un nombre.» | ✔ Cubierta (26/10/2026) |
 | 4 | **Ocho avisos de error no se anunciaban a lectores de pantalla**, en seis pantallas | `iniciar-sesion` (antes `index`), `registro`, `bienvenida` (2), `perfil` (2), `usuario` y `experiencia` | `role="alert"` en todos los avisos de error | ✔ Cubierta (26/10/2026), con una prueba que revisa las páginas |
-| 5 | «Útil» y «Reportar» **no guardan nada** | `experiencia` | Reservarles su sitio sin que parezca que funcionan | ⏳ Pendiente: depende de CS-02 y CS-04, que son de otras historias |
 
 ## Para quien continúe
 
 - Al añadir una pantalla, se añade una fila en cada tabla de este documento, un esquema en [diseno/](diseno/) y su flecha en el [sitemap](sitemap.mmd).
-- La única laguna que queda abierta es la 5; cuando se implementen CS-02 y CS-04, se actualiza su estado en la sección 5.
+- No queda ninguna laguna abierta.
 - Los estados de las pantallas se describen con más detalle, y con sus diagramas, en [frontend.md](frontend.md).

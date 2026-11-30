@@ -1,5 +1,5 @@
 // Valoraciones de una experiencia: resumen (CS-14), estrellas, mi valoración (CS-01), listas de
-// comentarios y de amigos y seguidores (CS-48) y el diálogo de reporte (CS-04).
+// comentarios y de amigos y seguidores (CS-48).
 // Lo usa js/experiencias/experiencia.js, que lo carga antes y llama a iniciarValoraciones() una vez.
 // Usa `api` de shared/api.js y, de shared/pantalla.js, `listaConCargarMas`, `mostrarMensaje`,
 // `ocultarMensaje`, `mostrarErrorConReintento` y `crearEnlacePerfil`.
@@ -73,48 +73,8 @@ function iniciarValoraciones({ experienciaId, obtenerUsuarioId, alFallarAcceso }
     return { elementos: valoraciones, siguiente };
   }
 
-  // CS-02: botón Útil. Persistencia pendiente.
-  function pintarUtil(boton, cantidad) {
-    const contador = document.createElement('span');
-    contador.className = 'badge text-bg-light ms-1';
-    contador.textContent = cantidad;
-    boton.replaceChildren('Útil ', contador);
-  }
-
   function crearElementoComentario(valoracion) {
-    const { tarjeta, cuerpo } = crearTarjetaValoracion(valoracion);
-
-    const acciones = document.createElement('div');
-    acciones.className = 'mt-2';
-
-    const esMio = valoracion.usuario?.id === obtenerUsuarioId();
-
-    const btnUtil = document.createElement('button');
-    btnUtil.type = 'button';
-    btnUtil.className = 'btn btn-sm btn-outline-success';
-
-    pintarUtil(btnUtil, valoracion.utiles || 0);
-
-    // CS-02: el voto aún no se guarda, así que no se deja marcar
-    btnUtil.disabled = true;
-    btnUtil.title = esMio ? 'No puedes votar tu propio comentario' : 'Todavía no está disponible';
-    if (valoracion.leDiUtil) btnUtil.classList.replace('btn-outline-success', 'btn-success');
-    // Un botón desactivado no enseña su title: el motivo se escribe al lado
-    const motivoUtil = document.createElement('span');
-    motivoUtil.className = 'small text-secondary ms-2';
-    motivoUtil.textContent = btnUtil.title;
-
-    // CS-04: botón Reportar. Persistencia pendiente.
-    const btnReportar = document.createElement('button');
-    btnReportar.type = 'button';
-    btnReportar.className = 'btn btn-sm btn-outline-danger ms-2';
-    btnReportar.textContent = 'Reportar';
-    btnReportar.disabled = esMio;
-
-    btnReportar.addEventListener('click', () => abrirReporte());
-
-    acciones.append(btnUtil, btnReportar, motivoUtil);
-    cuerpo.appendChild(acciones);
+    const { tarjeta } = crearTarjetaValoracion(valoracion);
 
     return tarjeta;
   }
@@ -465,29 +425,6 @@ function iniciarValoraciones({ experienciaId, obtenerUsuarioId, alFallarAcceso }
     btnGuardarValoracion.textContent = 'Publicar valoración';
     document.getElementById('exito-valoracion').textContent = '';
     await Promise.all([cargarResumen(), listadoComentarios.reiniciar()]);
-  });
-
-  // CS-04: diálogo de reporte (simulado).
-  const dialogoReporte = document.getElementById('dialogo-reporte');
-  const formReporte = document.getElementById('form-reporte');
-  const mensajeReporte = document.getElementById('mensaje-reporte');
-
-  function abrirReporte() {
-    formReporte.reset();
-    mensajeReporte.className = 'alert d-none small';
-    dialogoReporte.showModal();
-  }
-
-  for (const boton of dialogoReporte.querySelectorAll('[data-cerrar-reporte]')) {
-    boton.addEventListener('click', () => dialogoReporte.close());
-  }
-
-  // CS-04: todavía no hay ruta para reportar, y se dice tal cual
-  formReporte.addEventListener('submit', (e) => {
-    e.preventDefault();
-    mensajeReporte.className = 'alert alert-warning small';
-    mensajeReporte.textContent =
-      'Los reportes todavía no se pueden enviar: no se ha guardado nada.';
   });
 
   return {

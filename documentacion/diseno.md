@@ -61,7 +61,7 @@ Iguales en todas las pantallas. Nada más se anima: sin carruseles, sin desplaza
 | Avisos (error, éxito, información) | Todas | Recuadro de línea discontinua en cada esquema |
 | Pestañas | Buscar y Experiencia | [diseno/personas.svg](diseno/personas.svg), [diseno/experiencia.svg](diseno/experiencia.svg) |
 | Lista con «Cargar más» | Bienvenida, perfil, usuario, experiencia | Dibujada en cada esquema |
-| Diálogo | Bienvenida (crear y editar), experiencia (reportar) | Crear y editar: en [diseno/bienvenida.svg](diseno/bienvenida.svg). El de reportar, por dibujar |
+| Diálogo | Bienvenida (crear y editar), experiencia (borrar plan, borrar valoración) | Crear y editar: en [diseno/bienvenida.svg](diseno/bienvenida.svg). Los de borrar, por dibujar |
 
 ## Pantallas
 
@@ -135,7 +135,7 @@ Una sección por pantalla, con el mismo formato. Son diez.
 - **Esquema:** [diseno/experiencia.svg](diseno/experiencia.svg)
 - **Idea:** una sola columna: «← Volver», título, línea de metadatos (autor, ciudad, visibilidad y puntuación media, solo si el dato ya existe: hoy el backend no la ofrece), descripción, formulario de valoración compacto (el autor no lo ve) y pestañas «De amigos y seguidores» y «Todas» con filas de valoración y «Cargar más».
 - **Estados:** cargando, sin id, 401 (a `/paginas/acceso/iniciar-sesion.html`), «Contenido no disponible» (404), error y mostrando.
-- **Nota:** «Útil» y «Reportar» solo funcionan en la pantalla hasta que se implementen CS-02 y CS-04.
+- **Nota:** los comentarios no llevan «Útil» ni «Reportar» (retirados en CS-77); el dibujo [diseno/experiencia.svg](diseno/experiencia.svg) aún los muestra.
 - **Enlaces (sitemap):** perfil o usuario del autor (y de cada valoración).
 
 

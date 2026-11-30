@@ -3,7 +3,6 @@
 // CS-53: muestra duración en minutos y tarifa en euros.
 // CS-50: fichas de sus lugares, con shared/lugares.js.
 // CS-30: si no existe o no es visible, muestra «Contenido no disponible».
-// «Útil» está desactivado y «Reportar» avisa de que no envía nada, hasta CS-02 y CS-04.
 
 const parametros = new URLSearchParams(window.location.search);
 const experienciaId = parametros.get('id');

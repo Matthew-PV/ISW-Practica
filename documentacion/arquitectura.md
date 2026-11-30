@@ -27,7 +27,7 @@ Funcionalidades implementadas, con su historia de usuario:
 | CS-45 · Mi número de amigos y seguidores | Contadores y listas en «Mi perfil» |
 | CS-62 · Perfil de otro usuario | Su perfil público, la relación con él y sus experiencias |
 | CS-01 · Valorar una experiencia | Puntuación del 1 al 5 y comentario opcional |
-| CS-63 · Pantalla de valoraciones | La página de una experiencia con sus valoraciones; «Útil» y «Reportar» solo en la pantalla hasta CS-02 y CS-04 |
+| CS-63 · Pantalla de valoraciones | La página de una experiencia con sus valoraciones (sin «Útil» ni «Reportar», retirados en CS-77) |
 | CS-48 · Valoraciones de amigos y seguidores | Sección propia en la página de la experiencia |
 | CS-77 · Gestión de mis contenidos y notificaciones | Borrar un plan propio, mi valoración y quitar un seguidor |
 

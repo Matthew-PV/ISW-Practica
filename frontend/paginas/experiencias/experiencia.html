@@ -390,65 +390,6 @@
       </div>
     </dialog>
 
-    <!-- CS-63: diálogo para reportar valoraciones -->
-    <dialog id="dialogo-reporte" class="dialogo-experiencia" aria-labelledby="titulo-reporte">
-      <form id="form-reporte" class="p-4">
-        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-          <h2 id="titulo-reporte" class="h5 mb-0">Reportar comentario</h2>
-          <button type="button" class="btn-close" data-cerrar-reporte aria-label="Cerrar"></button>
-        </div>
-
-        <p>Selecciona el motivo por el que deseas reportar este comentario:</p>
-
-        <div class="form-check mb-2">
-          <input
-            class="form-check-input"
-            type="radio"
-            name="motivoReporte"
-            id="motivoSpam"
-            value="SPAM"
-            required
-          />
-          <label class="form-check-label" for="motivoSpam">Spam o publicidad</label>
-        </div>
-
-        <div class="form-check mb-2">
-          <input
-            class="form-check-input"
-            type="radio"
-            name="motivoReporte"
-            id="motivoOfensivo"
-            value="OFENSIVO"
-          />
-          <label class="form-check-label" for="motivoOfensivo"
-            >Contenido ofensivo o insultante</label
-          >
-        </div>
-
-        <div class="form-check mb-3">
-          <input
-            class="form-check-input"
-            type="radio"
-            name="motivoReporte"
-            id="motivoInapropiado"
-            value="INAPROPIADO"
-          />
-          <label class="form-check-label" for="motivoInapropiado">Inapropiado u off-topic</label>
-        </div>
-
-        <div id="mensaje-reporte" class="alert d-none small"></div>
-
-        <div class="d-flex justify-content-end gap-2">
-          <button type="button" class="btn btn-outline-primary" data-cerrar-reporte
-            >Cancelar</button
-          >
-          <button type="submit" class="btn btn-danger" id="btn-enviar-reporte"
-            >Enviar reporte</button
-          >
-        </div>
-      </form>
-    </dialog>
-
     <script src="/js/shared/api.js"></script>
     <script src="/js/shared/pestanas.js"></script>
     <script src="/js/shared/pantalla.js"></script>
