@@ -147,10 +147,12 @@ const formatearTarifa = (tarifa) =>
 // - `crear(elemento)`: crea la fila de un elemento.
 // - `alFallar(err, reintentar)`: qué hacer si falla una petición; `reintentar` la vuelve a pedir.
 // - `alPintar(siguiente)` (opcional): se llama tras añadir una página.
+// - `despues` (opcional): elemento fijo de la lista (la tarjeta «+») tras el que se ponen los huecos
+//   de carga, para que no lo desplacen.
 // Cada fila guarda el id de su elemento en data-id-elemento, para no repetir ninguna aunque la
 // lista cambie entre dos páginas. Devuelve { cargar, reiniciar }: `cargar` pide la página
 // siguiente y `reiniciar` vacía la lista y vuelve a pedir la primera.
-function listaConCargarMas({ lista, vacio, botonMas, pedir, crear, alFallar, alPintar }) {
+function listaConCargarMas({ lista, vacio, botonMas, pedir, crear, alFallar, alPintar, despues }) {
   let siguiente = null;
   // Se cuenta cada reinicio: la respuesta de una petición anterior a él se descarta
   let generacion = 0;
@@ -161,7 +163,8 @@ function listaConCargarMas({ lista, vacio, botonMas, pedir, crear, alFallar, alP
     const huecos = lista.querySelector('[data-id-elemento]') ? [] : [1, 2, 3].map(crearHuecoCarga);
     if (huecos.length) {
       vacio?.classList.add('d-none');
-      lista.prepend(...huecos);
+      if (despues) despues.after(...huecos);
+      else lista.prepend(...huecos);
     }
     const quitarHuecos = () => huecos.forEach((hueco) => hueco.remove());
     try {

@@ -109,3 +109,25 @@ test('listaConCargarMas: mientras llega la primera página hay huecos de carga y
   expect(lista.children).toHaveLength(0);
   expect(vacio.classList.contains('d-none')).toBe(true);
 });
+
+test('listaConCargarMas: con `despues`, los huecos van detrás de la tarjeta fija y no la desplazan', async () => {
+  document.body.innerHTML = '<div id="lista"><div id="fija"></div></div><button id="mas"></button>';
+  const lista = document.getElementById('lista');
+  const fija = document.getElementById('fija');
+  let resolver;
+  const { cargar } = window.listaConCargarMas({
+    lista,
+    despues: fija,
+    botonMas: document.getElementById('mas'),
+    alFallar: () => {},
+    pedir: () => new Promise((resolve) => (resolver = resolve)),
+    crear: () => document.createElement('div'),
+  });
+
+  const carga = cargar();
+  expect(lista.firstElementChild).toBe(fija);
+  expect(lista.querySelectorAll('.hueco-carga').length).toBeGreaterThan(0);
+  resolver({ elementos: [{ id: 1 }], siguiente: null });
+  await carga;
+  expect(lista.firstElementChild).toBe(fija);
+});

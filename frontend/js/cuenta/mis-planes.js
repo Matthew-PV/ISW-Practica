@@ -363,6 +363,7 @@ formulario.addEventListener('submit', async (e) => {
 let autorExperiencias = null;
 const listadoExperiencias = listaConCargarMas({
   lista: rejilla,
+  despues: columnaNueva,
   vacio: sinExperiencias,
   botonMas: document.getElementById('mas-experiencias'),
   pedir: async (cursor) => {
