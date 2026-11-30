@@ -29,6 +29,7 @@ Funcionalidades implementadas, con su historia de usuario:
 | CS-01 · Valorar una experiencia | Puntuación del 1 al 5 y comentario opcional |
 | CS-63 · Pantalla de valoraciones | La página de una experiencia con sus valoraciones; «Útil» y «Reportar» solo en la pantalla hasta CS-02 y CS-04 |
 | CS-48 · Valoraciones de amigos y seguidores | Sección propia en la página de la experiencia |
+| CS-77 · Gestión de mis contenidos y notificaciones | Borrar un plan propio |
 
 El resto de módulos se construye después sobre la misma arquitectura.
 
@@ -248,7 +249,7 @@ Qué hace cada herramienta: [anexo/herramientas-e-instalacion.md](anexo/herramie
 Los permisos se comprueban **siempre en el backend**. El frontend puede ocultar botones, pero eso no protege nada por sí solo.
 
 * **Visibilidad de experiencias** (CS-22 y CS-30): cualquier consulta que devuelva experiencias (el detalle, el listado de un autor y las valoraciones) filtra según su visibilidad y según quién la pide. La regla está en un solo sitio, `services/shared/visibilidad.js`: `puedeVerExperiencia` decide sobre una experiencia y `nivelesVisibles` da los niveles que puede ver alguien entre las de un autor, para filtrar un listado en una sola consulta.
-* **Propiedad:** solo el autor puede editar su experiencia (CS-57), y el autor no puede valorar la suya (CS-01).
+* **Propiedad:** solo el autor puede editar (CS-57) o borrar (CS-77) su experiencia, y el autor no puede valorar la suya (CS-01).
 * **Amistades:** solo el destinatario puede aceptar o rechazar una solicitud, y solo los dos participantes pueden eliminar una amistad (CS-61).
 
 **D4 · Regla de visibilidad.** Lo que decide `puedeVerExperiencia(usuario, experiencia)`.

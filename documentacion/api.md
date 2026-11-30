@@ -44,6 +44,7 @@
 | [`GET /api/experiencias/:id`](#get-apiexperienciasid) | sí | Una experiencia | CS-30, CS-63 |
 | [`POST /api/experiencias`](#post-apiexperiencias) | sí | Crear una experiencia | CS-49, CS-22 |
 | [`PATCH /api/experiencias/:id`](#patch-apiexperienciasid) | sí | Editar mi experiencia | CS-57, CS-22 |
+| [`DELETE /api/experiencias/:id`](#delete-apiexperienciasid) | sí | Borrar mi experiencia | CS-77 |
 | [`GET /api/experiencias/:id/valoracion`](#get-apiexperienciasidvaloracion) | sí | Mi valoración | CS-63 |
 | [`PUT /api/experiencias/:id/valoracion`](#put-apiexperienciasidvaloracion) | sí | Valorar | CS-01 |
 | [`GET /api/experiencias/:id/valoraciones`](#get-apiexperienciasidvaloraciones) | sí | Todas las valoraciones | CS-63 |
@@ -247,6 +248,14 @@ Una experiencia es `{ id, titulo, descripcion, ciudadId, ciudad: { id, nombre, p
 * **Responde:** 200 con la experiencia actualizada, incluidos los lugares ordenados.
 * **Errores:** los 400 de la creación y «Debes indicar al menos un campo para modificar»; 403 «No puedes editar un plan de otro usuario» (solo si la ve); 404 «Contenido no disponible» si no existe o no la puede ver, o «El plan ya no existe» (se borró mientras tanto).
 * **Notas:** el cambio del plan y la lista de lugares se guarda en una transacción. A diferencia de la lectura, la edición distingue entre «no existe» y «no es tuya». La pantalla solo ofrece «Editar» en las experiencias propias.
+
+### `DELETE /api/experiencias/:id`
+
+`experienciaService.borrarExperiencia`.
+
+* **Responde:** 204 sin cuerpo. Se borran también los lugares, los momentos y las valoraciones del plan (en una transacción); los usuarios y lo demás no cambian.
+* **Errores:** 400 si el identificador no es válido; 403 «No puedes borrar un plan de otro usuario» (solo si lo ve, y también si el plan no tiene autor); 404 «Contenido no disponible» si no existe, no lo puede ver o ya lo borró otra petición.
+* **Notas:** después, su enlace responde 404 y deja de salir en el perfil, las búsquedas y el inicio. La pantalla solo ofrece «Borrar plan» en las experiencias propias, tras una confirmación.
 
 ## Lugares (`lugarRoutes.js` → `lugarService`)
 

@@ -5,7 +5,7 @@
 
 ## Cómo leer los diagramas
 
-**Diagramas de secuencia** (F1 a F12). Cada columna es una parte del sistema (la pantalla, una ruta, un servicio, un repositorio, MySQL...) y el tiempo avanza hacia abajo.
+**Diagramas de secuencia** (F1 a F13). Cada columna es una parte del sistema (la pantalla, una ruta, un servicio, un repositorio, MySQL...) y el tiempo avanza hacia abajo.
 
 * Una flecha continua (`->>`) es una llamada; una discontinua (`-->>`) es la respuesta.
 * Un bloque `alt` muestra caminos alternativos: cada rama dice en qué caso se toma (por ejemplo, «la experiencia no existe»).
@@ -530,6 +530,33 @@ sequenceDiagram
 ```
 
 Qué protege: sin la contraseña actual no se puede cambiar, aunque alguien tenga la sesión abierta; tras 10 intentos fallidos en 15 minutos responde 429. Después, el login funciona con la nueva y falla con la antigua.
+
+### F13. Borrar un plan
+
+CS-77. Archivos: `experiencia.js` → `experienciaRoutes.js` → `experienciaService.borrarExperiencia` → `experienciaRepository`.
+
+```mermaid
+sequenceDiagram
+  actor U as Autor
+  participant P as experiencia.js
+  participant R as experienciaRoutes
+  participant S as experienciaService
+  participant ER as experienciaRepository
+  U->>P: «Borrar plan» y confirma en el diálogo
+  P->>R: DELETE /api/experiencias/7
+  R->>S: borrarExperiencia(usuarioId, 7)
+  S->>ER: buscarPorId(7)
+  alt no existe o no la puede ver
+    S-->>P: 404 «Contenido no disponible»
+  else es de otro usuario
+    S-->>P: 403 «No puedes borrar un plan de otro usuario»
+  else es suyo
+    S->>ER: borrar(7)
+    Note over ER: una transacción: valoraciones del plan, y el plan con sus lugares y momentos (en cascada)
+    ER-->>P: 204
+    Note over P: va a Mis planes; el enlace del plan ya da 404
+  end
+```
 
 ---
 

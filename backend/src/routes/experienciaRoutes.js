@@ -1,5 +1,5 @@
 // Rutas de las experiencias, bajo /api/experiencias: buscar (CS-10), listar las de un autor (CS-44), leer
-// una (CS-30), crear (CS-49), editar (CS-57) y las opciones del formulario (CS-55, CS-56).
+// una (CS-30), crear (CS-49), editar (CS-57), borrar (CS-77) y las opciones del formulario (CS-55, CS-56).
 // Capa: rutas (routes).
 // Lo usa: routes/index.js.
 // Usa: services/experienciaService.js (la lógica) y middlewares/sesionMiddleware.js (exigir sesión).
@@ -69,6 +69,13 @@ router.patch('/:id', requiereSesion, async (req, res) => {
   );
 
   res.status(200).json(experiencia);
+});
+
+// DELETE /api/experiencias/:id → experienciaService.borrarExperiencia
+// CS-77: borra un plan propio y sus valoraciones (204). Solo su autor.
+router.delete('/:id', requiereSesion, async (req, res) => {
+  await experienciaService.borrarExperiencia(req.session.usuarioId, idDeUrl(req.params.id));
+  res.status(204).send();
 });
 
 module.exports = router;

@@ -107,6 +107,26 @@ async function editarExperiencia(usuarioId, experienciaId, datos) {
   }
 }
 
+// CS-77: borra un plan propio. Mismo orden de comprobaciones que editarExperiencia: si no existe
+// o no puede verlo, 404; si lo ve pero no es suyo, 403. Se borran también sus valoraciones.
+async function borrarExperiencia(usuarioId, experienciaId) {
+  const experiencia = await obtenerExperiencia(usuarioId, experienciaId);
+
+  if (experiencia.autorId !== usuarioId) {
+    throw crearError('No puedes borrar un plan de otro usuario', 403);
+  }
+
+  try {
+    await experienciaRepository.borrar(experienciaId);
+  } catch (err) {
+    // Otra petición lo borró entre la comprobación y el borrado
+    if (err.code === 'P2025') {
+      throw crearError('Contenido no disponible', 404);
+    }
+    throw err;
+  }
+}
+
 // Devuelve una experiencia concreta si el usuario de la sesión puede verla.
 // Requiere sesión y valida el identificador primero; si no existe o no es visible,
 // devuelve errores explícitos sin filtrar la causa final.
@@ -238,4 +258,5 @@ module.exports = {
   validarEdicion,
   crearExperiencia,
   editarExperiencia,
+  borrarExperiencia,
 };

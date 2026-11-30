@@ -157,6 +157,16 @@ async function actualizar(id, datos) {
   });
 }
 
+// CS-77: borra la experiencia con todo lo que cuelga de ella. Sus lugares y momentos se borran en
+// cascada (schema.prisma); las valoraciones son `Restrict`, así que se borran antes, en la misma
+// transacción. Lanza P2025 si la experiencia ya no existe.
+async function borrar(id) {
+  return prisma.$transaction(async (tx) => {
+    await tx.valoracion.deleteMany({ where: { experienciaId: id } });
+    return tx.experiencia.delete({ where: { id }, select: { id: true } });
+  });
+}
+
 // CS-44: hasta `cantidad` experiencias de un autor con alguna de las `visibilidades` indicadas,
 // de la más reciente a la más antigua, con su ciudad. Con `despuesDe` (un id) empieza justo
 // después de ese elemento: es el cursor de «Cargar más» (ver services/shared/paginacion.js).
@@ -236,4 +246,4 @@ async function buscar(
   return filas.map(conMomentos);
 }
 
-module.exports = { crear, buscarPorId, actualizar, listarDeAutor, buscar };
+module.exports = { crear, buscarPorId, actualizar, borrar, listarDeAutor, buscar };

@@ -76,9 +76,10 @@ async function abrir(rutas = {}) {
   window.history.pushState({}, '', '/paginas/experiencias/experiencia.html?id=7');
   document.documentElement.innerHTML = HTML;
   // jsdom no implementa del todo <dialog>
-  const dialogo = document.getElementById('dialogo-reporte');
-  dialogo.showModal = jest.fn();
-  dialogo.close = jest.fn();
+  for (const dialogo of document.querySelectorAll('dialog')) {
+    dialogo.showModal = jest.fn();
+    dialogo.close = jest.fn();
+  }
   window.fetch = jest.fn((ruta, opciones = {}) => {
     const clave = `${opciones.method ?? 'GET'} ${ruta}`;
     const definida = servidor[clave] ?? [404, { error: `Ruta no simulada: ${clave}` }];
@@ -372,6 +373,69 @@ describe('CS-63: el formulario de valoración', () => {
 
     await abrir();
     expect(visible('#caja-editar')).toBe(false);
+  });
+});
+
+describe('CS-77: borrar mi plan', () => {
+  const COMO_AUTOR = { 'GET /api/auth/yo': [200, { id: 2, nombreUsuario: 'bea' }] };
+
+  test('solo el autor ve «Borrar plan»', async () => {
+    await abrir(COMO_AUTOR);
+    expect(visible('#caja-editar')).toBe(true);
+    expect($('#boton-borrar').textContent).toBe('Borrar plan');
+
+    await abrir();
+    expect(visible('#caja-editar')).toBe(false);
+  });
+
+  test('pide confirmación y no borra nada hasta confirmar', async () => {
+    await abrir(COMO_AUTOR);
+
+    $('#boton-borrar').click();
+
+    expect($('#dialogo-borrar-plan').showModal).toHaveBeenCalled();
+    expect(peticiones('DELETE', BASE)).toHaveLength(0);
+
+    $('#cancelar-borrar-plan').click();
+    expect($('#dialogo-borrar-plan').close).toHaveBeenCalled();
+    expect(peticiones('DELETE', BASE)).toHaveLength(0);
+  });
+
+  test('al confirmar borra el plan y va a Mis planes', async () => {
+    await abrir({ ...COMO_AUTOR, [`DELETE ${BASE}`]: [204, null] });
+    const locationReal = window.location;
+    Object.defineProperty(window, 'location', {
+      value: { search: locationReal.search, href: locationReal.href, origin: locationReal.origin },
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      $('#confirmar-borrar-plan').click();
+      await terminar();
+
+      expect(peticiones('DELETE', BASE)).toHaveLength(1);
+      expect(window.location.href).toBe('/paginas/cuenta/mis-planes.html');
+    } finally {
+      Object.defineProperty(window, 'location', {
+        value: locationReal,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
+
+  test('si el borrado falla, se enseña el motivo y se sigue en la página', async () => {
+    await abrir({
+      ...COMO_AUTOR,
+      [`DELETE ${BASE}`]: [403, { error: 'No puedes borrar un plan de otro usuario' }],
+    });
+
+    $('#confirmar-borrar-plan').click();
+    await terminar();
+
+    expect($('#error-borrar-plan').textContent).toBe('No puedes borrar un plan de otro usuario');
+    expect($('#error-borrar-plan').classList.contains('d-none')).toBe(false);
   });
 });
 

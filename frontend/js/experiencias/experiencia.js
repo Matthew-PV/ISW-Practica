@@ -60,6 +60,25 @@ window.addEventListener('pageshow', (e) => {
     window.location.reload();
 });
 
+// CS-77: borrar mi plan, tras confirmarlo. Al terminar se va a Mis planes.
+const dialogoBorrar = document.getElementById('dialogo-borrar-plan');
+const errorBorrar = document.getElementById('error-borrar-plan');
+document.getElementById('boton-borrar').addEventListener('click', () => {
+  ocultarMensaje(errorBorrar);
+  dialogoBorrar.showModal();
+});
+document
+  .getElementById('cancelar-borrar-plan')
+  .addEventListener('click', () => dialogoBorrar.close());
+document.getElementById('confirmar-borrar-plan').addEventListener('click', async () => {
+  try {
+    await api(`/experiencias/${experienciaId}`, { method: 'DELETE' });
+    window.location.href = '/paginas/cuenta/mis-planes.html';
+  } catch (error) {
+    mostrarMensaje(errorBorrar, error.message);
+  }
+});
+
 const enlaceVolver = document.getElementById('enlace-volver');
 enlaceVolver.href = rutaDeVuelta();
 // Si hay una pantalla de PlanB detrás, se retrocede en el historial: vuelve como estaba (filtros,
