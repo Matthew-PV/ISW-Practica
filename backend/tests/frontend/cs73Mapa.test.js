@@ -145,6 +145,7 @@ async function abrirFormulario() {
     ...COMUNES,
     'js/shared/planes.js',
     'js/shared/momentos.js',
+    'js/cuenta/lugares-del-plan.js',
     'js/cuenta/mis-planes.js',
   ]);
   await terminar();
