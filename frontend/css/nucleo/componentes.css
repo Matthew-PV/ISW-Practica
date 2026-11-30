@@ -223,19 +223,8 @@
   }
 
   /* Error: borde de peligro (el mensaje, con texto, va debajo) */
-  .form-control.is-invalid,
-  .form-select.is-invalid,
   [aria-invalid='true'] {
     border-color: var(--color-peligro);
-  }
-
-  .form-control.is-invalid {
-    background-image: none;
-    padding-right: var(--espacio-12);
-  }
-
-  .invalid-feedback {
-    color: var(--color-peligro);
   }
 
   /* Casillas: 44 px de zona pulsable */
