@@ -1,0 +1,9 @@
+# Se usa con `--ignore-path ../.prettierignore` desde backend/ (ver `npm run formato`)
+node_modules/
+coverage/
+reports/
+frontend/vendor/
+backend/prisma/migrations/
+backend/package-lock.json
+.planes/
+*.md

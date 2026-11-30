@@ -49,6 +49,8 @@ npm run test:todo             # las dos anteriores
 npm run test:cobertura        # todas, con el informe de cobertura en backend/coverage/
 ```
 
+Estilo del código, desde `backend/`: `npm run lint` (ESLint) y `npm run formato` (Prettier; `npm run formato:comprobar` solo comprueba).
+
 Tras un `git pull` que traiga migraciones o dependencias nuevas: `npm install`, `npx prisma migrate deploy` y `npx prisma generate`.
 
 Las pruebas con MySQL real usan la base local de Docker configurada en `backend/.env.test`. La [gu?a de aceptaci?n](documentacion/aceptacion/README.md#preparaci?n-de-mysql-local) explica c?mo preparar la base y elegir un puerto si el 3306 est? ocupado.

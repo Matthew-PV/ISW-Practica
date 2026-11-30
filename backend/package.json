@@ -21,7 +21,10 @@
     "test:bdd": "node node_modules/@cucumber/cucumber/bin/cucumber.js",
     "demo:preparar": "node --env-file=.env --env-file=.env.demo node_modules/prisma/build/index.js migrate deploy && node --env-file=.env --env-file=.env.demo prisma/seed.js && node --env-file=.env --env-file=.env.demo prisma/seed-demo.js",
     "test:e2e": "playwright test",
-    "test:bdd:e2e": "node --env-file=.env.e2e e2e/ejecutar-bdd.cjs"
+    "test:bdd:e2e": "node --env-file=.env.e2e e2e/ejecutar-bdd.cjs",
+    "lint": "eslint . ../frontend/js",
+    "formato": "prettier --write --ignore-path ../.prettierignore \"**/*.{js,cjs}\" \"../frontend/**/*.{js,css,html}\" ../eslint.config.js",
+    "formato:comprobar": "prettier --check --ignore-path ../.prettierignore \"**/*.{js,cjs}\" \"../frontend/**/*.{js,css,html}\" ../eslint.config.js"
   },
   "engines": {
     "node": ">=22"

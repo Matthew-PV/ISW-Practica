@@ -371,6 +371,9 @@ Scripts de `backend/package.json`:
 | `npm run db:seed` | Carga el catálogo inicial de ciudades sin duplicar entradas |
 | `npm run db:seed-demo` | Carga los datos de demostración (usuarios `demo_*`, experiencias, valoraciones, amistades y fotos); repetible |
 | `npm run db:studio` | Abre Prisma Studio, una interfaz web para ver y editar los datos |
+| `npm run lint` | Revisa con ESLint el JS de `backend/` y de `frontend/js/` (`eslint.config.js`, en la raíz) |
+| `npm run formato` | Da formato con Prettier al JS, CSS y HTML (`.prettierrc.json`, en la raíz) |
+| `npm run formato:comprobar` | Comprueba el formato sin modificar nada |
 
 `docker compose down` apaga el MySQL de las pruebas; los datos se conservan en un volumen de Docker. `docker compose down -v` los borra.
 
