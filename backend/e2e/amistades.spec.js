@@ -21,6 +21,7 @@ async function iniciarSesion(page, usuario) {
         exact: true
     }).click();
 
+    await expect(page).toHaveURL(/\/paginas\/cuenta\/bienvenida\.html$/, { timeout: 15000 });
     await expect(page.locator('#nombre-usuario'))
         .toHaveText(usuario);
 }

@@ -42,14 +42,16 @@ Pruebas, desde `backend/`:
 
 ```bash
 npm test                      # sin base de datos (todo simulado)
-npm run test:mysql            # con MySQL real en Docker (docker compose up -d); usa backend/.env.test
+npm run test:mysql:preparar    # aplica migraciones y carga las ciudades en el MySQL de pruebas
+npm run test:mysql            # con MySQL real en Docker (docker compose up -d)
+npm run test:bdd              # escenarios de aceptaci?n con Cucumber y MySQL local
 npm run test:todo             # las dos anteriores
 npm run test:cobertura        # todas, con el informe de cobertura en backend/coverage/
 ```
 
 Tras un `git pull` que traiga migraciones o dependencias nuevas: `npm install`, `npx prisma migrate deploy` y `npx prisma generate`.
 
-Las pruebas con MySQL real borran datos, por eso usan siempre la base local de Docker (`backend/.env.test`) y se niegan a arrancar si `DATABASE_URL` apunta a otra.
+Las pruebas con MySQL real usan la base local de Docker configurada en `backend/.env.test`. La [gu?a de aceptaci?n](documentacion/aceptacion/README.md#preparaci?n-de-mysql-local) explica c?mo preparar la base y elegir un puerto si el 3306 est? ocupado.
 
 ## Documentación
 

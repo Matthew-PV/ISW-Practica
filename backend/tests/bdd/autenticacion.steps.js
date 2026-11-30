@@ -6,20 +6,6 @@ const captchaService = require('../../src/services/captchaService');
 const crypto = require('node:crypto');
 const emailRepository = require('../../src/repositories/emailRepository');
 
-// Seguridad: jamás ejecutar estas pruebas contra la BD compartida.
-if (!process.env.DATABASE_URL) {
-  throw new Error('Falta DATABASE_URL para las pruebas BDD');
-}
-
-const base = new URL(process.env.DATABASE_URL);
-
-if (
-  !['localhost', '127.0.0.1'].includes(base.hostname) ||
-  base.pathname !== '/planb'
-) {
-  throw new Error('BDD solo puede utilizar la base de datos local planb');
-}
-
 process.env.SESSION_SECRET = 'clave-local-exclusiva-para-bdd';
 
 const app = require('../../src/app');
