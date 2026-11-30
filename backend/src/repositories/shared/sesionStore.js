@@ -10,7 +10,15 @@
 const { PrismaSessionStore } = require('@quixo3/prisma-session-store');
 const prisma = require('./prisma');
 
-const store = new PrismaSessionStore(prisma, {
+// La librería conecta al crearse sin capturar el fallo: si la base no responde en ese momento, se
+// cerraba el servidor entero. Se avisa y se sigue; Prisma vuelve a conectar en la próxima consulta.
+class AlmacenSesiones extends PrismaSessionStore {
+  connect() {
+    return super.connect().catch((err) => console.error(`Sin conexión con la base de datos: ${err.message}`));
+  }
+}
+
+const store = new AlmacenSesiones(prisma, {
   checkPeriod: 10 * 60 * 1000, // cada 10 minutos (en ms) borra las sesiones caducadas
   dbRecordIdIsSessionId: true, // usa el id de la sesión como clave de la fila
 });

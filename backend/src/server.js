@@ -11,6 +11,11 @@ const app = require('./app');
 const port = process.env.PORT || 3000;
 
 // Empieza a aceptar peticiones (API y páginas del frontend) en ese puerto
-app.listen(port, () => {
+// Express llama a esta función también si no puede abrir el puerto, y entonces le pasa el error
+app.listen(port, (err) => {
+  if (err) {
+    console.error(`PlanB no ha podido arrancar: ${err.message}`);
+    process.exit(1);
+  }
   console.log(`PlanB escuchando en http://localhost:${port}`);
 });

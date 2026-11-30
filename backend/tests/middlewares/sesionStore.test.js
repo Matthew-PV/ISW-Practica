@@ -46,3 +46,11 @@ test('la caducidad se renueva como mucho una vez cada 10 minutos', async () => {
 
   expect(prisma.session.update).toHaveBeenCalledTimes(1);
 });
+
+test('si la base no responde al conectar, avisa sin tirar el servidor', async () => {
+  const consola = jest.spyOn(console, 'error').mockImplementation(() => {});
+  prisma.$connect.mockRejectedValueOnce(new Error('sin conexión'));
+  await expect(store.connect()).resolves.toBeUndefined();
+  expect(consola).toHaveBeenCalledWith(expect.stringContaining('sin conexión'));
+  consola.mockRestore();
+});
