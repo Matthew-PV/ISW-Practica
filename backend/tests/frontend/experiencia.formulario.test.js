@@ -54,6 +54,10 @@ describe('CS-63: Pantalla de Detalles de Experiencia', () => {
       fs.readFileSync(path.resolve(__dirname, '../../../frontend/js/shared/pantalla.js'), 'utf8') +
       fs.readFileSync(path.resolve(__dirname, '../../../frontend/js/shared/pestanas.js'), 'utf8') +
       fs.readFileSync(
+        path.resolve(__dirname, '../../../frontend/js/experiencias/valoraciones.js'),
+        'utf8',
+      ) +
+      fs.readFileSync(
         path.resolve(__dirname, '../../../frontend/js/experiencias/experiencia.js'),
         'utf8',
       );
@@ -92,6 +96,10 @@ describe('CS-63: Pantalla de Detalles de Experiencia', () => {
     const scriptCodigo =
       fs.readFileSync(path.resolve(__dirname, '../../../frontend/js/shared/pantalla.js'), 'utf8') +
       fs.readFileSync(path.resolve(__dirname, '../../../frontend/js/shared/pestanas.js'), 'utf8') +
+      fs.readFileSync(
+        path.resolve(__dirname, '../../../frontend/js/experiencias/valoraciones.js'),
+        'utf8',
+      ) +
       fs.readFileSync(
         path.resolve(__dirname, '../../../frontend/js/experiencias/experiencia.js'),
         'utf8',

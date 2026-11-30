@@ -18,6 +18,7 @@ const SCRIPTS = [
   'js/shared/pestanas.js',
   'js/shared/lugares.js',
   'js/shared/mapa.js',
+  'js/experiencias/valoraciones.js',
   'js/experiencias/experiencia.js',
 ];
 

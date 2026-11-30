@@ -159,7 +159,7 @@ Cada página carga primero `js/shared/api.js`, después los módulos compartidos
 | `/paginas/cuenta/ajustes.html` | `ajustes.js` | ninguno | `api`, `pantalla`, `pestanas`, `cabecera`, `password`, `movimiento` | `GET` y `PUT /perfil`, `GET /ciudades`, `PUT /perfil/foto`, `PUT /perfil/password` | CS-47, CS-64 |
 | `/paginas/social/amigos.html` | `social/amigos.js` | `perfil.css` | `api`, `pantalla`, `cabecera` | `GET /amistades/solicitudes`, `PATCH /amistades/:id`, `GET /perfil/amigos` | CS-61, CS-45 |
 | `/paginas/social/usuario.html` | `usuario.js` | `perfil.css` | `api`, `pantalla`, `cabecera`, `planes`, `experiencias` | `GET /usuarios/:nombre`, `POST` y `DELETE /amistades`, `PATCH /amistades/:id`, `POST` y `DELETE /seguimientos`, `GET /experiencias?autor=` | CS-62, CS-61, CS-44 |
-| `/paginas/experiencias/experiencia.html` | `experiencia.js` | `experiencia.css` | `api`, `pestanas`, `pantalla`, `cabecera`, `lugares`, `mapa` (y Leaflet) | `GET /experiencias/:id` (incluye lugares), `GET /auth/yo`, `GET /experiencias/:id/resumen`, `GET` y `PUT /experiencias/:id/valoracion`, `GET /experiencias/:id/valoraciones` y `/valoraciones/amigos` | CS-30, CS-63, CS-48, CS-01, CS-14, CS-50, CS-73 |
+| `/paginas/experiencias/experiencia.html` | `valoraciones.js`, `experiencia.js` | `experiencia.css` | `api`, `pestanas`, `pantalla`, `cabecera`, `lugares`, `mapa` (y Leaflet) | `GET /experiencias/:id` (incluye lugares), `GET /auth/yo`, `GET /experiencias/:id/resumen`, `GET` y `PUT /experiencias/:id/valoracion`, `GET /experiencias/:id/valoraciones` y `/valoraciones/amigos` | CS-30, CS-63, CS-48, CS-01, CS-14, CS-50, CS-73 |
 
 ## Estilos
 
@@ -353,6 +353,7 @@ Pruebas: `usuario.test.js`, `estados.test.js`, `usuario.cabecera.test.js` y `sha
 * **Valoraciones de amigos y seguidores** (CS-48) y **todas las valoraciones** (CS-63): dos pestañas de 10 en 10 con «Cargar más». Se abre la de amigos, salvo que esté vacía y «Todas» no; las listas no se ven hasta decidirlo, y el resumen reserva un hueco mientras llega.
 * **«Útil» y «Reportar»:** no guardan nada hasta que se implementen CS-02 y CS-04: «Útil» está desactivado, con el motivo al lado, y «Reportar» abre el `<dialog>` `#dialogo-reporte`, que al enviar avisa de que todavía no se puede.
 * Si cualquier petición responde 404, se borra lo que se mostraba y queda solo «Contenido no disponible».
+* **Scripts:** `experiencia.js` monta la ficha y lanza la carga; `valoraciones.js` (cargado antes) reúne el resumen, mi valoración, las listas y el reporte. `experiencia.js` llama una vez a `iniciarValoraciones({ experienciaId, obtenerUsuarioId, alFallarAcceso })` y usa lo que devuelve (`cargarResumen`, `cargarMiValoracion`, `cargarListas`).
 
 Pruebas: `experiencia.test.js`, `experiencia.formulario.test.js`, `cs50LugaresDetalle.test.js` y `cs73Mapa.test.js`.
 

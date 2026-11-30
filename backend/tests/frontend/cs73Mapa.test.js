@@ -111,7 +111,12 @@ async function abrirDetalle(lugares) {
     if (ruta === '/api/experiencias/7/valoracion') return respuesta(200, null);
     return respuesta(500, { error: 'no simulada' });
   });
-  cargarScripts([...COMUNES, 'js/shared/pestanas.js', 'js/experiencias/experiencia.js']);
+  cargarScripts([
+    ...COMUNES,
+    'js/shared/pestanas.js',
+    'js/experiencias/valoraciones.js',
+    'js/experiencias/experiencia.js',
+  ]);
   await terminar();
 }
 
