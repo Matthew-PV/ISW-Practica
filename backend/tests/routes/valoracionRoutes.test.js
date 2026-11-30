@@ -26,7 +26,6 @@ const app = require('../../src/app');
 const usuarioRepository = require('../../src/repositories/usuarioRepository');
 const experienciaRepository = require('../../src/repositories/experienciaRepository');
 const valoracionRepository = require('../../src/repositories/valoracionRepository');
-const amistadRepository = require('../../src/repositories/amistadRepository');
 const seguimientoRepository = require('../../src/repositories/seguimientoRepository');
 
 let usuario;

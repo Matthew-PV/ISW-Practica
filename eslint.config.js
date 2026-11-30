@@ -39,6 +39,10 @@ module.exports = [
   },
   js.configs.recommended,
   {
+    // `const { id, ...resto } = x` es la forma de quitar propiedades de un objeto
+    rules: { 'no-unused-vars': ['error', { ignoreRestSiblings: true }] },
+  },
+  {
     files: ['backend/**/*.{js,cjs}', 'eslint.config.js'],
     languageOptions: { sourceType: 'commonjs', globals: globals.node },
   },
@@ -55,7 +59,7 @@ module.exports = [
     },
     // En scripts clásicos lo declarado arriba del todo es global: puede usarlo otro archivo
     rules: {
-      'no-unused-vars': ['error', { vars: 'local' }],
+      'no-unused-vars': ['error', { vars: 'local', ignoreRestSiblings: true }],
       'no-redeclare': ['error', { builtinGlobals: false }],
     },
   },

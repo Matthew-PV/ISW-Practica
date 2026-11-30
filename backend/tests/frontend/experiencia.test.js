@@ -27,7 +27,6 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const visible = (selector) => !$(selector).classList.contains('d-none');
 const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
-const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const YO = { id: 1, nombreUsuario: 'ana' };
 const BEA = { id: 2, nombreUsuario: 'bea', foto: null };

@@ -44,7 +44,7 @@ async function copiarEnlaceExperiencia() {
       `¡Enlace copiado!${QUIEN_PUEDE_ABRIR[botonCopiarEnlace.dataset.visibilidad] ?? ''}`,
       true,
     );
-  } catch (error) {
+  } catch {
     mostrarResultadoCompartir('No se ha podido copiar el enlace. Cópialo de aquí:', false);
     const campo = document.getElementById('enlace-compartir');
     campo.value = url.href;

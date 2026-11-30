@@ -101,6 +101,8 @@ app.use((req, res) => {
 // - los de crearError (src/errores.js) de cliente y el 503 esperado del proveedor se devuelven
 //   con su código y mensaje; los demás fallos del servidor conservan el mensaje genérico;
 // - el resto son fallos inesperados: se registran en consola y no se muestra su detalle al usuario.
+// Express reconoce un manejador de errores por tener cuatro parámetros, aunque `next` no se use.
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   if (err.type && err.status < 500) {
     return res.status(err.status).json({ error: 'La petición no es válida' });
