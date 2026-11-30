@@ -42,11 +42,13 @@
     "@cucumber/cucumber": "^13.3.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
+    "cookie-signature": "^1.2.2",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.14.0",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
+    "jsdom": "^20.0.3",
     "prettier": "^3.10.1",
     "prisma": "^6.16.0",
     "supertest": "^7.1.0"
