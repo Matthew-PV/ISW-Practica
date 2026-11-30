@@ -1,4 +1,4 @@
-# MySQL local solo para las pruebas con MySQL real (npm run test:mysql). El desarrollo usa la base
+# MySQL local para las pruebas de integraci?n y BDD. El desarrollo usa la base
 # online compartida. Arrancar con: docker compose up -d
 services:
   db:
@@ -9,7 +9,7 @@ services:
       MYSQL_ROOT_PASSWORD: planb
       MYSQL_DATABASE: planb
     ports:
-      - "3306:3306"
+      - "127.0.0.1:${PLANB_TEST_MYSQL_PORT:-3306}:3306"
     volumes:
       - planb-mysql-data:/var/lib/mysql
 

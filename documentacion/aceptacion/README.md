@@ -59,8 +59,8 @@ en MySQL local, la consulta por API y las validaciones.
 
 ### Seguridad de las pruebas BDD
 
-Las pruebas BDD solo admiten la base de datos local de Docker
-`localhost:3306/planb` (o `127.0.0.1`), la de `.env.test`.
+Las pruebas BDD usan la base MySQL local `planb` en `127.0.0.1`.
+`.env.test` proporciona la conexi?n y el puerto predeterminado es el 3306.
 
 Los usuarios y experiencias temporales utilizados por los
 escenarios se eliminan al finalizar cada uno.

@@ -4,26 +4,6 @@ const { Given, When, Then, After } = require('@cucumber/cucumber');
 const request = require('supertest');
 const bcrypt = require('bcrypt');
 
-// =====================================================
-// SEGURIDAD: SOLO MYSQL LOCAL
-// =====================================================
-
-if (!process.env.DATABASE_URL) {
-  throw new Error('Falta DATABASE_URL para las pruebas BDD');
-}
-
-const destino = new URL(process.env.DATABASE_URL);
-
-if (
-  !['localhost', '127.0.0.1'].includes(destino.hostname) ||
-  destino.port !== '3306' ||
-  destino.pathname !== '/planb'
-) {
-  throw new Error(
-    'BDD de búsqueda solo permite localhost:3306/planb (Docker de pruebas, .env.test)'
-  );
-}
-
 process.env.SESSION_SECRET ??= 'clave-local-exclusiva-para-bdd';
 
 const app = require('../../src/app');

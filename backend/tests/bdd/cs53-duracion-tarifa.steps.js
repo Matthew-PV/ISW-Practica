@@ -5,27 +5,6 @@ const { Given, When, Then, After } = require('@cucumber/cucumber');
 const request = require('supertest');
 const bcrypt = require('bcrypt');
 
-// =====================================================
-// CS-53: DURACIÓN Y TARIFA DE EXPERIENCIAS
-// SEGURIDAD: SOLO MYSQL LOCAL
-// =====================================================
-
-if (!process.env.DATABASE_URL) {
-  throw new Error('CS-53 BDD necesita DATABASE_URL');
-}
-
-const destino = new URL(process.env.DATABASE_URL);
-
-if (
-  !['localhost', '127.0.0.1'].includes(destino.hostname) ||
-  destino.port !== '3306' ||
-  destino.pathname !== '/planb'
-) {
-  throw new Error(
-    'CS-53 BDD solo permite MySQL local: localhost:3306/planb (Docker de pruebas, .env.test)'
-  );
-}
-
 process.env.SESSION_SECRET ??= 'clave-local-exclusiva-cs53';
 
 const app = require('../../src/app');

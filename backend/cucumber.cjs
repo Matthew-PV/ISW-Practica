@@ -1,3 +1,5 @@
+require('./tests/mysql-local.cjs');
+
 module.exports = {
   default: {
     paths: ['../documentacion/aceptacion/*.feature'],
