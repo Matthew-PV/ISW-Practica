@@ -99,6 +99,17 @@
   color: var(--color-texto-suave);
 }
 
+/* Seguidor: la fila lleva el enlace al perfil y el botón «Quitar» (CS-77) */
+.fila-seguidor {
+  padding-top: var(--espacio-12);
+  padding-bottom: var(--espacio-12);
+}
+
+.fila-seguidor .fila-persona-enlace {
+  padding: 0;
+  color: var(--color-texto);
+}
+
 /* Solicitud recibida: foto y nombre (enlazan al perfil) a la izquierda, botones a la derecha */
 .fila-solicitud {
   flex-wrap: wrap;

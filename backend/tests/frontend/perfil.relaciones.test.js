@@ -203,6 +203,14 @@ describe('CS-77: quitar a un seguidor', () => {
     expect($('#lista-seguidos button')).toBeNull();
   });
 
+  test('«Quitar» va dentro de la fila del seguidor, junto a su enlace al perfil', async () => {
+    await abrirPerfil(siguen(4));
+
+    const fila = $('#lista-seguidores button').closest('.list-group-item');
+    expect(fila).not.toBeNull();
+    expect(fila.querySelector('a').textContent).toContain('usuario_4');
+  });
+
   test('«Quitar» pide confirmación y no borra hasta confirmar', async () => {
     await abrirPerfil(siguen(4));
 

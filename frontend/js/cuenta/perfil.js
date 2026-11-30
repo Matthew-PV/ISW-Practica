@@ -79,18 +79,20 @@ function crearListadoPersonas(tipo, idLista, idVacio, idBoton, crear = crearFila
 }
 
 const listadoAmigos = crearListadoPersonas('amigos', 'lista-amigos', 'sin-amigos', 'mas-amigos');
-// CS-77: cada seguidor lleva un botón «Quitar» junto a su fila (un botón no puede ir dentro del enlace)
+// CS-77: cada seguidor lleva un botón «Quitar» dentro de su fila, como Aceptar/Rechazar en
+// Notificaciones. El botón no puede ir dentro del enlace, así que la fila es un div con los dos.
 function crearFilaSeguidor(persona) {
   const quitar = document.createElement('button');
   quitar.type = 'button';
-  quitar.className = 'btn btn-sm btn-outline-danger ms-2';
+  quitar.className = 'btn btn-sm btn-outline-danger';
   quitar.textContent = 'Quitar';
   quitar.addEventListener('click', () => abrirQuitarSeguidor(persona));
 
   const fila = document.createElement('div');
-  fila.className = 'd-flex align-items-center';
+  fila.className = 'list-group-item d-flex align-items-center gap-3 fila-seguidor';
   const enlace = crearFilaPersona(persona);
-  enlace.classList.add('flex-grow-1');
+  enlace.classList.remove('list-group-item', 'list-group-item-action');
+  enlace.classList.add('flex-grow-1', 'fila-persona-enlace');
   fila.replaceChildren(enlace, quitar);
   return fila;
 }
