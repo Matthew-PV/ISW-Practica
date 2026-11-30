@@ -173,7 +173,15 @@
             >
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <h2 id="titulo-mi-valoracion" class="h6 mb-0">Tu valoración</h2>
-                <a href="#caja-formulario-valoracion" class="small">Cambiar</a>
+                <span>
+                  <a href="#caja-formulario-valoracion" class="small me-2">Cambiar</a>
+                  <button
+                    type="button"
+                    id="boton-borrar-valoracion"
+                    class="btn btn-sm btn-outline-danger"
+                    >Borrar</button
+                  >
+                </span>
               </div>
               <div id="mi-valoracion-contenido"></div>
             </section>
@@ -355,6 +363,29 @@
             >Cancelar</button
           >
           <button type="button" id="confirmar-borrar-plan" class="btn btn-danger">Borrar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- CS-77: confirmación de «Borrar» mi valoración (js/experiencias/valoraciones.js) -->
+    <dialog
+      id="dialogo-borrar-valoracion"
+      class="dialogo-experiencia"
+      aria-labelledby="titulo-borrar-valoracion"
+    >
+      <div class="p-4">
+        <h2 id="titulo-borrar-valoracion" class="h5 mb-2">¿Borrar tu valoración?</h2>
+        <p class="mb-3"
+          >Se quitará tu valoración y la media se recalculará. Podrás valorar de nuevo.</p
+        >
+        <div id="error-borrar-valoracion" class="alert alert-danger d-none" role="alert"></div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" id="cancelar-borrar-valoracion" class="btn btn-outline-primary"
+            >Cancelar</button
+          >
+          <button type="button" id="confirmar-borrar-valoracion" class="btn btn-danger"
+            >Borrar</button
+          >
         </div>
       </div>
     </dialog>

@@ -20,3 +20,17 @@ Característica: Gestión de mis contenidos y notificaciones
     Cuando Beatriz intenta borrar el plan de Ana para CS-77
     Entonces la respuesta de CS-77 es 403
     Y el plan y sus valoraciones siguen existiendo en MySQL para CS-77
+
+  Escenario: Borrar mi valoración
+    Dado que Ana y Beatriz han iniciado sesión para CS-77
+    Y que Ana tiene un plan que Beatriz ha valorado para CS-77
+    Cuando Beatriz borra su valoración para CS-77
+    Entonces la respuesta de CS-77 es 204
+    Y el plan tiene 0 valoraciones y Beatriz ya no ve la suya para CS-77
+    Y Beatriz puede volver a valorar el plan para CS-77
+
+  Escenario: No se puede borrar una valoración que no existe
+    Dado que Ana y Beatriz han iniciado sesión para CS-77
+    Y que Ana tiene un plan que Beatriz ha valorado para CS-77
+    Cuando Ana intenta borrar su valoración para CS-77
+    Entonces la respuesta de CS-77 es 404

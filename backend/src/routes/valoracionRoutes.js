@@ -33,6 +33,13 @@ router.put('/valoracion', async (req, res) => {
   res.status(creada ? 201 : 200).json(valoracion);
 });
 
+// DELETE /api/experiencias/:id/valoracion → valoracionService.borrarMiValoracion
+// CS-77: borra mi valoración (204); 404 si no la había hecho.
+router.delete('/valoracion', async (req, res) => {
+  await valoracionService.borrarMiValoracion(req.session.usuarioId, idDeUrl(req.params.id));
+  res.status(204).send();
+});
+
 // GET /api/experiencias/:id/valoraciones?despuesDe=&limite= → valoracionService.listarValoraciones
 // Todas las valoraciones, por páginas: { valoraciones, siguiente }.
 router.get('/valoraciones', async (req, res) => {

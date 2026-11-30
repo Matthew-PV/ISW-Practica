@@ -7,6 +7,7 @@
 // modifica la tabla Valoracion.
 const prisma = require('./shared/prisma');
 const { USUARIO_PUBLICO } = require('./shared/camposPublicos');
+const { nullSi } = require('./shared/carreras');
 const { esAmigoDe } = require('./shared/condicionesAmistad');
 
 // Crea la valoración o, si el usuario ya había valorado esa experiencia, sustituye su
@@ -29,6 +30,16 @@ async function guardar({ usuarioId, experienciaId, puntuacion, comentario }) {
     });
     return { valoracion, creada: false };
   }
+}
+
+// CS-77: borra la valoración de un usuario en una experiencia. Devuelve null si no existe (no la
+// había hecho o otra petición ya la borró).
+async function borrar(usuarioId, experienciaId) {
+  return nullSi('P2025', () =>
+    prisma.valoracion.delete({
+      where: { usuarioId_experienciaId: { usuarioId, experienciaId } },
+    }),
+  );
 }
 
 // Datos públicos del autor de cada valoración (nunca su email).
@@ -100,4 +111,11 @@ async function resumir(experienciaId) {
   };
 }
 
-module.exports = { guardar, listar, listarDeRelacionados, obtenerPorUsuarioYExperiencia, resumir };
+module.exports = {
+  guardar,
+  borrar,
+  listar,
+  listarDeRelacionados,
+  obtenerPorUsuarioYExperiencia,
+  resumir,
+};

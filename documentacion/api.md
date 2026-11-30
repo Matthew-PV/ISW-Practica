@@ -47,6 +47,7 @@
 | [`DELETE /api/experiencias/:id`](#delete-apiexperienciasid) | sí | Borrar mi experiencia | CS-77 |
 | [`GET /api/experiencias/:id/valoracion`](#get-apiexperienciasidvaloracion) | sí | Mi valoración | CS-63 |
 | [`PUT /api/experiencias/:id/valoracion`](#put-apiexperienciasidvaloracion) | sí | Valorar | CS-01 |
+| [`DELETE /api/experiencias/:id/valoracion`](#delete-apiexperienciasidvaloracion) | sí | Borrar mi valoración | CS-77 |
 | [`GET /api/experiencias/:id/valoraciones`](#get-apiexperienciasidvaloraciones) | sí | Todas las valoraciones | CS-63 |
 | [`GET /api/experiencias/:id/valoraciones/amigos`](#get-apiexperienciasidvaloracionesamigos) | sí | Las de amigos y seguidores | CS-48 |
 | [`GET /api/experiencias/:id/resumen`](#get-apiexperienciasidresumen) | sí | Resumen de las valoraciones | CS-14 |
@@ -288,6 +289,13 @@ Están montadas bajo `/api/experiencias/:id`. Todas comprueban antes que el usua
 * **Cuerpo:** `{ puntuacion, comentario? }`. `puntuacion` es un entero del 1 al 5; `comentario`, como mucho 1000 caracteres (se guarda sin espacios exteriores; vacío equivale a `null`).
 * **Responde:** 201 si la crea y 200 si actualiza la que ya tenía. Cada usuario tiene como mucho una valoración por experiencia.
 * **Errores:** 400 «La puntuación debe ser un número entero del 1 al 5», «El comentario debe ser un texto», «El comentario no puede superar los 1000 caracteres»; 403 «No puedes valorar tu propio plan». Ver [F6](flujos.md#f6-valorar).
+
+### `DELETE /api/experiencias/:id/valoracion`
+
+`valoracionService.borrarMiValoracion`.
+
+* **Responde:** 204 sin cuerpo. La valoración sale de las listas, el resumen se recalcula con las que quedan y se puede volver a valorar (la nueva responde 201).
+* **Errores:** 400 si el identificador no es válido; 404 «Contenido no disponible» si el plan no existe o no lo puede ver; 404 «No has valorado este plan» si no tenía valoración (o la borró otra petición a la vez).
 
 ### `GET /api/experiencias/:id/valoraciones`
 

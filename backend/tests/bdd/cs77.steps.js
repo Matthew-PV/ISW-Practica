@@ -64,6 +64,39 @@ When('Beatriz intenta borrar el plan de Ana para CS-77', async function () {
   );
 });
 
+When('Beatriz borra su valoración para CS-77', async function () {
+  this.cs77Respuesta = await this.cs77Beatriz.agente.delete(
+    `/api/experiencias/${this.cs77Plan.id}/valoracion`,
+  );
+});
+
+When('Ana intenta borrar su valoración para CS-77', async function () {
+  this.cs77Respuesta = await this.cs77Ana.agente.delete(
+    `/api/experiencias/${this.cs77Plan.id}/valoracion`,
+  );
+});
+
+Then(
+  'el plan tiene {int} valoraciones y Beatriz ya no ve la suya para CS-77',
+  async function (total) {
+    const resumen = await this.cs77Beatriz.agente.get(
+      `/api/experiencias/${this.cs77Plan.id}/resumen`,
+    );
+    assert.equal(resumen.body.total, total);
+    const mia = await this.cs77Beatriz.agente.get(
+      `/api/experiencias/${this.cs77Plan.id}/valoracion`,
+    );
+    assert.equal(mia.body, null);
+  },
+);
+
+Then('Beatriz puede volver a valorar el plan para CS-77', async function () {
+  const res = await this.cs77Beatriz.agente
+    .put(`/api/experiencias/${this.cs77Plan.id}/valoracion`)
+    .send({ puntuacion: 2 });
+  assert.equal(res.status, 201);
+});
+
 Then('la respuesta de CS-77 es {int}', function (estado) {
   assert.equal(this.cs77Respuesta.status, estado, JSON.stringify(this.cs77Respuesta.body));
 });

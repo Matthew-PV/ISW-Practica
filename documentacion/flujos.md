@@ -5,7 +5,7 @@
 
 ## Cómo leer los diagramas
 
-**Diagramas de secuencia** (F1 a F13). Cada columna es una parte del sistema (la pantalla, una ruta, un servicio, un repositorio, MySQL...) y el tiempo avanza hacia abajo.
+**Diagramas de secuencia** (F1 a F14). Cada columna es una parte del sistema (la pantalla, una ruta, un servicio, un repositorio, MySQL...) y el tiempo avanza hacia abajo.
 
 * Una flecha continua (`->>`) es una llamada; una discontinua (`-->>`) es la respuesta.
 * Un bloque `alt` muestra caminos alternativos: cada rama dice en qué caso se toma (por ejemplo, «la experiencia no existe»).
@@ -558,6 +558,30 @@ sequenceDiagram
   end
 ```
 
+### F14. Borrar mi valoración
+
+CS-77. Archivos: `valoraciones.js` → `valoracionRoutes.js` → `valoracionService.borrarMiValoracion` → `experienciaService.obtenerExperiencia` y `valoracionRepository.borrar`.
+
+```mermaid
+sequenceDiagram
+  actor U as Usuario
+  participant P as valoraciones.js
+  participant R as valoracionRoutes
+  participant S as valoracionService
+  participant VR as valoracionRepository
+  U->>P: «Borrar» en «Tu valoración» y confirma
+  P->>R: DELETE /api/experiencias/7/valoracion
+  R->>S: borrarMiValoracion(usuarioId, 7)
+  S->>S: obtenerExperiencia(usuarioId, 7)
+  S->>VR: borrar(usuarioId, 7)
+  alt no tenía valoración (o ya se borró: P2025)
+    S-->>P: 404 «No has valorado este plan»
+  else
+    VR-->>P: 204
+    Note over P: oculta «Tu valoración», vacía el formulario y recarga el resumen y la lista
+  end
+```
+
 ---
 
 ## Estados
@@ -605,13 +629,14 @@ Al pasar a `amigos` o volver a `ninguna`, la página vuelve a pedir «Sus planes
 
 ### E3. Valoración de un usuario en una experiencia
 
-CS-01 y CS-63.
+CS-01, CS-63 y CS-77.
 
 ```mermaid
 stateDiagram-v2
   [*] --> SinValorar
   SinValorar --> Valorada : PUT /valoracion → 201
   Valorada --> Valorada : PUT /valoracion → 200 (se actualiza la misma)
+  Valorada --> SinValorar : DELETE /valoracion → 204 (CS-77)
   SinValorar : Sin valorar, GET /valoracion devuelve null
   Valorada : Valorada, el formulario aparece con mi valoración
 ```

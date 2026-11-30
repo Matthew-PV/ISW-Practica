@@ -436,6 +436,37 @@ function iniciarValoraciones({ experienciaId, obtenerUsuarioId, alFallarAcceso }
     }
   });
 
+  // CS-77: borrar mi valoración, tras confirmarlo. El formulario vuelve a quedar para valorar de nuevo.
+  const dialogoBorrar = document.getElementById('dialogo-borrar-valoracion');
+  const errorBorrar = document.getElementById('error-borrar-valoracion');
+
+  document.getElementById('boton-borrar-valoracion').addEventListener('click', () => {
+    ocultarMensaje(errorBorrar);
+    dialogoBorrar.showModal();
+  });
+  document
+    .getElementById('cancelar-borrar-valoracion')
+    .addEventListener('click', () => dialogoBorrar.close());
+  document.getElementById('confirmar-borrar-valoracion').addEventListener('click', async () => {
+    try {
+      await api(`/experiencias/${experienciaId}/valoracion`, { method: 'DELETE' });
+    } catch (error) {
+      // Un 404 aquí es «no habías valorado», no «plan no disponible»: solo la sesión caducada es de la página
+      if (error.status === 401 && alFallarAcceso(error)) return;
+      mostrarMensaje(errorBorrar, error.message);
+      return;
+    }
+    dialogoBorrar.close();
+    cajaMiValoracion.hidden = true;
+    document.getElementById('mi-valoracion-contenido').replaceChildren();
+    elegirPuntuacion(0);
+    inputComentario.value = '';
+    actualizarContador();
+    btnGuardarValoracion.textContent = 'Publicar valoración';
+    document.getElementById('exito-valoracion').textContent = '';
+    await Promise.all([cargarResumen(), listadoComentarios.reiniciar()]);
+  });
+
   // CS-04: diálogo de reporte (simulado).
   const dialogoReporte = document.getElementById('dialogo-reporte');
   const formReporte = document.getElementById('form-reporte');

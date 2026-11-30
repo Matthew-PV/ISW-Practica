@@ -439,6 +439,58 @@ describe('CS-77: borrar mi plan', () => {
   });
 });
 
+describe('CS-77: borrar mi valoración', () => {
+  const MIA = [
+    200,
+    { id: 50, puntuacion: 3, comentario: 'Estuvo bien', creadaEn: '2026-10-08T10:00:00.000Z' },
+  ];
+
+  test('«Borrar» está en «Tu valoración», pide confirmación y no borra hasta confirmar', async () => {
+    await abrir({ [`GET ${BASE}/valoracion`]: MIA });
+
+    $('#boton-borrar-valoracion').click();
+    expect($('#dialogo-borrar-valoracion').showModal).toHaveBeenCalled();
+    $('#cancelar-borrar-valoracion').click();
+
+    expect($('#dialogo-borrar-valoracion').close).toHaveBeenCalled();
+    expect(peticiones('DELETE', `${BASE}/valoracion`)).toHaveLength(0);
+  });
+
+  test('al confirmar se borra, desaparece «Tu valoración», se recarga el resumen y se puede valorar de nuevo', async () => {
+    await abrir({
+      [`GET ${BASE}/valoracion`]: MIA,
+      [`DELETE ${BASE}/valoracion`]: [204, null],
+    });
+    const resumenesAntes = peticiones('GET', `${BASE}/resumen`).length;
+    expect($('#btn-guardar-valoracion').textContent).toBe('Actualizar valoración');
+
+    $('#confirmar-borrar-valoracion').click();
+    await terminar();
+    await terminar();
+
+    expect(peticiones('DELETE', `${BASE}/valoracion`)).toHaveLength(1);
+    expect($('#dialogo-borrar-valoracion').close).toHaveBeenCalled();
+    expect($('#mi-valoracion').hidden).toBe(true);
+    expect($('#val-comentario').value).toBe('');
+    expect($('#val-puntuacion').value).toBe('0');
+    expect($('#btn-guardar-valoracion').textContent).toBe('Publicar valoración');
+    expect(peticiones('GET', `${BASE}/resumen`).length).toBe(resumenesAntes + 1);
+  });
+
+  test('si falla, se enseña el motivo y «Tu valoración» sigue', async () => {
+    await abrir({
+      [`GET ${BASE}/valoracion`]: MIA,
+      [`DELETE ${BASE}/valoracion`]: [404, { error: 'No has valorado este plan' }],
+    });
+
+    $('#confirmar-borrar-valoracion').click();
+    await terminar();
+
+    expect($('#error-borrar-valoracion').textContent).toBe('No has valorado este plan');
+    expect($('#mi-valoracion').hidden).toBe(false);
+  });
+});
+
 describe('CS-63: «Útil» y «Reportar» (sin guardar hasta CS-02 y CS-04)', () => {
   const boton = (id, texto) =>
     [...$(`[data-valoracion-id="${id}"]`).querySelectorAll('button')].find((b) =>

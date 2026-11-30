@@ -67,6 +67,16 @@ async function valorarExperiencia(usuarioId, experienciaId, datos) {
   return valoracionRepository.guardar({ usuarioId, experienciaId, puntuacion, comentario });
 }
 
+// CS-77: borra la valoración del usuario de la sesión. Después puede volver a valorar el plan.
+// 404 «Contenido no disponible» si la experiencia no existe o no puede verla; 404 si no la había
+// valorado (o la borró otra petición a la vez).
+async function borrarMiValoracion(usuarioId, experienciaId) {
+  await experienciaService.obtenerExperiencia(usuarioId, experienciaId);
+  if (!(await valoracionRepository.borrar(usuarioId, experienciaId))) {
+    throw crearError('No has valorado este plan', 404);
+  }
+}
+
 const VALORACIONES_POR_PAGINA = 10;
 
 // CS-63: la valoración del usuario de la sesión en la experiencia, o null si todavía no la ha
@@ -135,6 +145,7 @@ module.exports = {
   resumirValoraciones,
   valorarExperiencia,
   obtenerMiValoracion,
+  borrarMiValoracion,
   listarValoraciones,
   listarValoracionesRelacionadas,
 };
