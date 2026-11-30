@@ -91,11 +91,13 @@ describe.each(PAGINAS)('cabecera de %s.html', (pagina) => {
   });
 });
 
-test('la cabecera es idéntica en todas las pantallas con sesión (salvo aria-current)', () => {
+test('la cabecera es idéntica en todas las pantallas con sesión (salvo aria-current y el buscador de Explorar)', () => {
   const cabeceras = PAGINAS.map((pagina) => {
     cargar(pagina);
     const cabecera = $('header.cabecera');
     expect(cabecera).not.toBeNull();
+    // Explorar lleva el buscador en la fila de sus pestañas (CS-10)
+    cabecera.querySelector('form[role="search"]')?.remove();
     return cabecera.outerHTML.replace(/\s+aria-current="[^"]*"/g, '').replace(/\s+/g, ' ');
   });
 
