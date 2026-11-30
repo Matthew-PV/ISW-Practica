@@ -39,7 +39,7 @@ describe('avisos de error: se anuncian a lectores de pantalla', () => {
 describe('/paginas/cuenta/mis-planes.html', () => {
   const EXPERIENCIA = {
     id: 10, titulo: 'Tarde cultural', descripcion: 'Museos', ciudadId: 1, ciudad: { id: 1, nombre: 'Madrid' },
-    tipo: 'Cultural', momentoAdecuado: 'Tarde', visibilidad: 'PUBLICA',
+    tipo: 'Cultural', momentos: ['Por la tarde'], visibilidad: 'PUBLICA',
   };
 
   function arrancar(rutas) {

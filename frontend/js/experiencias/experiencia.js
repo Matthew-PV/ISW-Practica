@@ -169,10 +169,10 @@ async function cargarPaginaExperiencia() {
     descEl.textContent = experiencia.descripcion;
     document.title = `PlanB · ${experiencia.titulo}`;
     tipoEl.textContent = experiencia.tipo || 'Sin indicar';
-    momentoEl.textContent = experiencia.momentoAdecuado ?? '';
-
-    document.getElementById('fila-momento').hidden =
-      !experiencia.momentoAdecuado;
+    // CS-56: un plan puede tener varios momentos; sin ninguno, la fila no aparece
+    const momentos = experiencia.momentos ?? [];
+    momentoEl.textContent = momentos.join(', ');
+    document.getElementById('fila-momento').hidden = momentos.length === 0;
 
     // CS-53: presentar duración y tarifa.
     pintarDuracionTarifa(experiencia);

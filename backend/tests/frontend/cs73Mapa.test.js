@@ -93,7 +93,7 @@ async function abrirFormulario() {
     }
     return respuesta(200, { experiencias: [], siguiente: null });
   });
-  cargarScripts([...COMUNES, 'js/shared/planes.js', 'js/cuenta/mis-planes.js']);
+  cargarScripts([...COMUNES, 'js/shared/planes.js', 'js/shared/momentos.js', 'js/cuenta/mis-planes.js']);
   await terminar();
   $('#boton-nueva').click();
 }

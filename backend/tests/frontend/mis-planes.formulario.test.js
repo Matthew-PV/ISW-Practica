@@ -15,7 +15,7 @@ const HTML = leer('paginas/cuenta/mis-planes.html');
 const SCRIPTS = [
   'js/shared/api.js',
   'js/shared/pantalla.js',
-  'js/shared/lugares.js', 'js/shared/mapa.js', 'js/shared/planes.js', 'js/cuenta/mis-planes.js',
+  'js/shared/lugares.js', 'js/shared/mapa.js', 'js/shared/planes.js', 'js/shared/momentos.js', 'js/cuenta/mis-planes.js',
 ];
 
 const PERFIL = {
@@ -63,7 +63,7 @@ const EXPERIENCIA = {
     pais: 'Portugal',
   },
   tipo: 'Naturaleza',
-  momentoAdecuado: 'Atardecer',
+  momentos: ['Atardecer', 'Verano'],
   visibilidad: 'AMIGOS',
   duracionMinutos: 180,
   tarifa: '25.50',
@@ -286,23 +286,6 @@ describe('C2, C3 y C4: categoría, momento y visibilidad', () => {
     expect(categorias[0].required).toBe(true);
   });
 
-  test('los momentos se agrupan y existe Sin indicar', () => {
-    $('#boton-nueva').click();
-
-    const grupos = [
-      ...document.querySelectorAll(
-        '#opciones-momento .grupo-momento-titulo'
-      ),
-    ].map((titulo) => titulo.textContent);
-
-    expect(grupos).toEqual([
-      'Franja del día',
-      'Estación',
-    ]);
-
-    expect(marcado('momentoAdecuado')).toBe('');
-  });
-
   test('la visibilidad ofrece tres opciones y Pública por defecto', () => {
     $('#boton-nueva').click();
 
@@ -331,7 +314,6 @@ describe('C2, C3 y C4: categoría, momento y visibilidad', () => {
     $('.tarjeta-experiencia .boton-editar').click();
 
     expect(marcado('tipo')).toBe('Naturaleza');
-    expect(marcado('momentoAdecuado')).toBe('Atardecer');
     expect(marcado('visibilidad')).toBe('AMIGOS');
     expect($('#ciudad').value).toBe('Lisbon (Portugal)');
   });
@@ -350,10 +332,110 @@ describe('C2, C3 y C4: categoría, momento y visibilidad', () => {
       'descripcion',
       'duracionMinutos',
       'tarifa',
-      'momentoAdecuado',
+      'momentos',
       'lugares',
       'visibilidad',
     ]);
+  });
+});
+
+// =====================================================
+// CS-56: VARIOS MOMENTOS ADECUADOS
+// =====================================================
+
+describe('CS-56: varios momentos adecuados en un menú desplegable', () => {
+  beforeEach(() => abrir());
+
+  const botonMomentos = () => $('#menu-momentos .menu-momentos-boton');
+  const panelMomentos = () => $('#menu-momentos .menu-momentos-panel');
+  const quitarMomentos = () => $('#menu-momentos .menu-momentos-quitar');
+  const momentosMarcados = () =>
+    [...document.querySelectorAll('input[name="momentos"]:checked')].map((opcion) => opcion.value);
+
+  test('cerrado muestra «Sin indicar»; dentro, los momentos agrupados y sin conmutador', () => {
+    $('#boton-nueva').click();
+
+    expect(botonMomentos().textContent).toBe('Sin indicar');
+    expect(botonMomentos().getAttribute('aria-expanded')).toBe('false');
+    expect(panelMomentos().hidden).toBe(true);
+    const grupos = [...document.querySelectorAll('#menu-momentos .grupo-momento-titulo')]
+      .map((titulo) => titulo.textContent);
+    expect(grupos).toEqual(['Franja del día', 'Estación']);
+    expect($('input[name="momentos"]').type).toBe('checkbox');
+    expect(momentosMarcados()).toEqual([]);
+    expect($('#menu-momentos .menu-momentos-modo')).toBeNull();
+  });
+
+  test('se abre con el botón, admite varios y el botón los resume', () => {
+    $('#boton-nueva').click();
+    botonMomentos().click();
+    expect(panelMomentos().hidden).toBe(false);
+    expect(botonMomentos().getAttribute('aria-expanded')).toBe('true');
+
+    elegir('momentos', 'Atardecer');
+    elegir('momentos', 'Verano');
+    expect(momentosMarcados()).toEqual(['Atardecer', 'Verano']);
+    expect(botonMomentos().textContent).toBe('Atardecer, Verano');
+
+    elegir('momentos', 'Por la mañana');
+    expect(botonMomentos().textContent).toBe('3 elegidos');
+  });
+
+  test('«Quitar selección» desmarca todos y vuelve a «Sin indicar»', () => {
+    $('#boton-nueva').click();
+    expect(quitarMomentos().disabled).toBe(true);
+    elegir('momentos', 'Verano');
+    expect(quitarMomentos().disabled).toBe(false);
+
+    quitarMomentos().click();
+
+    expect(momentosMarcados()).toEqual([]);
+    expect(botonMomentos().textContent).toBe('Sin indicar');
+  });
+
+  test('Escape o un clic fuera cierran el menú', () => {
+    $('#boton-nueva').click();
+    botonMomentos().click();
+    $('input[name="momentos"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(panelMomentos().hidden).toBe(true);
+
+    botonMomentos().click();
+    $('#titulo').click();
+    expect(panelMomentos().hidden).toBe(true);
+  });
+
+  test('al crear se envía la lista de momentos marcados', async () => {
+    $('#boton-nueva').click();
+    escribir('#titulo', 'Ruta cultural');
+    escribir('#descripcion', 'Recorrido guiado');
+    elegir('tipo', 'Cultura');
+    elegir('momentos', 'Verano');
+    elegir('momentos', 'Atardecer');
+
+    enviar();
+    await terminar();
+
+    expect(cuerpoEnviado().momentos).toEqual(['Atardecer', 'Verano']);
+    expect(cuerpoEnviado()).not.toHaveProperty('momentoAdecuado');
+  });
+
+  test('sin momentos se envía una lista vacía', async () => {
+    $('#boton-nueva').click();
+    escribir('#titulo', 'Ruta cultural');
+    escribir('#descripcion', 'Recorrido guiado');
+    elegir('tipo', 'Cultura');
+
+    enviar();
+    await terminar();
+
+    expect(cuerpoEnviado().momentos).toEqual([]);
+  });
+
+  test('al editar se recuperan los momentos guardados', () => {
+    $('.tarjeta-experiencia .boton-editar').click();
+
+    expect(momentosMarcados()).toEqual(['Atardecer', 'Verano']);
+    expect(botonMomentos().textContent).toBe('Atardecer, Verano');
   });
 });
 

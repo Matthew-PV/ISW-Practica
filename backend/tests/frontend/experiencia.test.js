@@ -428,7 +428,7 @@ describe('T4.3: pestañas y estado de «Publicar valoración»', () => {
 });
 
 describe('Detalle del plan (D1-D6): CS-14, CS-02, CS-32', () => {
-  const CON_DATOS = { ...EXPERIENCIA, tipo: 'Gastronomía', momentoAdecuado: 'Por la noche' };
+  const CON_DATOS = { ...EXPERIENCIA, tipo: 'Gastronomía', momentos: ['Atardecer', 'Verano'] };
   const RESUMEN = { media: 4.3, total: 3, distribucion: { 1: 0, 2: 0, 3: 1, 4: 0, 5: 2 }, comentarios: 2 };
   const antes = (a, b) => Boolean($(a).compareDocumentPosition($(b)) & Node.DOCUMENT_POSITION_FOLLOWING);
 
@@ -437,14 +437,15 @@ describe('Detalle del plan (D1-D6): CS-14, CS-02, CS-32', () => {
 
     const ficha = $('aside.ficha-experiencia');
     expect($('#detalle-tipo').textContent).toBe('Gastronomía');
-    expect($('#detalle-momento').textContent).toBe('Por la noche');
+    // CS-56: varios momentos, en el orden guardado
+    expect($('#detalle-momento').textContent).toBe('Atardecer, Verano');
     for (const id of ['#detalle-autor', '#detalle-ciudad', '#detalle-tipo', '#detalle-momento', '#detalle-visibilidad', '#caja-editar']) {
       expect(ficha.contains($(id))).toBe(true);
     }
   });
 
   test('D1: sin momento indicado no aparece esa fila', async () => {
-    await abrir({ [`GET ${BASE}`]: [200, { ...CON_DATOS, momentoAdecuado: null }] });
+    await abrir({ [`GET ${BASE}`]: [200, { ...CON_DATOS, momentos: [] }] });
 
     expect($('#fila-momento').hidden).toBe(true);
   });

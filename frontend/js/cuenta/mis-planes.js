@@ -1,7 +1,7 @@
 
  // Mis planes (/paginas/cuenta/mis-planes.html): muestra las experiencias del usuario con sesión
  // por páginas (CS-44) y permite crearlas (CS-49) y editarlas (CS-57), con su visibilidad (CS-22),
- // su categoría (CS-55) y su momento adecuado (CS-56) elegidos de la lista del backend.
+ // su categoría (CS-55) y sus momentos adecuados (CS-56, varios, con shared/momentos.js) elegidos de la lista del backend.
  // CS-53: duración en minutos y tarifa en euros.
 // CS-50: lugares del plan, buscados y mostrados con shared/lugares.js.
  // Cada tarjeta enlaza a la página de su experiencia (/paginas/experiencias/experiencia.html, CS-63).
@@ -75,7 +75,10 @@ function crearPastilla(nombre, valor, texto) {
   return etiqueta;
 }
 
-// Pinta las categorías (con su icono y color) y los momentos, agrupados, de GET /experiencias/opciones.
+// CS-56: menú de momentos del formulario; se crea al llegar las opciones.
+let menuMomentos = null;
+
+// Pinta las categorías (con su icono y color) y el menú de momentos, de GET /experiencias/opciones.
 function pintarOpciones({ categorias, momentos }) {
   const opcionesTipo = document.getElementById('opciones-tipo');
   for (const categoria of categorias) {
@@ -87,20 +90,7 @@ function pintarOpciones({ categorias, momentos }) {
     opcionesTipo.append(pastilla);
   }
 
-  const opcionesMomento = document.getElementById('opciones-momento');
-  const sinIndicar = document.createElement('div');
-  sinIndicar.className = 'opciones-pastilla mb-2';
-  sinIndicar.append(crearPastilla('momentoAdecuado', '', 'Sin indicar'));
-  opcionesMomento.append(sinIndicar);
-  for (const { grupo, valores } of momentos) {
-    const titulo = document.createElement('p');
-    titulo.className = 'grupo-momento-titulo';
-    titulo.textContent = grupo;
-    const fila = document.createElement('div');
-    fila.className = 'opciones-pastilla mb-2';
-    fila.append(...valores.map((valor) => crearPastilla('momentoAdecuado', valor, valor)));
-    opcionesMomento.append(titulo, fila);
-  }
+  menuMomentos = crearMenuMomentos(document.getElementById('menu-momentos'), { momentos, vacio: 'Sin indicar' });
 }
 
 // Sugerencias de ciudad: la del perfil, las de mis experiencias y después el resto del catálogo.
@@ -123,7 +113,7 @@ function leerFormulario() {
     descripcion: descripcion.value,
     ciudad: campoCiudad.value,
     tipo: marcado('tipo'),
-    momentoAdecuado: marcado('momentoAdecuado'),
+    momentos: menuMomentos?.leer() ?? [],
 
     // CS-53: duración entera y tarifa decimal. Vacío significa sin especificar.
     duracionMinutos: campoDuracion?.value
@@ -395,7 +385,7 @@ function abrirFormulario(experiencia) {
   campoCiudad.value = ciudad ? textoCiudad(ciudad) : '';
   // Un valor antiguo fuera de la lista queda sin marcar
   marcar('tipo', experiencia?.tipo ?? '');
-  marcar('momentoAdecuado', experiencia?.momentoAdecuado ?? '');
+  menuMomentos?.marcar(experiencia?.momentos ?? []);
   // Una experiencia nueva es pública salvo que se elija otra cosa
   marcar('visibilidad', experiencia?.visibilidad ?? 'PUBLICA');
 

@@ -20,7 +20,7 @@ const leer = (archivo) =>
 
 const HTML = leer('/paginas/cuenta/mis-planes.html');
 
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/lugares.js', 'js/shared/mapa.js', 'js/shared/planes.js', 'js/cuenta/mis-planes.js'];
+const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/lugares.js', 'js/shared/mapa.js', 'js/shared/planes.js', 'js/shared/momentos.js', 'js/cuenta/mis-planes.js'];
 
 const USUARIO = {
   id: 1,
@@ -48,7 +48,7 @@ const EXPERIENCIA = {
     nombre: 'Madrid',
   },
   tipo: 'Cultura',
-  momentoAdecuado: 'Por la tarde',
+  momentos: ['Por la tarde'],
   visibilidad: 'AMIGOS',
 };
 
@@ -117,7 +117,7 @@ beforeEach(async () => {
             descripcion: 'Creada desde el formulario',
             ciudadId: 1,
             tipo: null,
-            momentoAdecuado: null,
+            momentos: [],
             visibilidad: 'AMIGOS',
             autorId: 1,
             ciudad: CIUDADES[0],
