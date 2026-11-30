@@ -7,7 +7,7 @@ const { leer, cargarScripts } = require('../helpers/pantalla');
 
 const HTML = leer('/paginas/experiencias/explorar.html');
 const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/pestanas.js', 'js/shared/planes.js',
-  'js/social/personas.js', 'js/experiencias/explorar.js'];
+  'js/shared/momentos.js', 'js/social/personas.js', 'js/experiencias/explorar.js'];
 
 const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
@@ -47,12 +47,16 @@ async function abrir(busqueda = '', fetchSimulado = servidor()) {
 }
 
 const botonCategoria = (texto) => [...document.querySelectorAll('#filtros button')].find((b) => b.textContent === texto);
+// CS-10: el filtro de momentos es un menú de casillas; marcar una lanza su `change`
+const casillaMomento = (valor) => $(`#filtro-momento input[value="${valor}"]`);
+const elegirMomentos = (...valores) => valores.forEach((valor) => casillaMomento(valor).click());
+const momentosMarcados = () => [...document.querySelectorAll('#filtro-momento input:checked')].map((c) => c.value);
+const botonModo = (modo) => $(`#filtro-momento [data-modo="${modo}"]`);
 
 test('los filtros quedan en la URL y se recuperan al volver', async () => {
   await abrir();
   botonCategoria('Cultura').click();
-  $('#filtro-momento').value = 'Verano';
-  $('#filtro-momento').dispatchEvent(new Event('change'));
+  elegirMomentos('Verano');
   await terminar();
   const busqueda = window.location.search;
   expect(busqueda).toBe('?categoria=Cultura&momento=Verano');
@@ -60,7 +64,7 @@ test('los filtros quedan en la URL y se recuperan al volver', async () => {
   const servidorNuevo = servidor();
   await abrir(busqueda, servidorNuevo);
 
-  expect($('#filtro-momento').value).toBe('Verano');
+  expect(momentosMarcados()).toEqual(['Verano']);
   expect(botonCategoria('Cultura').getAttribute('aria-pressed')).toBe('true');
   expect(peticionesDePlanes()).toEqual(['/api/experiencias?categoria=Cultura&momento=Verano&limite=12']);
 });
@@ -98,8 +102,7 @@ test('elegir una categoría vuelve a pedir los planes con ese filtro', async () 
 test('el momento, la ciudad y «solo amigos» se combinan en la misma petición', async () => {
   await abrir();
 
-  $('#filtro-momento').value = 'Verano';
-  $('#filtro-momento').dispatchEvent(new Event('change'));
+  elegirMomentos('Verano');
   $('#filtro-ciudad').value = '3';
   $('#filtro-ciudad').dispatchEvent(new Event('change'));
   $('#filtro-amigos').checked = true;
@@ -265,7 +268,7 @@ test('«Limpiar filtros» solo aparece con algún filtro puesto y los quita todo
   await terminar();
 
   expect(window.location.search).toBe('');
-  expect($('#filtro-momento').value).toBe('');
+  expect(momentosMarcados()).toEqual([]);
   expect(peticionesDePlanes().at(-1)).toBe('/api/experiencias?limite=12');
   expect($('#limpiar-filtros').classList.contains('d-none')).toBe(true);
 });
@@ -274,4 +277,73 @@ test('en «mi ciudad», si la ciudad del perfil no está en el catálogo se avis
   await abrir('?tira=ciudad', servidor(undefined, { ciudad: 'Villanueva' }));
 
   expect($('#subtitulo-explorar').textContent).toBe('Tu ciudad no está en el catálogo: se muestran todas.');
+});
+
+describe('CS-10: varios momentos con «Alguno» o «Todos»', () => {
+  test('sin nada marcado el menú dice «Cualquiera» y no se filtra por momento', async () => {
+    await abrir();
+
+    expect($('#filtro-momento-boton').textContent).toBe('Cualquiera');
+    expect($('#filtro-momento-boton').getAttribute('aria-labelledby')).toBe('etiqueta-momento filtro-momento-boton');
+    expect(botonModo('alguno').getAttribute('aria-pressed')).toBe('true');
+    expect(peticionesDePlanes()).toEqual(['/api/experiencias?limite=12']);
+  });
+
+  test('varios momentos van repetidos en la petición y en la URL; «Alguno» es el modo por defecto', async () => {
+    await abrir();
+
+    elegirMomentos('Noche', 'Verano');
+    await terminar();
+
+    expect($('#filtro-momento-boton').textContent).toBe('Noche, Verano');
+    expect(peticionesDePlanes().at(-1)).toBe('/api/experiencias?momento=Noche&momento=Verano&limite=12');
+    expect(window.location.search).toBe('?momento=Noche&momento=Verano');
+  });
+
+  test('«Todos» añade modoMomento=todos y se recupera al volver', async () => {
+    await abrir();
+    elegirMomentos('Noche', 'Verano');
+    botonModo('todos').click();
+    await terminar();
+
+    expect(peticionesDePlanes().at(-1)).toBe('/api/experiencias?momento=Noche&momento=Verano&modoMomento=todos&limite=12');
+    const busqueda = window.location.search;
+    expect(busqueda).toBe('?momento=Noche&momento=Verano&modoMomento=todos');
+
+    await abrir(busqueda, servidor());
+
+    expect(momentosMarcados()).toEqual(['Noche', 'Verano']);
+    expect(botonModo('todos').getAttribute('aria-pressed')).toBe('true');
+    expect(peticionesDePlanes()).toEqual(['/api/experiencias?momento=Noche&momento=Verano&modoMomento=todos&limite=12']);
+  });
+
+  test('«Quitar selección» desmarca todo y vuelve a pedir sin momentos', async () => {
+    await abrir('?momento=Noche&momento=Verano');
+
+    $('#filtro-momento .menu-momentos-quitar').click();
+    await terminar();
+
+    expect(momentosMarcados()).toEqual([]);
+    expect($('#filtro-momento-boton').textContent).toBe('Cualquiera');
+    expect(peticionesDePlanes().at(-1)).toBe('/api/experiencias?limite=12');
+    expect(window.location.search).toBe('');
+  });
+
+  test('«Limpiar filtros» también vuelve al modo «Alguno»', async () => {
+    await abrir('?momento=Noche&modoMomento=todos');
+
+    $('#limpiar-filtros').click();
+    await terminar();
+
+    expect(momentosMarcados()).toEqual([]);
+    expect(botonModo('alguno').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  test('el buscador va en la fila de las pestañas, no en la cabecera', async () => {
+    await abrir();
+
+    expect($('header.cabecera form[role="search"]')).toBeNull();
+    expect($('.barra-explorar #buscador-explorar input[name="q"]')).not.toBeNull();
+    expect(document.body.textContent).not.toContain('buscador de arriba');
+  });
 });

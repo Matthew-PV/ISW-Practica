@@ -6,7 +6,7 @@ const { leer, cargarScripts } = require('../helpers/pantalla');
 
 const HTML = leer('/paginas/experiencias/explorar.html');
 const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/pestanas.js', 'js/shared/planes.js',
-  'js/social/personas.js', 'js/experiencias/explorar.js'];
+  'js/shared/momentos.js', 'js/social/personas.js', 'js/experiencias/explorar.js'];
 
 const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
@@ -41,12 +41,12 @@ const filas = () => [...document.querySelectorAll('#resultados-personas .fila-re
 const seleccionada = () => $('[role="tab"][aria-selected="true"]').id;
 
 describe('Buscar en Explorar', () => {
-  test('?q= rellena la cabecera y busca planes y personas con el texto escapado', async () => {
+  test('?q= rellena el buscador y busca planes y personas con el texto escapado', async () => {
     await abrir('?q=ana%20b%26c', { planes: [plan(8)], personas: () => respuesta(200, [{ id: 2, nombreUsuario: 'ana' }]) });
 
     expect(window.fetch).toHaveBeenCalledWith('/api/usuarios?texto=ana%20b%26c', expect.any(Object));
     expect(window.fetch).toHaveBeenCalledWith('/api/experiencias?texto=ana+b%26c&limite=12', expect.any(Object));
-    expect($('.cabecera-busqueda input').value).toBe('ana b&c');
+    expect($('#buscador-explorar input').value).toBe('ana b&c');
     expect($('#busqueda-activa').textContent).toContain('Resultados para «ana b&c»');
     expect($('#busqueda-activa a').getAttribute('href')).toBe('/paginas/experiencias/explorar.html');
     expect($('#pestana-planes').textContent).toBe('Planes (1)');

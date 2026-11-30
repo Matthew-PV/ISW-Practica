@@ -1,9 +1,11 @@
 // Explorar (/paginas/experiencias/explorar.html): rejilla de planes reales con filtros de categoría, momento adecuado,
 // ciudad, presupuesto, duración, valoración mínima y «solo mis amigos», paginada con «Cargar más». Acepta ?tira=ciudad|nuevos|amigos (viene de «Ver más»
-// en Inicio) para titular la página y dejar puestos los filtros de esa tira, y ?q= (el buscador de la cabecera):
-// entonces la pestaña «Personas» (js/social/personas.js) busca además personas.
+// en Inicio) para titular la página y dejar puestos los filtros de esa tira, y ?q= (el buscador junto a las pestañas,
+// o el de la cabecera de otras páginas): entonces la pestaña «Personas» (js/social/personas.js) busca además personas.
+// Los momentos admiten varios (?momento= repetido) y ?modoMomento=todos para exigirlos todos (CS-10).
 // Usa `api` de shared/api.js, `alFallarCarga`, `ocultarMensaje`, `mostrarErrorConReintento` y `listaConCargarMas` de
-// shared/pantalla.js, `activarPestanas` de shared/pestanas.js, `buscarPersonas` de social/personas.js y `crearTarjetaPlan`, `pedirPlanes` y `buscarCiudadPorNombre` de shared/planes.js.
+// shared/pantalla.js, `activarPestanas` de shared/pestanas.js, `buscarPersonas` de social/personas.js, `crearMenuMomentos`
+// de shared/momentos.js y `crearTarjetaPlan`, `pedirPlanes` y `buscarCiudadPorNombre` de shared/planes.js.
 
 const PLANES_POR_PAGINA = 12;
 
@@ -14,7 +16,7 @@ const TITULOS_TIRA = {
 };
 
 const filtros = document.getElementById('filtros');
-const campoMomento = document.getElementById('filtro-momento');
+const raizMomentos = document.getElementById('filtro-momento');
 const campoCiudad = document.getElementById('filtro-ciudad');
 const campoAmigos = document.getElementById('filtro-amigos');
 const campoTarifa = document.getElementById('filtro-tarifa');
@@ -31,6 +33,9 @@ const pestanaPlanes = document.getElementById('pestana-planes');
 const pestanas = activarPestanas(document.getElementById('pestanas-busqueda'));
 let categoria = '';
 let cargados = 0;
+// El menú se crea al llegar las opciones; hasta entonces no hay momentos elegidos
+let menuMomentos = null;
+const momentosElegidos = () => menuMomentos?.leer() ?? [];
 
 // Los planes que cumplen los filtros de ahora, de 12 en 12
 const listado = listaConCargarMas({
@@ -44,7 +49,8 @@ const listado = listaConCargarMas({
       texto,
       ciudadId: campoCiudad.value,
       categoria,
-      momento: campoMomento.value,
+      momento: momentosElegidos(),
+      modoMomento: momentosElegidos().length && menuMomentos.leerModo() === 'todos' ? 'todos' : '',
       amigos: campoAmigos.checked,
       minimo: campoMinimo.value,
       tarifaMax: campoTarifa.value,
@@ -80,7 +86,7 @@ function marcarCategoria() {
 }
 
 // Los filtros de ahora, en la URL: al volver o recargar se recuperan
-const CAMPOS_EN_URL = { momento: campoMomento, ciudad: campoCiudad, tarifa: campoTarifa, duracion: campoDuracion, minimo: campoMinimo };
+const CAMPOS_EN_URL = { ciudad: campoCiudad, tarifa: campoTarifa, duracion: campoDuracion, minimo: campoMinimo };
 
 function guardarEnUrl() {
   const tira = parametros.get('tira');
@@ -88,6 +94,8 @@ function guardarEnUrl() {
   if (tira) nuevos.set('tira', tira);
   if (texto) nuevos.set('q', texto);
   if (categoria) nuevos.set('categoria', categoria);
+  for (const momento of momentosElegidos()) nuevos.append('momento', momento);
+  if (momentosElegidos().length && menuMomentos.leerModo() === 'todos') nuevos.set('modoMomento', 'todos');
   for (const [nombre, campo] of Object.entries(CAMPOS_EN_URL)) {
     // En «mi ciudad», «todas las ciudades» también hay que recordarlo
     if (campo.value || (nombre === 'ciudad' && tira === 'ciudad')) nuevos.set(nombre, campo.value);
@@ -115,7 +123,7 @@ function titularPorCiudad() {
 
 // CS-74: si la ciudad es el único filtro, el aviso de vacío la nombra
 function explicarVacio() {
-  const otrosFiltros = texto || categoria || campoAmigos.checked
+  const otrosFiltros = texto || categoria || campoAmigos.checked || momentosElegidos().length
     || Object.values(CAMPOS_EN_URL).some((campo) => campo !== campoCiudad && campo.value);
   const ciudad = nombreCiudadElegida();
   avisoVacio.textContent = ciudad && !otrosFiltros
@@ -135,13 +143,15 @@ function avisarCiudadDesconocida() {
 
 // «Limpiar filtros» solo aparece si hay alguno puesto
 function actualizarLimpiar() {
-  const hay = categoria || campoAmigos.checked || Object.values(CAMPOS_EN_URL).some((campo) => campo.value);
+  const hay = categoria || campoAmigos.checked || momentosElegidos().length || Object.values(CAMPOS_EN_URL).some((campo) => campo.value);
   botonLimpiar.classList.toggle('d-none', !hay);
 }
 
 botonLimpiar.addEventListener('click', () => {
   for (const campo of Object.values(CAMPOS_EN_URL)) campo.value = '';
   campoAmigos.checked = false;
+  menuMomentos?.marcar([]);
+  menuMomentos?.marcarModo('alguno');
   elegirCategoria('');
 });
 
@@ -170,7 +180,7 @@ function crearOpcion(valor, textoOpcion) {
   return opcion;
 }
 
-// Pinta los botones de categoría y el selector de momento con las opciones del backend
+// Pinta los botones de categoría y el menú de momentos con las opciones del backend
 function pintarOpciones({ categorias, momentos }) {
   filtros.replaceChildren();
   for (const [valor, textoBoton] of [['', 'Todos'], ...categorias.map((c) => [c, c])]) {
@@ -182,29 +192,25 @@ function pintarOpciones({ categorias, momentos }) {
     boton.addEventListener('click', () => elegirCategoria(valor));
     filtros.append(boton);
   }
-  for (const { grupo, valores } of momentos) {
-    const agrupacion = document.createElement('optgroup');
-    agrupacion.label = grupo;
-    agrupacion.append(...valores.map((valor) => crearOpcion(valor, valor)));
-    campoMomento.append(agrupacion);
-  }
+  menuMomentos = crearMenuMomentos(raizMomentos, { momentos, vacio: 'Cualquiera', conModo: true });
+  // El botón se lee con su etiqueta: «Momento adecuado, Cualquiera»
+  document.getElementById('filtro-momento-boton').setAttribute('aria-labelledby', 'etiqueta-momento filtro-momento-boton');
 }
 
-for (const campo of [...Object.values(CAMPOS_EN_URL), campoAmigos]) {
+for (const campo of [...Object.values(CAMPOS_EN_URL), campoAmigos, raizMomentos]) {
   campo.addEventListener('change', () => {
     guardarEnUrl();
     listado.reiniciar();
   });
 }
 
-// Dice qué se ha buscado y lo deja escrito en el buscador de la cabecera
+// Dice qué se ha buscado y lo deja escrito en el buscador
 function pintarBusqueda() {
   if (!texto) return;
   const aviso = document.getElementById('busqueda-activa');
   aviso.querySelector('span').textContent = `Resultados para «${texto}».`;
   aviso.classList.remove('d-none');
-  const campo = document.querySelector('.cabecera-busqueda input');
-  if (campo) campo.value = texto;
+  document.querySelector('#buscador-explorar input').value = texto;
 }
 
 // Primera carga de planes; si no hay ninguno pero sí personas, se abre su pestaña
@@ -256,7 +262,8 @@ async function iniciar() {
   marcarCategoria();
 
   if (!esperaOpciones) return;
-  campoMomento.value = parametros.get('momento') ?? '';
+  menuMomentos.marcar(parametros.getAll('momento'));
+  menuMomentos.marcarModo(parametros.get('modoMomento'));
   if (parametros.has('ciudad')) {
     campoCiudad.value = parametros.get('ciudad');
     titularPorCiudad();

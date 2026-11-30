@@ -218,8 +218,8 @@ if (menuNotificaciones) {
   cargarNotificaciones();
 }
 
-// El buscador no se envía si no hay texto (aparte de espacios)
-document.querySelector('header.cabecera form[role="search"]')?.addEventListener('submit', (e) => {
+// El buscador (en la cabecera o, en Explorar, junto a las pestañas) no se envía si no hay texto (aparte de espacios)
+document.querySelector('form[role="search"]')?.addEventListener('submit', (e) => {
   const campo = e.currentTarget.elements.q;
   if (campo.value.trim() !== '') return;
   e.preventDefault();

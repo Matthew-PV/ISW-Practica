@@ -111,6 +111,25 @@ a.tarjeta-plan {
   margin-bottom: var(--espacio-16);
 }
 
+/* Pantallas estrechas: menos columnas para que los filtros (y el menú de momentos) se lean */
+@media (max-width: 819.98px) {
+  .filtros-explorar-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599.98px) {
+  .filtros-explorar-campos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* El menú de momentos mide lo mismo que los desplegables de al lado */
+.filtros-explorar-campos .menu-momentos-boton {
+  min-height: 44px;
+  font-size: 14px;
+}
+
 .filtros-explorar {
   display: flex;
   flex-wrap: wrap;

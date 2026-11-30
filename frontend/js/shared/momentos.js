@@ -1,17 +1,20 @@
-// Menú desplegable de momentos adecuados (CS-56): un botón que resume lo elegido y, al abrirlo,
+// Menú desplegable de momentos adecuados (CS-56 y CS-10): un botón que resume lo elegido y, al abrirlo,
 // los momentos agrupados como pastillas de selección múltiple y «Quitar selección».
-// Lo usa: js/cuenta/mis-planes.js (formulario de un plan).
+// Lo usan: js/cuenta/mis-planes.js (formulario de un plan) y js/experiencias/explorar.js (filtro).
 //
 // - `raiz`: el elemento donde se pinta el menú.
 // - `momentos`: los grupos de GET /experiencias/opciones, [{ grupo, valores }].
-// - `vacio`: el texto del botón cuando no hay nada marcado («Sin indicar»).
-// Devuelve { leer, marcar }: la lista marcada (en el orden del menú) y una función para marcar otra.
+// - `vacio`: el texto del botón cuando no hay nada marcado («Sin indicar», «Cualquiera»).
+// - `conModo`: añade el conmutador «Alguno» / «Todos» del filtro de Explorar.
+// Devuelve { leer, marcar, leerModo, marcarModo }: la lista marcada (en el orden del menú), una función
+// para marcar otra y el modo de coincidencia ('alguno' o 'todos').
 // Cada cambio lanza un evento `change` que sube por el documento, como cualquier casilla.
-function crearMenuMomentos(raiz, { momentos, vacio }) {
+function crearMenuMomentos(raiz, { momentos, vacio, conModo = false }) {
   raiz.classList.add('menu-momentos');
   const boton = document.createElement('button');
   boton.type = 'button';
   boton.className = 'menu-momentos-boton';
+  boton.id = `${raiz.id}-boton`;
   boton.setAttribute('aria-expanded', 'false');
 
   const panel = document.createElement('div');
@@ -43,6 +46,29 @@ function crearMenuMomentos(raiz, { momentos, vacio }) {
 
   const pie = document.createElement('div');
   pie.className = 'menu-momentos-pie';
+  let modo = 'alguno';
+  const botonesModo = [];
+  if (conModo) {
+    const caja = document.createElement('span');
+    caja.className = 'menu-momentos-modo';
+    caja.setAttribute('role', 'group');
+    caja.setAttribute('aria-label', 'Coincidir con');
+    for (const [clave, texto] of [['alguno', 'Alguno'], ['todos', 'Todos']]) {
+      const botonModo = document.createElement('button');
+      botonModo.type = 'button';
+      botonModo.dataset.modo = clave;
+      botonModo.textContent = texto;
+      botonModo.addEventListener('click', () => {
+        marcarModo(clave);
+        raiz.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      botonesModo.push(botonModo);
+      caja.append(botonModo);
+    }
+    const rotulo = document.createElement('span');
+    rotulo.append('Coincidir con ', caja);
+    pie.append(rotulo);
+  }
   const quitar = document.createElement('button');
   quitar.type = 'button';
   quitar.className = 'btn btn-link menu-momentos-quitar';
@@ -65,6 +91,12 @@ function crearMenuMomentos(raiz, { momentos, vacio }) {
   function marcar(lista) {
     for (const casilla of casillas()) casilla.checked = lista.includes(casilla.value);
     resumir();
+  }
+
+  // «Alguno»: planes con cualquiera de los momentos marcados; «Todos»: con todos ellos
+  function marcarModo(nuevo) {
+    modo = nuevo === 'todos' ? 'todos' : 'alguno';
+    for (const botonModo of botonesModo) botonModo.setAttribute('aria-pressed', String(botonModo.dataset.modo === modo));
   }
 
   const abrir = (si) => {
@@ -90,8 +122,9 @@ function crearMenuMomentos(raiz, { momentos, vacio }) {
     boton.focus();
   });
 
+  marcarModo(modo);
   resumir();
-  return { leer, marcar };
+  return { leer, marcar, leerModo: () => modo, marcarModo };
 }
 
 // Global también cuando las pruebas cargan el archivo como módulo (como en shared/pantalla.js)

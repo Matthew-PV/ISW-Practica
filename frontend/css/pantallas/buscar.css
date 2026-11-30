@@ -117,3 +117,47 @@
   background: var(--color-superficie);
   border-radius: 50%;
 }
+
+/* ---------- Explorar: pestañas y buscador en la misma fila ---------- */
+
+/* La raya de debajo es de la fila entera; el buscador reutiliza la píldora de la cabecera */
+.barra-explorar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espacio-12) var(--espacio-24);
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+.barra-explorar [role="tablist"] {
+  border-bottom: 0;
+}
+
+.barra-explorar .cabecera-busqueda {
+  order: 0;
+  flex: 0 1 380px;
+  max-width: none;
+  margin: 0 0 var(--espacio-8) auto;
+}
+
+/* Móvil: el buscador encima y las pestañas a todo lo ancho */
+@media (max-width: 599.98px) {
+  .barra-explorar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    border-bottom: 0;
+  }
+
+  .barra-explorar .cabecera-busqueda {
+    flex: none;
+    margin: 0;
+  }
+
+  .barra-explorar [role="tablist"] {
+    border-bottom: 1px solid var(--color-borde-suave);
+  }
+
+  .barra-explorar [role="tab"] {
+    flex: 1;
+  }
+}

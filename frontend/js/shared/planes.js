@@ -108,6 +108,11 @@ function pedirPlanes(filtros) {
   const parametros = new URLSearchParams();
 
   for (const [nombre, valor] of Object.entries(filtros)) {
+    // Una lista (los momentos de Explorar) va como parámetro repetido: ?momento=a&momento=b
+    if (Array.isArray(valor)) {
+      for (const elemento of valor) parametros.append(nombre, elemento);
+      continue;
+    }
     if (
       valor !== undefined &&
       valor !== null &&

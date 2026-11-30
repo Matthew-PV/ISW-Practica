@@ -36,8 +36,11 @@ describe.each(PAGINAS)('cabecera de %s.html', (pagina) => {
     ]);
   });
 
-  test('tiene el buscador de personas', () => {
-    const formulario = $('header.cabecera form[role="search"][action="/paginas/experiencias/explorar.html"][method="get"]');
+  // CS-10: Explorar no lo lleva en la cabecera, sino en la fila de sus pestañas
+  test('tiene el buscador de planes y personas', () => {
+    if (pagina === 'explorar') expect($('header.cabecera form[role="search"]')).toBeNull();
+    const zona = pagina === 'explorar' ? 'main .barra-explorar' : 'header.cabecera';
+    const formulario = $(`${zona} form[role="search"][action="/paginas/experiencias/explorar.html"][method="get"]`);
     expect(formulario).not.toBeNull();
 
     const campo = formulario.querySelector('input[type="search"][name="q"]');
