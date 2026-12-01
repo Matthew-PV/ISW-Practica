@@ -5,7 +5,7 @@
 
 ## Cómo leer los diagramas
 
-**Diagramas de secuencia** (F1 a F14). Cada columna es una parte del sistema (la pantalla, una ruta, un servicio, un repositorio, MySQL...) y el tiempo avanza hacia abajo.
+**Diagramas de secuencia** (F1 a F15). Cada columna es una parte del sistema (la pantalla, una ruta, un servicio, un repositorio, MySQL...) y el tiempo avanza hacia abajo.
 
 * Una flecha continua (`->>`) es una llamada; una discontinua (`-->>`) es la respuesta.
 * Un bloque `alt` muestra caminos alternativos: cada rama dice en qué caso se toma (por ejemplo, «la experiencia no existe»).
@@ -294,7 +294,7 @@ Qué protege: se intenta crear primero y la restricción única `[usuarioId, exp
 
 ### F7. Solicitud de amistad
 
-CS-61. Archivos: `usuario.js` o `perfil.js` → `amistadRoutes.js` → `amistadService` → `amistadRepository` y `repositories/shared/carreras.js`.
+CS-61. Archivos: el envío sale de `usuario.js` o `personas.js` (resultados de Explorar) y la respuesta, de `usuario.js`, `personas.js`, `amigos.js` o `notificaciones.js` (ver [F15](#f15-notificaciones-y-campana)) → `amistadRoutes.js` → `amistadService` → `amistadRepository` y `repositories/shared/carreras.js`.
 
 ```mermaid
 sequenceDiagram
@@ -343,7 +343,7 @@ Qué protege: `parejaClave` es única, así que dos solicitudes cruzadas que lle
 
 ### F8. Seguir y dejar de seguir
 
-CS-61. Archivos: `usuario.js` → `seguimientoRoutes.js` → `seguimientoService` → `seguimientoRepository`. CS-77 añade el camino inverso: desde Mi perfil, `perfil.js` pide `DELETE /api/seguimientos/seguidores/:id` y `seguimientoService.quitarSeguidor` borra el seguimiento de esa persona hacia mí con el mismo `dejarDeSeguir` del repositorio.
+CS-61 y CS-77. Archivos: `usuario.js` (seguir y dejar de seguir) y `perfil.js` (quitar un seguidor) → `seguimientoRoutes.js` → `seguimientoService` → `seguimientoRepository`. Quitar un seguidor es el camino inverso: borra el seguimiento de esa persona hacia mí con el mismo `dejarDeSeguir` del repositorio.
 
 ```mermaid
 sequenceDiagram
@@ -370,6 +370,15 @@ sequenceDiagram
   R->>S: dejarDeSeguir(ana, bea)
   alt no la seguía, o se borró a la vez (P2025)
     S-->>A: 404 «No sigues a este usuario»
+  else
+    S-->>A: 204
+  end
+  Note over A,SR: Quitar seguidor (CS-77), desde Mi perfil: la persona que quita soy yo
+  A->>R: DELETE /api/seguimientos/seguidores/:seguidorId
+  R->>S: quitarSeguidor(ana, seguidorId)
+  S->>SR: dejarDeSeguir(seguidorId, ana)
+  alt esa persona no la seguía, o se borró a la vez (P2025)
+    S-->>A: 404 «Esta persona no te sigue»
   else
     S-->>A: 204
   end
@@ -581,6 +590,50 @@ sequenceDiagram
     Note over P: oculta «Tu valoración», vacía el formulario y recarga el resumen y la lista
   end
 ```
+
+### F15. Notificaciones y campana
+
+CS-77. Archivos: `cabecera.js` (campana) y `notificaciones.js` → `amistadRoutes.js` → `amistadService` → `amistadRepository`. Las únicas notificaciones son las solicitudes de amistad recibidas y pendientes; al responder, la solicitud desaparece (no hay historial). La respuesta es la misma llamada de [F7](#f7-solicitud-de-amistad).
+
+```mermaid
+sequenceDiagram
+  actor B as Bea
+  participant C as cabecera.js
+  participant N as notificaciones.js
+  participant R as amistadRoutes
+  participant S as amistadService
+  participant AR as amistadRepository
+  B->>C: abre cualquier página con sesión
+  C->>R: GET /api/amistades/solicitudes
+  R->>S: listarSolicitudesRecibidas(bea)
+  S->>AR: listarSolicitudesRecibidas(bea)
+  AR-->>C: solicitudes PENDIENTES, de la más reciente a la más antigua
+  alt la petición falla
+    Note over C: el contador queda oculto; la campana sigue llevando a Notificaciones
+  else
+    Note over C: contador con el total; oculto si es 0
+  end
+  B->>N: pulsa la campana (/paginas/social/notificaciones.html)
+  N->>R: GET /api/amistades/solicitudes
+  R-->>N: las mismas solicitudes, con solicitante { id, nombreUsuario, foto }
+  alt no hay ninguna
+    Note over N: estado vacío
+  end
+  B->>N: «Aceptar» o «Rechazar» (los botones de la fila se desactivan)
+  N->>R: PATCH /api/amistades/10 { aceptar: true o false }
+  R->>S: responderSolicitud(bea, 10, aceptar)
+  alt ya no está pendiente (400) o no existe (404)
+    S-->>N: error
+    Note over N: aviso con el mensaje, se vuelve a pedir la lista y se reactivan los botones
+  else
+    S-->>N: 200
+    Note over N: la fila desaparece
+    N-->>C: evento solicitud-respondida
+    Note over C: descuenta una del contador
+  end
+```
+
+Qué protege: la campana nunca bloquea la página (si falla, solo falta el contador) y solo la destinataria puede responder (404 si la solicitud es de otra persona).
 
 ---
 
