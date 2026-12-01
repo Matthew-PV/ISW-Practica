@@ -59,7 +59,11 @@ flowchart TB
 
 La cabecera común (inicio, explorar, mis planes, amigos, campana, buscador y menú de cuenta) está en todas las páginas con sesión. El resto de enlaces menores (por ejemplo, el logo a la landing) no se dibujan.
 
-Capturas de las 15 páginas (escritorio, sesión de demostración): [documentacion/pantallas](pantallas/).
+Capturas de las 15 páginas (escritorio 1440 × 900, sesión de demostración `demo_ana`, base E2E con sus datos de demostración):
+
+[Landing](pantallas/index.png) · [Página no encontrada](pantallas/no-encontrada.png) · [Iniciar sesión](pantallas/iniciar-sesion.png) · [Crear cuenta](pantallas/registro.png) · [Recuperar contraseña](pantallas/recuperar.png) · [Restablecer contraseña](pantallas/restablecer.png) · [Inicio](pantallas/bienvenida.png) · [Explorar](pantallas/explorar.png) · [Mis planes](pantallas/mis-planes.png) · [Mi perfil](pantallas/perfil.png) · [Ajustes](pantallas/ajustes.png) · [Amigos](pantallas/amigos.png) · [Notificaciones](pantallas/notificaciones.png) · [Perfil de otra persona](pantallas/usuario.png) · [Plan](pantallas/experiencia.png)
+
+Se regeneran levantando el servidor E2E (`node e2e/servidor.cjs` desde `backend/`, con la base de `docker compose up -d`) y recorriendo las páginas con Playwright a 1440 × 900.
 
 ## Páginas, archivos y llamadas
 
