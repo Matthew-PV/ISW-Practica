@@ -15,11 +15,11 @@ El equipo usa agentes de IA para analizar historias, proponer soluciones, escrib
 
 ## Historias de usuario
 
-`Customer_Stories_PlanB.xlsx` vive en el OneDrive compartido y es la única versión vigente: allí están el estado, el responsable, el tiempo estimado y el tiempo empleado de cada tarea. La copia de `documentacion/customer-stories/` está obsoleta y no se consulta ni se actualiza.
+`Customer_Stories_PlanB.xlsx` vive en el OneDrive compartido y es la única versión vigente: allí están el estado, el responsable, el tiempo estimado y el tiempo empleado de cada tarea. `documentacion/historias/` guarda una copia local del libro (una instantánea para consulta y lectura con `openpyxl`, no la fuente).
 
 - Los criterios se leen en el libro online. Si el agente no tiene acceso, la persona le copia la historia o una exportación recién descargada.
 - Si el agente puede editar el libro, confirma cada cambio con la persona antes de hacerlo: el equipo lo ve al momento. Si no puede, entrega una lista de cambios para pasarla a mano.
-- Estructura del libro, colores y cómo añadir historias: [anexo/libro-de-historias.md](anexo/libro-de-historias.md).
+- Estructura del libro, colores y cómo añadir historias: [historias/libro-de-historias.md](historias/libro-de-historias.md).
 
 ### Cómo escribir los objetivos
 

@@ -76,7 +76,7 @@ Las instrucciones comunes para los agentes que colaboren en el repositorio está
 
 El libro de historias de usuario (`Customer_Stories_PlanB.xlsx`) que usa el equipo está en el **OneDrive compartido**: allí se llevan el estado de cada tarea, su responsable voluntario, el tiempo estimado y el tiempo real.
 
-La copia de `documentacion/customer-stories/Customer_Stories_PlanB.xlsx` está obsoleta: no se consulta ni se actualiza. Los cambios se hacen directamente en el libro online. La misma carpeta guarda los documentos individuales de partida (`01-PlanteamientoInicial/`), `documentacion/office-scripts/crearPaginas.ts` es el script del botón «Crear páginas» del libro online y `prepararEntregas.ts`, el que añadió la hoja «Tiempos» con las horas de cada persona por entrega (ver [libro de historias](documentacion/anexo/libro-de-historias.md)).
+`documentacion/historias/` guarda una copia local del libro, su guía ([libro de historias](documentacion/historias/libro-de-historias.md)) y los Office Scripts: `crearPaginas.ts` (botón «Crear páginas») y `prepararEntregas.ts` (hoja «Tiempos»).
 
 ## Estructura del repositorio
 

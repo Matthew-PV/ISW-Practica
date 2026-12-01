@@ -95,13 +95,13 @@ Si el botón no está disponible, la página se crea a mano: clic derecho en «P
 
 **Objetivo nuevo.** Hacer clic en la última celda de la tabla de objetivos (columna Tiempo total, justo encima de la fila «Total») y pulsar Tab: aparece una fila nueva encima del total. También sirve clic derecho en una fila de la tabla → Insertar → Filas de tabla encima. Después se escribe la descripción, y el número, los desplegables y los colores se aplican solos. Escribir debajo de la fila «Total» no añade el objetivo a la tabla. Al poner un responsable o marcar «Sí», el estado y el tiempo total del Índice se actualizan.
 
-**Instalación del botón (una sola vez).** Con el libro en OneDrive y abierto en Excel para la web: Automatizar → Nuevo script → pegar `documentacion/office-scripts/crearPaginas.ts` → guardar como «Crear páginas» → en el panel del script, «…» → «Agregar en el libro». El botón queda en el libro para todas las personas con permiso de edición. Requiere una cuenta de Microsoft 365 con Office Scripts: si no aparece la pestaña «Automatizar», no están disponibles.
+**Instalación del botón (una sola vez).** Con el libro en OneDrive y abierto en Excel para la web: Automatizar → Nuevo script → pegar `documentacion/historias/office-scripts/crearPaginas.ts` → guardar como «Crear páginas» → en el panel del script, «…» → «Agregar en el libro». El botón queda en el libro para todas las personas con permiso de edición. Requiere una cuenta de Microsoft 365 con Office Scripts: si no aparece la pestaña «Automatizar», no están disponibles.
 
 **Enlaces que no funcionan.** Pulsar «Crear páginas» vuelve a crear los enlaces de todos los títulos del Índice y el «↑ Índice» de cada página, con el título actual como texto. Si se sube a OneDrive un archivo editado fuera de Excel, Excel puede repararlo al abrirlo y quitar el botón («Removed Part: Data store»). En ese caso, volver a agregarlo desde el panel del script y pulsarlo.
 
 **Entrega nueva.** Añadir una fila al final de la tabla «Entregas» de la hoja «Tiempos», con la siguiente referencia (E4, E5…) y su nombre. Aparece en el desplegable del Índice y como columna en las horas por persona. Como la entrega se asigna por historia, el trabajo de organización del equipo va en una historia «Organización interna · EX» por entrega: CS-60 es la de E1, CS-68 la de E2 y CS-69 la de E3.
 
-La hoja «Tiempos» y la columna «Entrega» se crearon con `documentacion/office-scripts/prepararEntregas.ts`, de un solo uso. Si se vuelve a ejecutar, no duplica ni sobrescribe nada.
+La hoja «Tiempos» y la columna «Entrega» se crearon con `documentacion/historias/office-scripts/prepararEntregas.ts`, de un solo uso. Si se vuelve a ejecutar, no duplica ni sobrescribe nada.
 
 
 ## Precauciones

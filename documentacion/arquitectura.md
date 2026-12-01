@@ -319,7 +319,7 @@ ISW-Practica/
 │   └── vendor/                # librerías de terceros copiadas tal cual (Leaflet, el mapa)
 ├── docker-compose.yml         # MySQL local solo para pruebas
 └── documentacion/
-    ├── customer-stories/      # documentos de partida y copia obsoleta del libro de historias
+    ├── historias/             # copia local del libro de historias, su guía y los Office Scripts
     └── *.md                   # propuesta, arquitectura, api, flujos, frontend, glosario...
 ```
 

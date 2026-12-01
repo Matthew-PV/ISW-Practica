@@ -17,7 +17,7 @@ PlanB lo desarrolla un equipo de estudiantes con agentes de IA como apoyo. La pe
 
 ## No leer (salvo que la tarea lo pida)
 
-- `documentacion/anexo/` (excepto `fichas-integrantes.md` al poner a alguien en contexto), `documentacion/customer-stories/` (obsoleto), `documentacion/office-scripts/`, `.planes/`.
+- `documentacion/anexo/` (excepto `fichas-integrantes.md` al poner a alguien en contexto), `documentacion/historias/office-scripts/`, `.planes/`.
 
 ## Poner en contexto a un integrante
 
@@ -27,7 +27,7 @@ No modifiques archivos ni des instrucciones genéricas. Pregunta «¿Quién eres
 
 Por orden: instrucciones de la persona; criterios de la historia; código y pruebas; `arquitectura.md`; `git log` y `decisiones/`. Si se contradicen, dilo antes de decidir. Distingue implementado, pendiente y diseño futuro.
 
-**Historias de usuario.** El libro vigente es `Customer_Stories_PlanB.xlsx` en OneDrive. Con acceso a Excel para la web, trabaja ahí y confirma cada cambio antes (el equipo lo ve al momento); los cambios masivos van con Office Script. Sin acceso, entrega los cambios como lista. Estructura: `documentacion/anexo/libro-de-historias.md`. Objetivos: 3–6 macrotareas de 1–4 h con sus pruebas, nunca una por capa o paso de TDD (`documentacion/metodologia.md`).
+**Historias de usuario.** El libro vigente es `Customer_Stories_PlanB.xlsx` en OneDrive. Con acceso a Excel para la web, trabaja ahí y confirma cada cambio antes (el equipo lo ve al momento); los cambios masivos van con Office Script. Sin acceso, entrega los cambios como lista. Estructura: `documentacion/historias/libro-de-historias.md`. Objetivos: 3–6 macrotareas de 1–4 h con sus pruebas, nunca una por capa o paso de TDD (`documentacion/metodologia.md`).
 
 ## Arquitectura
 
