@@ -28,8 +28,8 @@ Desde `backend/`. Las baterías con MySQL necesitan `docker compose up -d` en la
 | `npm run test:mysql` | Pruebas con MySQL real |
 | `npm run test:bdd` | Escenarios de aceptación con Cucumber ([guía](documentacion/aceptacion/README.md)) |
 | `npm run test:bdd:e2e` | Escenarios con navegador real (Playwright; [guía](documentacion/aceptacion/playwright-e2e.md)) |
-| `npm run test:todo` | `test:mysql` y `test:bdd` |
-| `npm run test:cobertura` | Todo lo anterior con informe en `backend/coverage/` y mínimos de cobertura |
+| `npm run test:todo` | `npm test` y `test:mysql` |
+| `npm run test:cobertura` | `npm test` y `test:mysql` con informe en `backend/coverage/` y mínimos de cobertura |
 | `npm run lint` · `npm run formato:comprobar` | ESLint y Prettier |
 
 ## Cobertura de la lista de evaluación
