@@ -38,14 +38,11 @@ Desde `backend/`. Las baterías con MySQL necesitan `docker compose up -d` en la
 |---|---|---|
 | 1 | Backlog, estimación, prioridad e iteraciones | Libro de historias (hojas Índice, Backlog y Tiempos; columna Entrega): [guía](documentacion/historias/libro-de-historias.md), [requisitos](documentacion/requisitos.md) |
 | 2 | Historias con criterios Dado/Cuando/Entonces | Cada hoja CS-XX del libro; escenarios en [aceptación](documentacion/aceptacion/README.md) |
-| 3 | Entregas pequeñas y demo | Se trata en clase; el libro asigna cada historia a una entrega (E1 a E5) |
 | 4 | TDD | [Estándares: Pruebas](documentacion/estandares.md#pruebas-tdd); `backend/tests/` (un archivo por historia en `criterios/`) |
 | 5 | Aceptación vinculada a las historias | Escenarios `.feature` etiquetados `@CS-XX`; [Cucumber en lugar de Behave](documentacion/decisiones/2026-12-01-cucumber-en-lugar-de-behave.md) |
 | 6 | Diseño simple y refactorización | [Estándares](documentacion/estandares.md) y ESLint/Prettier; commits de refactor en `git log` |
 | 7 | Control de versiones | [Estándares: Git y registro](documentacion/estandares.md#git-y-registro); `git log`; [`.mailmap`](.mailmap) |
-| 8 | Parejas y propiedad colectiva | Sin evidencia documentada en el repositorio |
 | 9 | Arquitectura: secuencia y ADRs | [Flujos](documentacion/flujos.md), [arquitectura](documentacion/arquitectura.md) y [decisiones](documentacion/decisiones/README.md) |
-| 10 | Retrospectivas | Se trata en clase; sin documentos en el repositorio |
 
 Extras: [contexto](documentacion/contexto.md), [estándares de codificación](documentacion/estandares.md), [tabla de requisitos](documentacion/requisitos.md) y [diagrama de clases](documentacion/clases.md).
 
