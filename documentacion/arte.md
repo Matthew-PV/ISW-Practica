@@ -127,7 +127,7 @@ Escala de múltiplos de 4 px: **4, 8, 12, 16, 24, 32 y 48**. Entre bloques de un
 
 ## Iconos
 
-Iconos de línea en **SVG en línea** (24 px, trazo de 2 px, `currentColor`, `aria-hidden`), siempre acompañados de su texto o de `aria-label`. Sin biblioteca externa: ver la [decisión](decisiones/2026-10-27-implementacion-verbena.md). Iconos de categoría y de navegación: ver [diseno.md](diseno.md).
+Iconos de línea en **SVG en línea** (24 px, trazo de 2 px, `currentColor`, `aria-hidden`), siempre acompañados de su texto o de `aria-label`. Sin biblioteca externa: ver la [decisión](decisiones/2026-10-27-implementacion-verbena.md).
 
 ## Componentes
 
