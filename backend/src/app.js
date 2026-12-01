@@ -92,7 +92,7 @@ app.use(
 // CS-76: si ninguna ruta ni archivo ha respondido, la dirección no existe: 404 con la página
 // propia de PlanB en lugar del «Cannot GET» de Express. Las de /api ya respondieron arriba en JSON.
 app.use((req, res) => {
-  res.status(404).sendFile(path.join(FRONTEND, 'no-encontrada.html'));
+  res.status(404).sendFile('no-encontrada.html', { root: FRONTEND });
 });
 
 // Manejador de errores: Express lo reconoce porque recibe 4 parámetros (err primero).
