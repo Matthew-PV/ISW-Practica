@@ -1,140 +1,65 @@
 # Pantallas del frontend — PlanB
 
 > Qué pantallas hay, cómo se pasa de una a otra, qué archivos usa cada una y qué llamadas hace a la API.
-> Documentos relacionados: [arquitectura](arquitectura.md), [flujos](flujos.md), [referencia de la API](api.md), [glosario](anexo/glosario.md) e [inventario de pantallas](inventario-pantallas.md) (estados y lagunas frente al diseño).
+> Documentos relacionados: [arquitectura](arquitectura.md), [flujos](flujos.md), [referencia de la API](api.md), [glosario](anexo/glosario.md).
 
 El frontend son páginas HTML estáticas con JavaScript sin *framework* y estilos de Bootstrap 5 (solo su CSS, que carga `css/nucleo/tokens.css` en una capa) complementados por `css/nucleo/base.css`, `css/nucleo/componentes.css` y por el CSS propio de cada grupo de páginas. El diseño prioriza escritorio y adapta sus composiciones principales a pantallas pequeñas. El mismo servidor Express sirve las páginas desde `frontend/` y la API desde `/api`, así que comparten origen y la cookie de sesión viaja sola en cada `fetch`.
 
 ## Mapa de navegación
 
-El [sitemap de PlanB](sitemap.mmd) es la referencia del mapa de navegación, en formato Mermaid. Es la maqueta completa del rediseño: las doce páginas actuales y las que aún no existen, agrupadas en seis bloques y marcadas como «implementada», «a reorganizar» o «diseño futuro». Lo marcado «diseño futuro» o «a reorganizar» no existe todavía tal como se dibuja.
+Las 15 páginas y los enlaces principales entre ellas. Línea discontinua: enlace recibido por correo. Una sesión no válida (401) lleva a «Iniciar sesión» desde cualquier página con sesión. Los parámetros de las URL se explican en cada página más abajo.
 
 ```mermaid
-%% Copia renderizable de sitemap.mmd. Al modificar el sitemap, actualiza ambos bloques.
-%% Sitemap de PlanB — rediseño (maqueta completa).
-%% Cada caja es una página; las flechas, enlaces o redirecciones. Estado entre paréntesis: implementada, a reorganizar o diseño futuro.
-%% Navegación principal (barra de pestañas): Inicio, Explorar, Mis planes y Amigos. Secundaria: menú de cuenta (Mi perfil, Guardados, Ajustes, Ayuda, Cerrar sesión), campana, «Crear plan», buscador y pie.
-%% Línea discontinua: enlace recibido por correo. Sesión no válida (401) al cargar: se va a Iniciar sesión y, tras entrar, se vuelve a la misma pantalla (?volver=). Al guardar: aviso con enlace a Iniciar sesión en otra pestaña.
-%% Los parámetros de las URL se explican en frontend.md.
 flowchart TB
-    subgraph g_0["Público"]
-        index["Landing<br/>index.html<br/>(implementada)"]
-        iniciar_sesion["Iniciar sesión<br/>/paginas/acceso/iniciar-sesion.html<br/>(implementada)"]
-        registro["Crear cuenta<br/>/paginas/acceso/registro.html<br/>(implementada)"]
-        recuperar["Recuperar contraseña<br/>/paginas/acceso/recuperar.html<br/>(implementada)"]
-        restablecer["Restablecer contraseña<br/>/paginas/acceso/restablecer.html<br/>(implementada)"]
-        ayuda["Ayuda<br/>ayuda.html<br/>(diseño futuro)"]
-        terminos["Términos y privacidad<br/>terminos.html<br/>(diseño futuro)"]
-        no_encontrada["Página no encontrada (404)<br/>/no-encontrada.html<br/>(implementada)"]
+    subgraph publico["Sin sesión"]
+        index["Landing<br/>index.html"]
+        iniciar["Iniciar sesión"]
+        registro["Crear cuenta"]
+        recuperar["Recuperar contraseña"]
+        restablecer["Restablecer contraseña"]
+        noenc["Página no encontrada<br/>no-encontrada.html"]
     end
-    subgraph g_1["Inicio y descubrir"]
-        bienvenida["Inicio<br/>/paginas/cuenta/bienvenida.html<br/>(implementada)"]
-        explorar["Explorar<br/>explorar.html<br/>(implementada)"]
-        ciudad["Ciudad<br/>ciudad.html?id=<br/>(diseño futuro)"]
-    end
-    subgraph g_2["Planes"]
-        experiencia["Detalle del plan<br/>/paginas/experiencias/experiencia.html?id=<br/>(implementada)"]
-        crear_plan["Crear plan<br/>crear-plan.html<br/>(a reorganizar)"]
-        editar_plan["Editar plan<br/>editar-plan.html?id=<br/>(a reorganizar)"]
-        guardados["Guardados<br/>guardados.html<br/>(diseño futuro)"]
-        mis_planes["Mis planes<br/>mis-planes.html<br/>(implementada)"]
-    end
-    subgraph g_3["Personas y social"]
-        perfil["Mi perfil<br/>/paginas/cuenta/perfil.html<br/>(a reorganizar)"]
-        usuario["Perfil de otra persona<br/>/paginas/social/usuario.html?nombre=<br/>(implementada)"]
-        amigos["Amigos<br/>amigos.html<br/>(implementada)"]
-        seguidores["Seguidores y seguidos<br/>seguidores.html<br/>(diseño futuro)"]
-    end
-    subgraph g_4["Cuenta"]
-        ajustes["Ajustes<br/>/paginas/cuenta/ajustes.html<br/>(a reorganizar)"]
-    end
-    subgraph g_5["Sistema"]
-        notificaciones["Notificaciones<br/>/paginas/social/notificaciones.html<br/>(implementada)"]
-        error["Error del servidor<br/>error.html<br/>(diseño futuro)"]
-        sin_permiso["Sin permiso<br/>sin-permiso.html<br/>(diseño futuro)"]
+    subgraph sesion["Con sesión (cabecera común)"]
+        bienvenida["Inicio<br/>bienvenida.html"]
+        explorar["Explorar<br/>explorar.html"]
+        misplanes["Mis planes<br/>mis-planes.html"]
+        amigos["Amigos<br/>amigos.html"]
+        notif["Notificaciones<br/>notificaciones.html"]
+        perfil["Mi perfil<br/>perfil.html"]
+        ajustes["Ajustes<br/>ajustes.html"]
+        usuario["Perfil de otra persona<br/>usuario.html?nombre="]
+        experiencia["Plan<br/>experiencia.html?id="]
     end
 
-    nav["Barra de pestañas<br/>(con sesión)"]
-    cuenta["Menú de cuenta<br/>(con sesión)"]
-    pie["Pie<br/>(páginas públicas)"]
+    index --> iniciar
+    index --> registro
+    iniciar <--> registro
+    iniciar --> recuperar
+    recuperar -.->|"enlace por correo"| restablecer
+    restablecer --> iniciar
+    iniciar -->|"acceso correcto"| bienvenida
+    registro -->|"cuenta creada"| bienvenida
 
-    index -->|"Iniciar sesión"| iniciar_sesion
-    index -->|"Crear cuenta"| registro
-    iniciar_sesion -->|"Crear cuenta"| registro
-    registro -->|"Iniciar sesión"| iniciar_sesion
-    iniciar_sesion -->|"¿Has olvidado tu contraseña?"| recuperar
-    recuperar -->|"Volver"| iniciar_sesion
-    recuperar -.->|"Enlace recibido por correo"| restablecer
-    restablecer -->|"Volver tras cambiarla"| iniciar_sesion
-    iniciar_sesion -->|"Acceso correcto"| bienvenida
-    registro -->|"Cuenta creada"| bienvenida
-    iniciar_sesion -->|"Logo"| index
-    registro -->|"Logo"| index
-    recuperar -->|"Logo"| index
-    restablecer -->|"Logo"| index
-    index -->|"Pie"| pie
-    ayuda -->|"Pie"| pie
-    terminos -->|"Pie"| pie
-    pie -->|"Ayuda"| ayuda
-    pie -->|"Términos y privacidad"| terminos
-    nav -->|"Inicio"| bienvenida
-    nav -->|"Explorar"| explorar
-    nav -->|"Mis planes"| mis_planes
-    nav -->|"Amigos"| amigos
-    cuenta -->|"Mi perfil"| perfil
-    cuenta -->|"Guardados"| guardados
-    cuenta -->|"Ajustes"| ajustes
-    cuenta -->|"Ayuda"| ayuda
-    cuenta -->|"Cerrar sesión"| iniciar_sesion
-    nav -->|"Campana"| notificaciones
-    nav -->|"Crear plan"| crear_plan
-    nav -->|"Buscador"| explorar
-    bienvenida -->|"Tarjeta de plan"| experiencia
-    explorar -->|"Una ciudad"| ciudad
-    explorar -->|"Un plan"| experiencia
-    ciudad -->|"Un plan"| experiencia
-    explorar -->|"Una persona"| usuario
-    explorar -->|"Un plan"| experiencia
-    explorar -->|"Una ciudad"| ciudad
-    mis_planes -->|"Un plan"| experiencia
-    mis_planes -->|"Nuevo plan"| crear_plan
-    guardados -->|"Un plan"| experiencia
-    experiencia -->|"Editar (si soy el autor)"| editar_plan
-    editar_plan -->|"Guardado o eliminado"| mis_planes
-    crear_plan -->|"Publicado"| experiencia
-    experiencia -->|"Autor o valoración"| usuario
-    experiencia -->|"Si el autor soy yo"| perfil
-    experiencia -->|"Ciudad"| ciudad
-    perfil -->|"Mis planes"| mis_planes
-    perfil -->|"Contador de amigos"| amigos
-    perfil -->|"Contador de seguidores"| seguidores
-    perfil -->|"Banda de solicitudes"| amigos
-    perfil -->|"Editar perfil"| ajustes
-    usuario -->|"Un plan suyo"| experiencia
-    usuario -->|"Si es mi nombre"| perfil
-    amigos -->|"Una persona"| usuario
-    seguidores -->|"Una persona"| usuario
-    amigos -->|"Solicitante"| usuario
-    notificaciones -->|"Solicitante"| usuario
-    experiencia -->|"Contenido no visible"| sin_permiso
-    usuario -->|"Usuario no existe"| no_encontrada
-    bienvenida -->|"Fallo del servidor"| error
-    ayuda -->|"Volver a la aplicación"| bienvenida
-    error -->|"Ir al inicio"| bienvenida
-    sin_permiso -->|"Ir al inicio"| bienvenida
-    no_encontrada -->|"Ir al inicio"| bienvenida
-    bienvenida -->|"Sesión no válida (401)"| iniciar_sesion
+    bienvenida <-->|"pestañas"| explorar
+    bienvenida <--> misplanes
+    bienvenida <--> amigos
+    bienvenida -->|"campana"| notif
+    bienvenida -->|"menú de cuenta"| perfil
+    bienvenida -->|"menú de cuenta"| ajustes
+    explorar -->|"tarjeta"| experiencia
+    explorar -->|"persona"| usuario
+    misplanes -->|"tarjeta"| experiencia
+    perfil -->|"tarjeta"| experiencia
+    usuario -->|"tarjeta"| experiencia
+    experiencia -->|"autor"| usuario
+    amigos -->|"persona"| usuario
+    notif -->|"persona"| usuario
+    bienvenida -->|"cerrar sesión o 401"| iniciar
 ```
 
-**Entrada:** `/` sirve `index.html`, la landing pública, con enlaces a `/paginas/acceso/iniciar-sesion.html` y `/paginas/acceso/registro.html`. Con la sesión ya iniciada, la landing lleva a `/paginas/cuenta/bienvenida.html` (`landing.js`); un inicio de sesión o un registro correctos también.
+La cabecera común (inicio, explorar, mis planes, amigos, campana, buscador y menú de cuenta) está en todas las páginas con sesión. El resto de enlaces menores (por ejemplo, el logo a la landing) no se dibujan.
 
-**Cabecera común:** las páginas con sesión (`bienvenida`, `explorar`, `mis-planes`, `amigos`, `notificaciones`, `perfil`, `ajustes`, `usuario` y `experiencia`) comparten `header.cabecera`: la marca PlanB, las pestañas «Inicio», «Explorar», «Mis planes» y «Amigos», un buscador (salvo en `explorar`, que lo lleva en la fila de sus pestañas), la campana de notificaciones y el menú de cuenta (ver «Cabecera común» más abajo).
-
-**Sesión no válida:** si una página con sesión recibe 401, `irAlLogin` (en `js/shared/pantalla.js`) lleva a `/paginas/acceso/iniciar-sesion.html`. Si la carga falla por otro motivo, `alFallarCarga` deja a la persona en la página con un aviso y «Reintentar». Al volver con «atrás» a una pantalla que el navegador restaura tal cual, se recarga.
-
-**Red lenta o caída:** una carga que falla no se muestra como vacía y ofrece «Reintentar». Mientras se envía una acción de amistad o seguimiento no se admite otra; el formulario de plan no se cierra mientras guarda; el de valoración no se puede usar hasta saber si ya hay una; «Nuevo plan» espera al catálogo de ciudades y opciones.
-
-Las URL de detalle incluyen parámetros: `/paginas/social/usuario.html?nombre=...` identifica a la persona, `/paginas/experiencias/experiencia.html?id=...` la experiencia, `/paginas/experiencias/explorar.html?q=...` el texto a buscar y `/paginas/acceso/restablecer.html?token=...` recibe el código del enlace de recuperación. Un enlace a un usuario lleva a `/paginas/cuenta/perfil.html` si es el propio usuario y a `/paginas/social/usuario.html?nombre=...` si es otro: lo decide `crearEnlacePerfil`.
+Capturas de las 15 páginas (escritorio, sesión de demostración): [documentacion/pantallas](pantallas/).
 
 ## Páginas, archivos y llamadas
 
