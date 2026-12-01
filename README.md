@@ -1,33 +1,10 @@
 # PlanB — Práctica ISW
 
-PlanB es una red social web, pensada para escritorio, para compartir y descubrir **experiencias**: planes completos por una ciudad (lugares, actividades, presupuesto y duración) creados por otros usuarios, en lugar de reseñas de sitios sueltos.
+PlanB es una red social web, pensada para escritorio, para compartir y descubrir **experiencias**: planes completos por una ciudad (lugares, actividades, presupuesto y duración) creados por otras personas, en lugar de reseñas de sitios sueltos. Contexto y alcance: [contexto](documentacion/contexto.md).
 
-## Estado del proyecto
+## Instalar y ejecutar
 
-Qué está hecho y qué falta lo recoge el libro de historias (sección «Historias de usuario»); las pantallas y rutas implementadas, [`frontend.md`](documentacion/frontend.md) y [`api.md`](documentacion/api.md).
-
-Pendiente: «Útil» y «Reportar» en las valoraciones funcionan solo en la pantalla, sin guardar nada, hasta que se implementen CS-02 y CS-04. El estado de cada tarea se lleva en el libro de historias (ver [Historias de usuario](#historias-de-usuario)).
-
-## Arquitectura
-
-PlanB es una **aplicación web** organizada en capas: un único backend con rutas, lógica de negocio y persistencia separadas, que expone una API REST en JSON y sirve también las páginas del frontend.
-
-| Capa | Tecnología |
-|---|---|
-| Interfaz | HTML, CSS, JavaScript + Bootstrap |
-| Backend | Node.js + Express (sesiones con express-session guardadas en MySQL, contraseñas con bcrypt, cabeceras de seguridad con helmet, límite de intentos con express-rate-limit) |
-| Protección contra bots | CAPTCHA Cloudflare Turnstile en el registro |
-| Persistencia | Prisma |
-| Base de datos | MySQL online compartida (TiDB Cloud Starter); MySQL en Docker solo para las pruebas |
-| Imágenes | Cloudinary |
-| Correo | Nodemailer por SMTP (sin configurar, el email se escribe en la consola) |
-| Pruebas | Jest + Supertest (API) y jsdom (pantallas) |
-
-El detalle de cada herramienta, los diagramas de capas y del modelo de datos, la estructura del repositorio y la puesta en marcha están en [`documentacion/arquitectura.md`](documentacion/arquitectura.md).
-
-## Puesta en marcha
-
-Requiere Git, Node.js 22+ y, solo para las pruebas con MySQL real, Docker. Cómo instalarlos en Windows, macOS y Linux: [sección 7 de la arquitectura](documentacion/arquitectura.md#7-instalación-de-herramientas).
+Requiere Git y Node.js 22+; Docker solo para las pruebas con MySQL real y el modo demo. Cómo instalarlos en Windows, macOS y Linux: [herramientas e instalación](documentacion/anexo/herramientas-e-instalacion.md).
 
 ```bash
 cd backend
@@ -36,52 +13,50 @@ npm install
 npm run dev                   # http://localhost:3000
 ```
 
-**Hay una única base de datos de desarrollo: la online compartida (TiDB Cloud Starter).** Sin la `DATABASE_URL` que te da el equipo, la aplicación no arranca. Para trabajar sin ella (sin internet o con la red caída) existe el modo demo: `docker compose up -d`, `npm run demo:preparar` (una vez) y `npm run dev:demo` desde `backend/` usan la base local `planb_demo` con los datos `demo_*` y sin fotos. Las migraciones y los datos que cambies los ve todo el equipo: no ejecutes `db:migrate` sin acordarlo. Para dar de alta usuarios, experiencias, valoraciones y amistades de ejemplo (`demo_*@planb.local`, contraseña `Demo1234`, fotos en Cloudinary) existe `npm run db:seed-demo`; es repetible y solo toca a los usuarios `demo_*`.
+El desarrollo usa una única base online compartida: sin la `DATABASE_URL` del equipo la aplicación no arranca, y `db:migrate` y `db:seed` actúan sobre ella, así que no se ejecutan sin acordarlo. Sin esa base existe el modo demo, con una base local: `docker compose up -d`, `npm run demo:preparar` (una vez) y `npm run dev:demo`.
 
-Pruebas, desde `backend/`:
+Tras un `git pull` con migraciones o dependencias nuevas: `npm install`, `npx prisma migrate deploy` y `npx prisma generate`.
 
-```bash
-npm test                      # sin base de datos (todo simulado)
-npm run test:mysql:preparar    # aplica migraciones y carga las ciudades en el MySQL de pruebas
-npm run test:mysql            # con MySQL real en Docker (docker compose up -d)
-npm run test:bdd              # escenarios de aceptaci?n con Cucumber y MySQL local
-npm run test:todo             # las dos anteriores
-npm run test:cobertura        # todas, con el informe de cobertura en backend/coverage/
-```
+## Pruebas
 
-Estilo del código, desde `backend/`: `npm run lint` (ESLint) y `npm run formato` (Prettier; `npm run formato:comprobar` solo comprueba).
+Desde `backend/`. Las baterías con MySQL necesitan `docker compose up -d` en la raíz.
 
-Tras un `git pull` que traiga migraciones o dependencias nuevas: `npm install`, `npx prisma migrate deploy` y `npx prisma generate`.
+| Comando | Qué comprueba |
+|---|---|
+| `npm test` | Unitarias, rutas y pantallas (jsdom), con la base simulada |
+| `npm run test:mysql:preparar` | Aplica migraciones y carga las ciudades en el MySQL de pruebas |
+| `npm run test:mysql` | Pruebas con MySQL real |
+| `npm run test:bdd` | Escenarios de aceptación con Cucumber ([guía](documentacion/aceptacion/README.md)) |
+| `npm run test:bdd:e2e` | Escenarios con navegador real (Playwright; [guía](documentacion/aceptacion/playwright-e2e.md)) |
+| `npm run test:todo` | `test:mysql` y `test:bdd` |
+| `npm run test:cobertura` | Todo lo anterior con informe en `backend/coverage/` y mínimos de cobertura |
+| `npm run lint` · `npm run formato:comprobar` | ESLint y Prettier |
 
-Las pruebas con MySQL real usan la base local de Docker configurada en `backend/.env.test`. La [gu?a de aceptaci?n](documentacion/aceptacion/README.md#preparaci?n-de-mysql-local) explica c?mo preparar la base y elegir un puerto si el 3306 est? ocupado.
+## Cobertura de la lista de evaluación
+
+| # | Criterio | Evidencia |
+|---|---|---|
+| 1 | Backlog, estimación, prioridad e iteraciones | Libro de historias (hojas Índice, Backlog y Tiempos; columna Entrega): [guía](documentacion/historias/libro-de-historias.md), [requisitos](documentacion/requisitos.md) |
+| 2 | Historias con criterios Dado/Cuando/Entonces | Cada hoja CS-XX del libro; escenarios en [aceptación](documentacion/aceptacion/README.md) |
+| 3 | Entregas pequeñas y demo | Se trata en clase; el libro asigna cada historia a una entrega (E1 a E5) |
+| 4 | TDD | [Estándares: Pruebas](documentacion/estandares.md#pruebas-tdd); `backend/tests/` (un archivo por historia en `criterios/`) |
+| 5 | Aceptación vinculada a las historias | Escenarios `.feature` etiquetados `@CS-XX`; [Cucumber en lugar de Behave](documentacion/decisiones/2026-12-01-cucumber-en-lugar-de-behave.md) |
+| 6 | Diseño simple y refactorización | [Estándares](documentacion/estandares.md) y ESLint/Prettier; commits de refactor en `git log` |
+| 7 | Control de versiones | [Estándares: Git y registro](documentacion/estandares.md#git-y-registro); `git log`; [`.mailmap`](.mailmap) |
+| 8 | Parejas y propiedad colectiva | Sin evidencia documentada en el repositorio |
+| 9 | Arquitectura: secuencia y ADRs | [Flujos](documentacion/flujos.md), [arquitectura](documentacion/arquitectura.md) y [decisiones](documentacion/decisiones/README.md) |
+| 10 | Retrospectivas | Se trata en clase; sin documentos en el repositorio |
+
+Extras: [contexto](documentacion/contexto.md), [estándares de codificación](documentacion/estandares.md), [tabla de requisitos](documentacion/requisitos.md) y [diagrama de clases](documentacion/clases.md).
 
 ## Documentación
 
-Toda la documentación detallada vive en [`documentacion/`](documentacion/):
-
-* [Arquitectura](documentacion/arquitectura.md) — alcance, capas y archivos, modelo de datos, visibilidad, herramientas, autenticación, estructura del repositorio, instalación, entorno de desarrollo y pruebas.
-* [Referencia de la API](documentacion/api.md) — cada ruta con su servicio, lo que recibe, lo que devuelve y sus errores.
-* [Flujos y estados](documentacion/flujos.md) — diagramas de secuencia de los flujos principales (registro, login, valorar, amistad, recuperar la contraseña...) y de los estados de amistades, valoraciones y enlaces de recuperación.
-* [Pantallas](documentacion/frontend.md) — mapa de navegación (la raíz `/` es la landing `index.html`; el inicio de sesión está en `/paginas/acceso/iniciar-sesion.html`), qué archivos y llamadas usa cada página, sus estados y las reglas del frontend.
-* [Arte](documentacion/arte.md) — cómo debe verse PlanB: paleta con contraste calculado, tipografía y componentes (propuesta para aprobar).
-* [Metodología de trabajo con IA](documentacion/metodologia.md) — flujo de una tarea, cómo se registran los cambios (commits) y responsabilidades.
-* [Decisiones](documentacion/decisiones/plantilla.md) — un archivo por decisión del equipo, con su motivo.
-* [Anexo](documentacion/anexo/) — material que los agentes no necesitan para programar: histórico de modificaciones, registro de prompts, glosario, guía de aprendizaje, propuesta inicial, fichas de integrantes, libro de historias y herramientas e instalación.
-
-Los diagramas están escritos en Mermaid: GitHub los dibuja directamente y, en Visual Studio Code, se ven con la extensión «Markdown Preview Mermaid Support».
-
-Las instrucciones comunes para los agentes que colaboren en el repositorio están en [`AGENTS.md`](AGENTS.md).
-
-## Historias de usuario
-
-El libro de historias de usuario (`Customer_Stories_PlanB.xlsx`) que usa el equipo está en el **OneDrive compartido**: allí se llevan el estado de cada tarea, su responsable voluntario, el tiempo estimado y el tiempo real.
-
-`documentacion/historias/` guarda una copia local del libro, su guía ([libro de historias](documentacion/historias/libro-de-historias.md)) y los Office Scripts: `crearPaginas.ts` (botón «Crear páginas») y `prepararEntregas.ts` (hoja «Tiempos»).
-
-## Estructura del repositorio
-
-Ver [`arquitectura.md`](documentacion/arquitectura.md#6-estructura-del-repositorio).
+* [Arquitectura](documentacion/arquitectura.md), [API](documentacion/api.md), [flujos y estados](documentacion/flujos.md), [clases y módulos](documentacion/clases.md).
+* [Pantallas](documentacion/frontend.md) y [arte](documentacion/arte.md).
+* [Metodología con IA](documentacion/metodologia.md) y [estándares](documentacion/estandares.md); instrucciones para agentes en [`AGENTS.md`](AGENTS.md).
+* [Decisiones](documentacion/decisiones/README.md), [aceptación](documentacion/aceptacion/README.md) y [anexo](documentacion/anexo/).
+* Los diagramas son Mermaid: GitHub los dibuja y, en Visual Studio Code, se ven con «Markdown Preview Mermaid Support».
 
 ## Licencia
 
-Este proyecto se distribuye bajo licencia [Apache 2.0](LICENSE).
+[Apache 2.0](LICENSE).
