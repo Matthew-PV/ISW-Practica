@@ -65,7 +65,7 @@ en MySQL local, la consulta por API y las validaciones.
 ### Seguridad de las pruebas BDD
 
 Las pruebas BDD usan la base MySQL local `planb` en `127.0.0.1`.
-`.env.test` proporciona la conexi?n y el puerto predeterminado es el 3306.
+`.env.test` proporciona la conexión y el puerto predeterminado es el 3306.
 
 Los usuarios y experiencias temporales utilizados por los
 escenarios se eliminan al finalizar cada uno.
@@ -100,6 +100,13 @@ npm.cmd run test:bdd -- --tags "@cs53"
 ```powershell
 npm.cmd run test:bdd
 ```
+
+## Histórico
+
+Documentos fechados de fases anteriores, ya no se mantienen:
+
+- [Informe final de CS-70](historico/informe-CS-70.md): pruebas de aceptación y regresión del 03/11.
+- [Plan de pruebas de CS-37](historico/cs37-plan-de-pruebas.md): compartir una experiencia mediante un enlace.
 
 ## Criterios generales
 
