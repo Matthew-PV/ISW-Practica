@@ -7,6 +7,7 @@ Característica: Publicación de planes con lugares
   Quiero añadir lugares a mis planes
   Para compartir recorridos y recomendaciones
 
+  @CS-49 @CS-50 @CS-74
   Escenario: Publicar un plan con dos lugares
     Dado que Ana abre la página de inicio de sesión
     Cuando introduce sus credenciales correctamente

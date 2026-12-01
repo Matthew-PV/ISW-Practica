@@ -7,6 +7,7 @@ Característica: Búsqueda de planes con filtros
   Quiero filtrar los planes disponibles
   Para encontrar experiencias adaptadas a mis preferencias
 
+  @CS-10 @CS-74
   Escenario: Buscar planes combinando varios filtros
     Dado que Ana abre la página de inicio de sesión
     Cuando introduce sus credenciales correctamente
