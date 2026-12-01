@@ -46,7 +46,8 @@ function iniciarMovimiento() {
   const reducir = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   aplicarMovimiento(guardado ? guardado === 'pausado' : Boolean(reducir));
   // Sin elección guardada, el movimiento dura solo 5 s
-  if (!guardado) temporizador = setTimeout(() => aplicarMovimiento(true), SEGUNDOS_DE_MOVIMIENTO * 1000);
+  if (!guardado)
+    temporizador = setTimeout(() => aplicarMovimiento(true), SEGUNDOS_DE_MOVIMIENTO * 1000);
 }
 
 iniciarMovimiento();

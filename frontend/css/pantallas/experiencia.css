@@ -92,7 +92,9 @@
   stroke: var(--color-borde-campo);
   stroke-width: 1.5;
   stroke-linejoin: round;
-  transition: fill var(--duracion-corta), transform var(--duracion-corta);
+  transition:
+    fill var(--duracion-corta),
+    transform var(--duracion-corta);
 }
 
 .estrella.on {
@@ -161,4 +163,21 @@
 /* Al saltar al formulario («Cambiar», «Valorar») no queda debajo de la cabecera */
 #caja-formulario-valoracion {
   scroll-margin-top: calc(var(--alto-cabecera) + var(--espacio-16));
+}
+
+@media (max-width: 767.98px) {
+  .detalle-rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ficha-experiencia {
+    position: static;
+    top: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .resumen-cifras {
+    gap: var(--espacio-16);
+  }
 }

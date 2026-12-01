@@ -1,166 +1,147 @@
 const { test, expect } = require('@playwright/test');
-const { passwordDemo } = require('./credenciales.cjs');
+const { iniciarSesion } = require('./sesion.cjs');
 
 test('Un usuario puede crear un plan con lugares y notas', async ({ page }) => {
+  test.setTimeout(90000);
 
-    test.setTimeout(90000);
+  const titulo = 'Plan con lugares E2E ' + Date.now();
+  const notaMuseo = 'Visitar el museo por la mañana.';
+  const notaParque = 'Pasear después de comer.';
 
-    const titulo = 'Plan con lugares E2E ' + Date.now();
-    const notaMuseo = 'Visitar el museo por la mañana.';
-    const notaParque = 'Pasear después de comer.';
+  // 1. Iniciar sesión
 
-    // 1. Iniciar sesión
+  await iniciarSesion(page);
 
-    await page.goto(
-        'http://localhost:3010/paginas/acceso/iniciar-sesion.html'
-    );
+  // 2. Crear un nuevo plan
 
-    await page.getByLabel('Email')
-        .fill('demo_ana@planb.local');
+  await page
+    .getByRole('link', {
+      name: 'Mis planes',
+      exact: true,
+    })
+    .click();
 
-    await page.getByLabel('Contraseña', { exact: true })
-        .fill(passwordDemo);
+  await expect(page.locator('#opciones-tipo input[value="Cultura"]')).toHaveCount(1);
 
-    await page.getByRole('button', {
-        name: 'Entrar',
-        exact: true
-    }).click();
+  await page
+    .getByRole('button', {
+      name: 'Nuevo plan',
+      exact: true,
+    })
+    .click();
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_ana');
+  await page.locator('#titulo').fill(titulo);
 
-    // 2. Crear un nuevo plan
+  await page.locator('#opciones-tipo').getByText('Cultura', { exact: true }).click();
 
-    await page.getByRole('link', {
-        name: 'Mis planes',
-        exact: true
-    }).click();
+  await page.locator('#ciudad').fill('Madrid');
 
-    await expect(
-        page.locator('#opciones-tipo input[value="Cultura"]')
-    ).toHaveCount(1);
+  await page.locator('#descripcion').fill('Recorrido cultural por Madrid con dos lugares.');
 
-    await page.getByRole('button', {
-        name: 'Nuevo plan',
-        exact: true
-    }).click();
+  await page.locator('#duracion-minutos').fill('180');
 
-    await page.locator('#titulo').fill(titulo);
+  await page.locator('#tarifa').fill('15');
 
-    await page.locator('#opciones-tipo')
-        .getByText('Cultura', { exact: true }).click();
+  // 3. Buscar lugares
 
-    await page.locator('#ciudad').fill('Madrid');
+  await page.locator('#buscar-lugar').fill('prueba');
 
-    await page.locator('#descripcion')
-        .fill('Recorrido cultural por Madrid con dos lugares.');
+  await page.locator('#boton-buscar-lugar').click();
 
-    await page.locator('#duracion-minutos').fill('180');
+  const resultados = page.locator('#resultados-lugares');
 
-    await page.locator('#tarifa').fill('15');
+  await expect(resultados.locator('.ficha-lugar-nombre')).toHaveText([
+    'Museo de prueba',
+    'Parque de prueba',
+  ]);
 
-    // 3. Buscar lugares
+  // 4. Añadir el museo
 
-    await page.locator('#buscar-lugar').fill('prueba');
+  await resultados
+    .getByRole('button', {
+      name: 'Añadir Museo de prueba',
+      exact: true,
+    })
+    .click();
 
-    await page.locator('#boton-buscar-lugar').click();
+  await expect(
+    resultados.getByRole('button', {
+      name: 'Añadido Museo de prueba',
+      exact: true,
+    }),
+  ).toBeDisabled();
 
-    const resultados = page.locator('#resultados-lugares');
+  // 5. Añadir el parque
 
-    await expect(resultados.locator('.ficha-lugar-nombre'))
-        .toHaveText([
-            'Museo de prueba',
-            'Parque de prueba'
-        ]);
+  await resultados
+    .getByRole('button', {
+      name: 'Añadir Parque de prueba',
+      exact: true,
+    })
+    .click();
 
-    // 4. Añadir el museo
+  const elegidos = page.locator('#lugares-elegidos');
 
-    await resultados.getByRole('button', {
-        name: 'Añadir Museo de prueba',
-        exact: true
-    }).click();
+  await expect(elegidos.locator('.ficha-lugar-nombre')).toHaveText([
+    'Museo de prueba',
+    'Parque de prueba',
+  ]);
 
-    await expect(resultados.getByRole('button', {
-        name: 'Añadido Museo de prueba',
-        exact: true
-    })).toBeDisabled();
+  // 6. Añadir notas
 
-    // 5. Añadir el parque
+  await page
+    .getByLabel('Nota sobre Museo de prueba', {
+      exact: true,
+    })
+    .fill(notaMuseo);
 
-    await resultados.getByRole('button', {
-        name: 'Añadir Parque de prueba',
-        exact: true
-    }).click();
+  await page
+    .getByLabel('Nota sobre Parque de prueba', {
+      exact: true,
+    })
+    .fill(notaParque);
 
-    const elegidos = page.locator('#lugares-elegidos');
+  // 7. Publicar el plan
 
-    await expect(elegidos.locator('.ficha-lugar-nombre'))
-        .toHaveText([
-            'Museo de prueba',
-            'Parque de prueba'
-        ]);
+  await page
+    .getByRole('button', {
+      name: 'Publicar plan',
+      exact: true,
+    })
+    .click();
 
-    // 6. Añadir notas
+  await expect(page.locator('#texto-aviso')).toHaveText('Plan publicado.');
 
-    await page.getByLabel('Nota sobre Museo de prueba', {
-        exact: true
-    }).fill(notaMuseo);
+  await page
+    .getByRole('link', {
+      name: 'Ver plan',
+      exact: true,
+    })
+    .click();
 
-    await page.getByLabel('Nota sobre Parque de prueba', {
-        exact: true
-    }).fill(notaParque);
+  // 8. Comprobar los lugares guardados
 
-    // 7. Publicar el plan
+  await expect(page.locator('#detalle-titulo')).toHaveText(titulo);
 
-    await page.getByRole('button', {
-        name: 'Publicar plan',
-        exact: true
-    }).click();
+  await expect(page.locator('#seccion-lugares')).toBeVisible();
 
-    await expect(page.locator('#texto-aviso'))
-        .toHaveText('Plan publicado.');
+  const lista = page.locator('#lista-lugares');
 
-    await page.getByRole('link', {
-        name: 'Ver plan',
-        exact: true
-    }).click();
+  await expect(lista.locator('.ficha-lugar-nombre')).toHaveText([
+    'Museo de prueba',
+    'Parque de prueba',
+  ]);
 
-    // 8. Comprobar los lugares guardados
+  await expect(lista.locator('.ficha-lugar-nota')).toHaveText([notaMuseo, notaParque]);
 
-    await expect(page.locator('#detalle-titulo'))
-        .toHaveText(titulo);
+  // 9. Recargar y comprobar la persistencia
 
-    await expect(page.locator('#seccion-lugares'))
-        .toBeVisible();
+  await page.reload();
 
-    const lista = page.locator('#lista-lugares');
+  await expect(lista.locator('.ficha-lugar-nombre')).toHaveText([
+    'Museo de prueba',
+    'Parque de prueba',
+  ]);
 
-    await expect(lista.locator('.ficha-lugar-nombre'))
-        .toHaveText([
-            'Museo de prueba',
-            'Parque de prueba'
-        ]);
-
-    await expect(lista.locator('.ficha-lugar-nota'))
-        .toHaveText([
-            notaMuseo,
-            notaParque
-        ]);
-
-    // 9. Recargar y comprobar la persistencia
-
-    await page.reload();
-
-    await expect(lista.locator('.ficha-lugar-nombre'))
-        .toHaveText([
-            'Museo de prueba',
-            'Parque de prueba'
-        ]);
-
-    await expect(lista.locator('.ficha-lugar-nota'))
-        .toHaveText([
-            notaMuseo,
-            notaParque
-        ]);
-
+  await expect(lista.locator('.ficha-lugar-nota')).toHaveText([notaMuseo, notaParque]);
 });

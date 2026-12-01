@@ -22,7 +22,8 @@ const GRAN_VIA = {
   direccion: 'Gran Vía',
   lat: 40.42,
   lon: -3.70361,
-  imagen: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/MADRID_100206_UDCI_019.jpg/330px-MADRID_100206_UDCI_019.jpg',
+  imagen:
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/MADRID_100206_UDCI_019.jpg/330px-MADRID_100206_UDCI_019.jpg',
   web: null,
 };
 let usuario;
@@ -31,7 +32,9 @@ let guardada;
 
 beforeAll(async () => {
   usuario = {
-    id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com',
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
     passwordHash: await bcrypt.hash('secreta123', 4),
   };
 });
@@ -42,10 +45,18 @@ beforeEach(() => {
   usuarioRepository.buscarPorId.mockResolvedValue(usuario);
   ciudadRepository.buscarPorId.mockImplementation(async (id) => CIUDADES[id] ?? null);
   guardada = {
-    id: 10, titulo: 'Tarde cultural', descripcion: 'Museo y paseo', ciudadId: 1, ciudad: MADRID,
-    tipo: 'Cultura', momentos: ['Por la tarde'], autorId: 1,
+    id: 10,
+    titulo: 'Tarde cultural',
+    descripcion: 'Museo y paseo',
+    ciudadId: 1,
+    ciudad: MADRID,
+    tipo: 'Cultura',
+    momentos: ['Por la tarde'],
+    autorId: 1,
   };
-  experienciaRepository.buscarPorId.mockImplementation(async (id) => (id === guardada.id ? { ...guardada } : null));
+  experienciaRepository.buscarPorId.mockImplementation(async (id) =>
+    id === guardada.id ? { ...guardada } : null,
+  );
   // Igual que Prisma: sustituye los campos recibidos y devuelve la experiencia con su ciudad
   experienciaRepository.actualizar.mockImplementation(async (id, datos) => {
     guardada = { ...guardada, ...datos };
@@ -57,7 +68,9 @@ beforeEach(() => {
 // Devuelve un agente (guarda la cookie de sesión entre peticiones) ya logueado como `usuario`
 async function agenteConSesion() {
   const agente = request.agent(app);
-  const login = await agente.post('/api/auth/login').send({ email: usuario.email, password: 'secreta123' });
+  const login = await agente
+    .post('/api/auth/login')
+    .send({ email: usuario.email, password: 'secreta123' });
   expect(login.status).toBe(200);
   return agente;
 }
@@ -121,7 +134,9 @@ describe('Objetivo 6 - un usuario que no es el autor no puede editar', () => {
 
 describe('Concurrencia al editar', () => {
   test('si la ciudad desaparece entre la validación y el guardado → 400, no 500', async () => {
-    experienciaRepository.actualizar.mockRejectedValue(Object.assign(new Error('fk'), { code: 'P2003' }));
+    experienciaRepository.actualizar.mockRejectedValue(
+      Object.assign(new Error('fk'), { code: 'P2003' }),
+    );
     const agente = await agenteConSesion();
 
     const res = await agente.patch('/api/experiencias/10').send({ ciudadId: 2 });
@@ -136,23 +151,35 @@ describe('Objetivo 7 - los cambios sustituyen a los datos anteriores', () => {
     const agente = await agenteConSesion();
 
     const res = await agente.patch('/api/experiencias/10').send({
-      titulo: '  Tarde de museos  ', ciudadId: 2, momentos: ['Invierno'],
+      titulo: '  Tarde de museos  ',
+      ciudadId: 2,
+      momentos: ['Invierno'],
     });
 
     expect(res.status).toBe(200);
     // Solo se mandan a guardar los campos cambiados, ya limpios
     expect(experienciaRepository.actualizar).toHaveBeenCalledWith(10, {
-      titulo: 'Tarde de museos', ciudadId: 2, momentos: ['Invierno'],
+      titulo: 'Tarde de museos',
+      ciudadId: 2,
+      momentos: ['Invierno'],
     });
     expect(res.body).toEqual({
-      id: 10, titulo: 'Tarde de museos', descripcion: 'Museo y paseo', ciudadId: 2, ciudad: PARIS,
-      tipo: 'Cultura', momentos: ['Invierno'], autorId: 1,
+      id: 10,
+      titulo: 'Tarde de museos',
+      descripcion: 'Museo y paseo',
+      ciudadId: 2,
+      ciudad: PARIS,
+      tipo: 'Cultura',
+      momentos: ['Invierno'],
+      autorId: 1,
     });
   });
 
   test('al volver a consultarla aparecen los datos nuevos y no los anteriores', async () => {
     const agente = await agenteConSesion();
-    await agente.patch('/api/experiencias/10').send({ titulo: 'Tarde de museos', descripcion: 'Solo el Prado' });
+    await agente
+      .patch('/api/experiencias/10')
+      .send({ titulo: 'Tarde de museos', descripcion: 'Solo el Prado' });
 
     const res = await agente.get('/api/experiencias/10');
 
@@ -173,7 +200,9 @@ describe('Objetivo 7 - los cambios sustituyen a los datos anteriores', () => {
   test('no permite cambiar el autor ni el identificador', async () => {
     const agente = await agenteConSesion();
 
-    const res = await agente.patch('/api/experiencias/10').send({ titulo: 'Nuevo', autorId: 2, id: 99 });
+    const res = await agente
+      .patch('/api/experiencias/10')
+      .send({ titulo: 'Nuevo', autorId: 2, id: 99 });
 
     expect(res.status).toBe(200);
     expect(experienciaRepository.actualizar).toHaveBeenCalledWith(10, { titulo: 'Nuevo' });

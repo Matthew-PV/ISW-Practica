@@ -12,29 +12,52 @@ const { cargarScripts } = require('../helpers/pantalla');
 const FRONTEND = path.join(__dirname, '..', '..', '..', 'frontend');
 const leer = (archivo) => fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
 const HTML = leer('/paginas/experiencias/experiencia.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/pestanas.js', 'js/shared/lugares.js', 'js/shared/mapa.js', 'js/experiencias/experiencia.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/pestanas.js',
+  'js/shared/lugares.js',
+  'js/shared/mapa.js',
+  'js/experiencias/valoraciones.js',
+  'js/experiencias/experiencia.js',
+];
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const visible = (selector) => !$(selector).classList.contains('d-none');
 const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
-const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const YO = { id: 1, nombreUsuario: 'ana' };
 const BEA = { id: 2, nombreUsuario: 'bea', foto: null };
 const CARLOS = { id: 3, nombreUsuario: 'carlos', foto: null };
 const LUIS = { id: 4, nombreUsuario: 'luis', foto: null };
 const EXPERIENCIA = {
-  id: 7, titulo: 'Ruta de tapas', descripcion: 'Por el centro', autorId: 2, autor: BEA,
-  ciudad: { nombre: 'Sevilla' }, visibilidad: 'PUBLICA',
+  id: 7,
+  titulo: 'Ruta de tapas',
+  descripcion: 'Por el centro',
+  autorId: 2,
+  autor: BEA,
+  ciudad: { nombre: 'Sevilla' },
+  visibilidad: 'PUBLICA',
 };
 const valoracion = (id, usuario, extra = {}) => ({
-  id, puntuacion: 4, comentario: `Comentario ${id}`, creadaEn: '2026-10-08T10:00:00.000Z',
-  usuarioId: usuario.id, usuario, ...extra,
+  id,
+  puntuacion: 4,
+  comentario: `Comentario ${id}`,
+  creadaEn: '2026-10-08T10:00:00.000Z',
+  usuarioId: usuario.id,
+  usuario,
+  ...extra,
 });
 const pagina = (valoraciones, siguiente = null) => ({ valoraciones, siguiente });
-const RESUMEN_VACIO = { media: null, total: 0, distribucion: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, comentarios: 0 };
+const RESUMEN_VACIO = {
+  media: null,
+  total: 0,
+  distribucion: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+  comentarios: 0,
+};
 
 const BASE = '/api/experiencias/7';
 const SERVIDOR = {
@@ -53,9 +76,10 @@ async function abrir(rutas = {}) {
   window.history.pushState({}, '', '/paginas/experiencias/experiencia.html?id=7');
   document.documentElement.innerHTML = HTML;
   // jsdom no implementa del todo <dialog>
-  const dialogo = document.getElementById('dialogo-reporte');
-  dialogo.showModal = jest.fn();
-  dialogo.close = jest.fn();
+  for (const dialogo of document.querySelectorAll('dialog')) {
+    dialogo.showModal = jest.fn();
+    dialogo.close = jest.fn();
+  }
   window.fetch = jest.fn((ruta, opciones = {}) => {
     const clave = `${opciones.method ?? 'GET'} ${ruta}`;
     const definida = servidor[clave] ?? [404, { error: `Ruta no simulada: ${clave}` }];
@@ -67,8 +91,10 @@ async function abrir(rutas = {}) {
   await terminar();
 }
 
-const peticiones = (metodo, ruta) => window.fetch.mock.calls
-  .filter(([r, opciones = {}]) => r === ruta && (opciones.method ?? 'GET') === metodo);
+const peticiones = (metodo, ruta) =>
+  window.fetch.mock.calls.filter(
+    ([r, opciones = {}]) => r === ruta && (opciones.method ?? 'GET') === metodo,
+  );
 const enviarValoracion = async () => {
   $('#form-valoracion').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   await terminar();
@@ -81,7 +107,9 @@ describe('CS-63: la experiencia y sus valoraciones', () => {
 
     expect($('#detalle-titulo').textContent).toBe('Ruta de tapas');
     expect($('#detalle-autor').textContent).toBe('bea');
-    expect($('#detalle-autor').getAttribute('href')).toBe('/paginas/social/usuario.html?nombre=bea');
+    expect($('#detalle-autor').getAttribute('href')).toBe(
+      '/paginas/social/usuario.html?nombre=bea',
+    );
     expect($('#detalle-ciudad').textContent).toBe('Sevilla');
     expect($('#detalle-descripcion').textContent).toBe('Por el centro');
   });
@@ -97,7 +125,9 @@ describe('CS-63: la experiencia y sus valoraciones', () => {
 
     const tarjeta = $('#lista-comentarios [data-valoracion-id="30"]');
     expect(tarjeta.querySelector('a').textContent).toBe('carlos');
-    expect(tarjeta.querySelector('a').getAttribute('href')).toBe('/paginas/social/usuario.html?nombre=carlos');
+    expect(tarjeta.querySelector('a').getAttribute('href')).toBe(
+      '/paginas/social/usuario.html?nombre=carlos',
+    );
     const estrellas = tarjeta.querySelector('.estrellas');
     expect(estrellas.getAttribute('role')).toBe('img');
     expect(estrellas.getAttribute('aria-label')).toBe('4 de 5');
@@ -110,15 +140,23 @@ describe('CS-63: la experiencia y sus valoraciones', () => {
 
   test('«Cargar más» añade las siguientes sin repetir ninguna', async () => {
     await abrir({
-      [`GET ${BASE}/valoraciones`]: [200, pagina([valoracion(30, CARLOS), valoracion(29, LUIS)], 29)],
-      [`GET ${BASE}/valoraciones?despuesDe=29`]: [200, pagina([valoracion(29, LUIS), valoracion(12, BEA)])],
+      [`GET ${BASE}/valoraciones`]: [
+        200,
+        pagina([valoracion(30, CARLOS), valoracion(29, LUIS)], 29),
+      ],
+      [`GET ${BASE}/valoraciones?despuesDe=29`]: [
+        200,
+        pagina([valoracion(29, LUIS), valoracion(12, BEA)]),
+      ],
     });
     expect(visible('#btn-cargar-mas')).toBe(true);
 
     $('#btn-cargar-mas').click();
     await terminar();
 
-    expect($$('#lista-comentarios [data-valoracion-id]').map((t) => t.dataset.valoracionId)).toEqual(['30', '29', '12']);
+    expect(
+      $$('#lista-comentarios [data-valoracion-id]').map((t) => t.dataset.valoracionId),
+    ).toEqual(['30', '29', '12']);
     expect(visible('#btn-cargar-mas')).toBe(false);
   });
 
@@ -131,7 +169,10 @@ describe('CS-63: la experiencia y sus valoraciones', () => {
 
   test('un comentario con HTML se muestra como texto', async () => {
     await abrir({
-      [`GET ${BASE}/valoraciones`]: [200, pagina([valoracion(30, CARLOS, { comentario: '<img src=x onerror=alert(1)>' })])],
+      [`GET ${BASE}/valoraciones`]: [
+        200,
+        pagina([valoracion(30, CARLOS, { comentario: '<img src=x onerror=alert(1)>' })]),
+      ],
     });
 
     expect($('#lista-comentarios img')).toBeNull();
@@ -155,9 +196,13 @@ describe('CS-63: el formulario de valoración', () => {
     const grupo = $('#form-valoracion [role="radiogroup"]');
     const estrellas = [...grupo.querySelectorAll('button[role="radio"]')];
     expect(estrellas).toHaveLength(5);
-    expect(estrellas.map((e) => e.getAttribute('aria-label'))).toEqual(
-      ['1 estrella', '2 estrellas', '3 estrellas', '4 estrellas', '5 estrellas']
-    );
+    expect(estrellas.map((e) => e.getAttribute('aria-label'))).toEqual([
+      '1 estrella',
+      '2 estrellas',
+      '3 estrellas',
+      '4 estrellas',
+      '5 estrellas',
+    ]);
     expect($('#val-puntuacion').type).not.toBe('number');
     expect(estrellas.every((e) => e.getAttribute('aria-checked') === 'false')).toBe(true);
   });
@@ -169,12 +214,25 @@ describe('CS-63: el formulario de valoración', () => {
     estrellas[3].click();
 
     expect($('#val-puntuacion').value).toBe('4');
-    expect(estrellas.map((e) => e.classList.contains('on'))).toEqual([true, true, true, true, false]);
-    expect(estrellas.map((e) => e.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false', 'true', 'false']);
+    expect(estrellas.map((e) => e.classList.contains('on'))).toEqual([
+      true,
+      true,
+      true,
+      true,
+      false,
+    ]);
+    expect(estrellas.map((e) => e.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'false',
+      'false',
+      'true',
+      'false',
+    ]);
   });
 
   describe('estrellas con teclado (grupo de radio)', () => {
-    const tecla = (estrella, key) => estrella.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    const tecla = (estrella, key) =>
+      estrella.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
     const tabindex = (estrellas) => estrellas.map((e) => e.getAttribute('tabindex'));
     const estrellasDe = () => [...document.querySelectorAll('#form-valoracion [role="radio"]')];
 
@@ -261,7 +319,10 @@ describe('CS-63: el formulario de valoración', () => {
   test('si ya la había valorado aparece mi valoración y al guardar se actualiza esa misma', async () => {
     await abrir({
       [`GET ${BASE}/valoracion`]: [200, { id: 50, puntuacion: 3, comentario: 'Estuvo bien' }],
-      [`PUT ${BASE}/valoracion`]: [200, { id: 50, puntuacion: 5, comentario: 'Mejor de lo que dije' }],
+      [`PUT ${BASE}/valoracion`]: [
+        200,
+        { id: 50, puntuacion: 5, comentario: 'Mejor de lo que dije' },
+      ],
     });
     expect($('#val-puntuacion').value).toBe('3');
     expect($('#val-comentario').value).toBe('Estuvo bien');
@@ -272,20 +333,27 @@ describe('CS-63: el formulario de valoración', () => {
     await enviarValoracion();
 
     const [[, opciones]] = peticiones('PUT', `${BASE}/valoracion`);
-    expect(JSON.parse(opciones.body)).toEqual({ puntuacion: 5, comentario: 'Mejor de lo que dije' });
+    expect(JSON.parse(opciones.body)).toEqual({
+      puntuacion: 5,
+      comentario: 'Mejor de lo que dije',
+    });
     // La lista se vuelve a pedir para mostrar el cambio
     expect(peticiones('GET', `${BASE}/valoraciones`).length).toBeGreaterThan(1);
   });
 
   test('si falla la red al guardar se muestra un error y no se pierde lo escrito', async () => {
-    await abrir({ [`PUT ${BASE}/valoracion`]: () => Promise.reject(new TypeError('Failed to fetch')) });
+    await abrir({
+      [`PUT ${BASE}/valoracion`]: () => Promise.reject(new TypeError('Failed to fetch')),
+    });
     $('#val-puntuacion').value = '4';
     $('#val-comentario').value = 'Texto que no quiero perder';
 
     await enviarValoracion();
 
     expect(visible('#error-valoracion')).toBe(true);
-    expect($('#error-valoracion').textContent).toBe('No se ha podido conectar con el servidor. Inténtalo de nuevo.');
+    expect($('#error-valoracion').textContent).toBe(
+      'No se ha podido conectar con el servidor. Inténtalo de nuevo.',
+    );
     expect($('#val-comentario').value).toBe('Texto que no quiero perder');
     expect($('#val-puntuacion').value).toBe('4');
   });
@@ -299,32 +367,142 @@ describe('CS-63: el formulario de valoración', () => {
   test('el autor ve «Editar plan», que abre el formulario de Mis planes; los demás no', async () => {
     await abrir({ 'GET /api/auth/yo': [200, { id: 2, nombreUsuario: 'bea' }] });
     expect(visible('#caja-editar')).toBe(true);
-    expect($('#boton-editar').getAttribute('href')).toBe('/paginas/cuenta/mis-planes.html?editar=7');
+    expect($('#boton-editar').getAttribute('href')).toBe(
+      '/paginas/cuenta/mis-planes.html?editar=7',
+    );
 
     await abrir();
     expect(visible('#caja-editar')).toBe(false);
   });
 });
 
-describe('CS-63: «Útil» y «Reportar» (sin guardar hasta CS-02 y CS-04)', () => {
-  const boton = (id, texto) => [...$(`[data-valoracion-id="${id}"]`).querySelectorAll('button')].find((b) => b.textContent.includes(texto));
+describe('CS-77: borrar mi plan', () => {
+  const COMO_AUTOR = { 'GET /api/auth/yo': [200, { id: 2, nombreUsuario: 'bea' }] };
 
-  test('«Útil» no se puede marcar y avisa de que aún no está disponible', async () => {
-    await abrir({ [`GET ${BASE}/valoraciones`]: [200, pagina([valoracion(30, CARLOS, { utiles: 2 })])] });
+  test('solo el autor ve «Borrar plan»', async () => {
+    await abrir(COMO_AUTOR);
+    expect(visible('#caja-editar')).toBe(true);
+    expect($('#boton-borrar').textContent).toBe('Borrar plan');
 
-    expect(boton(30, 'Útil').disabled).toBe(true);
-    expect(boton(30, 'Útil').title).toBe('Todavía no está disponible');
+    await abrir();
+    expect(visible('#caja-editar')).toBe(false);
   });
 
-  test('al enviar un reporte se dice que todavía no se envía', async () => {
-    await abrir({ [`GET ${BASE}/valoraciones`]: [200, pagina([valoracion(30, CARLOS)])] });
+  test('pide confirmación y no borra nada hasta confirmar', async () => {
+    await abrir(COMO_AUTOR);
 
-    boton(30, 'Reportar').click();
-    $('#motivoSpam').checked = true;
-    $('#form-reporte').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    $('#boton-borrar').click();
+
+    expect($('#dialogo-borrar-plan').showModal).toHaveBeenCalled();
+    expect(peticiones('DELETE', BASE)).toHaveLength(0);
+
+    $('#cancelar-borrar-plan').click();
+    expect($('#dialogo-borrar-plan').close).toHaveBeenCalled();
+    expect(peticiones('DELETE', BASE)).toHaveLength(0);
+  });
+
+  test('al confirmar borra el plan y va a Mis planes', async () => {
+    await abrir({ ...COMO_AUTOR, [`DELETE ${BASE}`]: [204, null] });
+    const locationReal = window.location;
+    Object.defineProperty(window, 'location', {
+      value: { search: locationReal.search, href: locationReal.href, origin: locationReal.origin },
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      $('#confirmar-borrar-plan').click();
+      await terminar();
+
+      expect(peticiones('DELETE', BASE)).toHaveLength(1);
+      expect(window.location.href).toBe('/paginas/cuenta/mis-planes.html');
+    } finally {
+      Object.defineProperty(window, 'location', {
+        value: locationReal,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
+
+  test('si el borrado falla, se enseña el motivo y se sigue en la página', async () => {
+    await abrir({
+      ...COMO_AUTOR,
+      [`DELETE ${BASE}`]: [403, { error: 'No puedes borrar un plan de otro usuario' }],
+    });
+
+    $('#confirmar-borrar-plan').click();
     await terminar();
 
-    expect($('#mensaje-reporte').textContent).toBe('Los reportes todavía no se pueden enviar: no se ha guardado nada.');
+    expect($('#error-borrar-plan').textContent).toBe('No puedes borrar un plan de otro usuario');
+    expect($('#error-borrar-plan').classList.contains('d-none')).toBe(false);
+  });
+});
+
+describe('CS-77: borrar mi valoración', () => {
+  const MIA = [
+    200,
+    { id: 50, puntuacion: 3, comentario: 'Estuvo bien', creadaEn: '2026-10-08T10:00:00.000Z' },
+  ];
+
+  test('«Borrar» está en «Tu valoración», pide confirmación y no borra hasta confirmar', async () => {
+    await abrir({ [`GET ${BASE}/valoracion`]: MIA });
+
+    $('#boton-borrar-valoracion').click();
+    expect($('#dialogo-borrar-valoracion').showModal).toHaveBeenCalled();
+    $('#cancelar-borrar-valoracion').click();
+
+    expect($('#dialogo-borrar-valoracion').close).toHaveBeenCalled();
+    expect(peticiones('DELETE', `${BASE}/valoracion`)).toHaveLength(0);
+  });
+
+  test('al confirmar se borra, desaparece «Tu valoración», se recarga el resumen y se puede valorar de nuevo', async () => {
+    await abrir({
+      [`GET ${BASE}/valoracion`]: MIA,
+      [`DELETE ${BASE}/valoracion`]: [204, null],
+    });
+    const resumenesAntes = peticiones('GET', `${BASE}/resumen`).length;
+    expect($('#btn-guardar-valoracion').textContent).toBe('Actualizar valoración');
+
+    $('#confirmar-borrar-valoracion').click();
+    await terminar();
+    await terminar();
+
+    expect(peticiones('DELETE', `${BASE}/valoracion`)).toHaveLength(1);
+    expect($('#dialogo-borrar-valoracion').close).toHaveBeenCalled();
+    expect($('#mi-valoracion').hidden).toBe(true);
+    expect($('#val-comentario').value).toBe('');
+    expect($('#val-puntuacion').value).toBe('0');
+    expect($('#btn-guardar-valoracion').textContent).toBe('Publicar valoración');
+    expect(peticiones('GET', `${BASE}/resumen`).length).toBe(resumenesAntes + 1);
+  });
+
+  test('si falla, se enseña el motivo y «Tu valoración» sigue', async () => {
+    await abrir({
+      [`GET ${BASE}/valoracion`]: MIA,
+      [`DELETE ${BASE}/valoracion`]: [404, { error: 'No has valorado este plan' }],
+    });
+
+    $('#confirmar-borrar-valoracion').click();
+    await terminar();
+
+    expect($('#error-borrar-valoracion').textContent).toBe('No has valorado este plan');
+    expect($('#mi-valoracion').hidden).toBe(false);
+  });
+});
+
+describe('CS-77: sin «Útil» ni «Reportar»', () => {
+  test('los comentarios no llevan botones «Útil» ni «Reportar», ni existe el diálogo de reporte', async () => {
+    await abrir({
+      [`GET ${BASE}/valoraciones`]: [200, pagina([valoracion(30, CARLOS, { utiles: 2 })])],
+    });
+
+    const textos = [...$(`[data-valoracion-id="30"]`).querySelectorAll('button')].map(
+      (b) => b.textContent,
+    );
+    expect(textos.join(' ')).not.toMatch(/Útil|Reportar/);
+    expect($('#dialogo-reporte')).toBeNull();
+    expect($('#form-reporte')).toBeNull();
   });
 });
 
@@ -339,7 +517,9 @@ describe('CS-48: valoraciones de amigos y seguidores', () => {
     $('#btn-mas-amigos').click();
     await terminar();
 
-    expect($$('#lista-valoraciones-amigos [data-valoracion-id]').map((t) => t.dataset.valoracionId)).toEqual(['30', '29']);
+    expect(
+      $$('#lista-valoraciones-amigos [data-valoracion-id]').map((t) => t.dataset.valoracionId),
+    ).toEqual(['30', '29']);
     expect(visible('#btn-mas-amigos')).toBe(false);
   });
 
@@ -398,7 +578,12 @@ describe('T4.3: pestañas y estado de «Publicar valoración»', () => {
 
   test('«Publicar valoración» pasa a «Guardando…», desactivado, mientras espera y se restaura al resolver', async () => {
     let resolver;
-    await abrir({ [`PUT ${BASE}/valoracion`]: () => new Promise((r) => { resolver = r; }) });
+    await abrir({
+      [`PUT ${BASE}/valoracion`]: () =>
+        new Promise((r) => {
+          resolver = r;
+        }),
+    });
     const boton = $('#btn-guardar-valoracion');
     expect(boton.textContent).toBe('Publicar valoración');
     $('#val-puntuacion').value = '4';
@@ -429,17 +614,33 @@ describe('T4.3: pestañas y estado de «Publicar valoración»', () => {
 
 describe('Detalle del plan (D1-D6): CS-14, CS-02, CS-32', () => {
   const CON_DATOS = { ...EXPERIENCIA, tipo: 'Gastronomía', momentos: ['Atardecer', 'Verano'] };
-  const RESUMEN = { media: 4.3, total: 3, distribucion: { 1: 0, 2: 0, 3: 1, 4: 0, 5: 2 }, comentarios: 2 };
-  const antes = (a, b) => Boolean($(a).compareDocumentPosition($(b)) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const RESUMEN = {
+    media: 4.3,
+    total: 3,
+    distribucion: { 1: 0, 2: 0, 3: 1, 4: 0, 5: 2 },
+    comentarios: 2,
+  };
+  const antes = (a, b) =>
+    Boolean($(a).compareDocumentPosition($(b)) & Node.DOCUMENT_POSITION_FOLLOWING);
 
   test('D1 y D5: la ficha lateral reúne autor, ciudad, categoría, momento, visibilidad y «Editar plan»', async () => {
-    await abrir({ [`GET ${BASE}`]: [200, CON_DATOS], 'GET /api/auth/yo': [200, { id: 2, nombreUsuario: 'bea' }] });
+    await abrir({
+      [`GET ${BASE}`]: [200, CON_DATOS],
+      'GET /api/auth/yo': [200, { id: 2, nombreUsuario: 'bea' }],
+    });
 
     const ficha = $('aside.ficha-experiencia');
     expect($('#detalle-tipo').textContent).toBe('Gastronomía');
     // CS-56: varios momentos, en el orden guardado
     expect($('#detalle-momento').textContent).toBe('Atardecer, Verano');
-    for (const id of ['#detalle-autor', '#detalle-ciudad', '#detalle-tipo', '#detalle-momento', '#detalle-visibilidad', '#caja-editar']) {
+    for (const id of [
+      '#detalle-autor',
+      '#detalle-ciudad',
+      '#detalle-tipo',
+      '#detalle-momento',
+      '#detalle-visibilidad',
+      '#caja-editar',
+    ]) {
       expect(ficha.contains($(id))).toBe(true);
     }
   });
@@ -463,7 +664,12 @@ describe('Detalle del plan (D1-D6): CS-14, CS-02, CS-32', () => {
   });
 
   test('D2: con una sola valoración el texto va en singular', async () => {
-    await abrir({ [`GET ${BASE}/resumen`]: [200, { media: 5, total: 1, distribucion: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 1 }, comentarios: 1 }] });
+    await abrir({
+      [`GET ${BASE}/resumen`]: [
+        200,
+        { media: 5, total: 1, distribucion: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 1 }, comentarios: 1 },
+      ],
+    });
 
     expect($('#resumen-total').textContent).toBe('1 valoración');
     expect($('#resumen-comentarios').textContent).toBe('1 comentario');
@@ -477,7 +683,9 @@ describe('Detalle del plan (D1-D6): CS-14, CS-02, CS-32', () => {
   });
 
   test('D2: si el resumen no llega, el resto de la página se ve igual', async () => {
-    await abrir({ [`GET ${BASE}/resumen`]: () => Promise.reject(new TypeError('Failed to fetch')) });
+    await abrir({
+      [`GET ${BASE}/resumen`]: () => Promise.reject(new TypeError('Failed to fetch')),
+    });
 
     expect($('#detalle-titulo').textContent).toBe('Ruta de tapas');
     expect($('#resumen-valoraciones').hidden).toBe(true);
@@ -492,7 +700,12 @@ describe('Detalle del plan (D1-D6): CS-14, CS-02, CS-32', () => {
   });
 
   test('D6: «Tu valoración» aparece fija encima de las listas si ya había valorado', async () => {
-    await abrir({ [`GET ${BASE}/valoracion`]: [200, { id: 50, puntuacion: 3, comentario: 'Estuvo bien', creadaEn: '2026-10-08T10:00:00.000Z' }] });
+    await abrir({
+      [`GET ${BASE}/valoracion`]: [
+        200,
+        { id: 50, puntuacion: 3, comentario: 'Estuvo bien', creadaEn: '2026-10-08T10:00:00.000Z' },
+      ],
+    });
 
     expect($('#mi-valoracion').hidden).toBe(false);
     expect($('#mi-valoracion .estrellas').getAttribute('aria-label')).toBe('3 de 5');
@@ -507,10 +720,16 @@ describe('Detalle del plan (D1-D6): CS-14, CS-02, CS-32', () => {
   });
 
   test('D6: al publicar se ven al momento mi valoración y la cifra nueva del resumen', async () => {
-    const resumenes = [RESUMEN_VACIO, { media: 5, total: 1, distribucion: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 1 }, comentarios: 1 }];
+    const resumenes = [
+      RESUMEN_VACIO,
+      { media: 5, total: 1, distribucion: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 1 }, comentarios: 1 },
+    ];
     await abrir({
       [`GET ${BASE}/resumen`]: () => respuesta(200, resumenes.shift() ?? RESUMEN_VACIO),
-      [`PUT ${BASE}/valoracion`]: [201, { id: 60, puntuacion: 5, comentario: 'Genial', creadaEn: '2026-10-29T10:00:00.000Z' }],
+      [`PUT ${BASE}/valoracion`]: [
+        201,
+        { id: 60, puntuacion: 5, comentario: 'Genial', creadaEn: '2026-10-29T10:00:00.000Z' },
+      ],
     });
     $$('#form-valoracion [role="radio"]')[4].click();
     $('#val-comentario').value = 'Genial';
@@ -534,14 +753,17 @@ describe('Detalle del plan (D1-D6): CS-14, CS-02, CS-32', () => {
   });
 
   describe('D3: «Volver» lleva a la pantalla de origen', () => {
-    const conReferente = (url) => Object.defineProperty(document, 'referrer', { value: url, configurable: true });
+    const conReferente = (url) =>
+      Object.defineProperty(document, 'referrer', { value: url, configurable: true });
     afterEach(() => conReferente(''));
 
     test('si se llegó desde otra pantalla de PlanB, vuelve a ella con su búsqueda', async () => {
       conReferente(`${window.location.origin}/paginas/social/personas.html?q=tapas`);
       await abrir();
 
-      expect($('#enlace-volver').getAttribute('href')).toBe('/paginas/social/personas.html?q=tapas');
+      expect($('#enlace-volver').getAttribute('href')).toBe(
+        '/paginas/social/personas.html?q=tapas',
+      );
     });
 
     test('pulsarlo retrocede en el historial, para recuperar la pantalla como estaba', async () => {
@@ -556,12 +778,15 @@ describe('Detalle del plan (D1-D6): CS-14, CS-02, CS-32', () => {
       atras.mockRestore();
     });
 
-    test.each(['', 'https://otro-sitio.example/pagina'])('sin origen de PlanB (%p) vuelve a Inicio', async (url) => {
-      conReferente(url);
-      await abrir();
+    test.each(['', 'https://otro-sitio.example/pagina'])(
+      'sin origen de PlanB (%p) vuelve a Inicio',
+      async (url) => {
+        conReferente(url);
+        await abrir();
 
-      expect($('#enlace-volver').getAttribute('href')).toBe('/paginas/cuenta/bienvenida.html');
-    });
+        expect($('#enlace-volver').getAttribute('href')).toBe('/paginas/cuenta/bienvenida.html');
+      },
+    );
   });
 });
 
@@ -582,7 +807,9 @@ describe('Sesión caducada al publicar una valoración', () => {
 
 describe('CS-74: la ciudad del detalle', () => {
   test('enlaza a Explorar con los planes de esa ciudad', async () => {
-    await abrir({ [`GET ${BASE}`]: [200, { ...EXPERIENCIA, ciudadId: 3, ciudad: { id: 3, nombre: 'Sevilla' } }] });
+    await abrir({
+      [`GET ${BASE}`]: [200, { ...EXPERIENCIA, ciudadId: 3, ciudad: { id: 3, nombre: 'Sevilla' } }],
+    });
 
     const enlace = $('#detalle-ciudad a');
     expect(enlace).not.toBeNull();

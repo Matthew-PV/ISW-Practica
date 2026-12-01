@@ -60,7 +60,7 @@ function mostrarErrorRelaciones(err, reintentar) {
 }
 
 // Un listado con «Cargar más» de 'amigos' o 'seguidores' (ver shared/pantalla.js)
-function crearListadoPersonas(tipo, idLista, idVacio, idBoton) {
+function crearListadoPersonas(tipo, idLista, idVacio, idBoton, crear = crearFilaPersona) {
   return listaConCargarMas({
     lista: document.getElementById(idLista),
     vacio: document.getElementById(idVacio),
@@ -68,17 +68,48 @@ function crearListadoPersonas(tipo, idLista, idVacio, idBoton) {
     pedir: async (cursor) => {
       ocultarMensaje(cajaErrorRelaciones);
       const despuesDe = cursor === null ? '' : `&despuesDe=${cursor}`;
-      const { personas, siguiente } = await api(`/perfil/${tipo}?limite=${PERSONAS_POR_PAGINA}${despuesDe}`);
+      const { personas, siguiente } = await api(
+        `/perfil/${tipo}?limite=${PERSONAS_POR_PAGINA}${despuesDe}`,
+      );
       return { elementos: personas, siguiente };
     },
-    crear: crearFilaPersona,
+    crear,
     alFallar: mostrarErrorRelaciones,
   });
 }
 
 const listadoAmigos = crearListadoPersonas('amigos', 'lista-amigos', 'sin-amigos', 'mas-amigos');
-const listadoSeguidores = crearListadoPersonas('seguidores', 'lista-seguidores', 'sin-seguidores', 'mas-seguidores');
-const listadoSeguidos = crearListadoPersonas('seguidos', 'lista-seguidos', 'sin-seguidos', 'mas-seguidos'); // CS-72
+// CS-77: cada seguidor lleva un botón «Quitar» dentro de su fila, como Aceptar/Rechazar en
+// Notificaciones. El botón no puede ir dentro del enlace, así que la fila es un div con los dos.
+function crearFilaSeguidor(persona) {
+  const quitar = document.createElement('button');
+  quitar.type = 'button';
+  quitar.className = 'btn btn-sm btn-outline-danger';
+  quitar.textContent = 'Quitar';
+  quitar.addEventListener('click', () => abrirQuitarSeguidor(persona));
+
+  const fila = document.createElement('div');
+  fila.className = 'list-group-item d-flex align-items-center gap-3 fila-seguidor';
+  const enlace = crearFilaPersona(persona);
+  enlace.classList.remove('list-group-item', 'list-group-item-action');
+  enlace.classList.add('flex-grow-1', 'fila-persona-enlace');
+  fila.replaceChildren(enlace, quitar);
+  return fila;
+}
+
+const listadoSeguidores = crearListadoPersonas(
+  'seguidores',
+  'lista-seguidores',
+  'sin-seguidores',
+  'mas-seguidores',
+  crearFilaSeguidor,
+);
+const listadoSeguidos = crearListadoPersonas(
+  'seguidos',
+  'lista-seguidos',
+  'sin-seguidos',
+  'mas-seguidos',
+); // CS-72
 
 // Pide los contadores de amigos y seguidores.
 async function cargarContadores() {
@@ -93,6 +124,33 @@ async function cargarContadores() {
     mostrarErrorRelaciones(err, cargarContadores);
   }
 }
+
+// CS-77: confirmación de «Quitar» a un seguidor. Tras borrarlo se recargan contador y lista.
+const dialogoQuitar = document.getElementById('dialogo-quitar-seguidor');
+const errorQuitar = document.getElementById('error-quitar-seguidor');
+let seguidorAQuitar = null;
+
+function abrirQuitarSeguidor(persona) {
+  seguidorAQuitar = persona;
+  document.getElementById('nombre-quitar-seguidor').textContent = persona.nombreUsuario;
+  ocultarMensaje(errorQuitar);
+  dialogoQuitar.showModal();
+}
+
+document
+  .getElementById('cancelar-quitar-seguidor')
+  .addEventListener('click', () => dialogoQuitar.close());
+document.getElementById('confirmar-quitar-seguidor').addEventListener('click', async () => {
+  try {
+    await api(`/seguimientos/seguidores/${seguidorAQuitar.id}`, { method: 'DELETE' });
+  } catch (err) {
+    mostrarMensaje(errorQuitar, err.message);
+    return;
+  }
+  dialogoQuitar.close();
+  cargarContadores();
+  listadoSeguidores.reiniciar();
+});
 
 // Al abrir la página (y al reintentar): los contadores y la primera página de cada listado, cada cosa
 // por su lado para que un fallo no impida ver las demás.

@@ -7,7 +7,11 @@
   const MAXIMO_PERSONAS = 20;
 
   // Texto de la relación con quien busca
-  const ETIQUETAS_AMISTAD = { enviada: 'Solicitud enviada', recibida: 'Te ha enviado una solicitud', amigos: 'Amigos' };
+  const ETIQUETAS_AMISTAD = {
+    enviada: 'Solicitud enviada',
+    recibida: 'Te ha enviado una solicitud',
+    amigos: 'Amigos',
+  };
 
   // Hace la petición de amistad de la fila y, si sale bien, la pinta con la relación nueva. `id` es el de la
   // amistad, que el servidor devuelve al crearla.
@@ -19,13 +23,19 @@
       const respuesta = await api(ruta, opciones);
       const amistadId = relacionNueva.amistad === 'enviada' ? respuesta.id : null;
       // Seguir o dejar de seguir no cambia la amistad ni su id
-      pintarRelacion(fila, usuario, { ...usuario.relacion, ...(relacionNueva.amistad && { amistadId }), ...relacionNueva });
+      pintarRelacion(fila, usuario, {
+        ...usuario.relacion,
+        ...(relacionNueva.amistad && { amistadId }),
+        ...relacionNueva,
+      });
       desactivarUnInstante([...fila.querySelectorAll('button')]);
     } catch (err) {
       boton.disabled = false;
       // La relación cambió en otro sitio: se vuelve a pedir antes de enseñar el mensaje
       if (err.status === 400 || err.status === 404) {
-        const perfil = await api(`/usuarios/${encodeURIComponent(usuario.nombreUsuario)}`).catch(() => null);
+        const perfil = await api(`/usuarios/${encodeURIComponent(usuario.nombreUsuario)}`).catch(
+          () => null,
+        );
         if (perfil?.relacion) pintarRelacion(fila, usuario, perfil.relacion);
       }
       const error = document.createElement('p');
@@ -46,7 +56,10 @@
 
     const zona = document.createElement('div');
     zona.className = 'fila-resultado-relacion';
-    const etiquetas = [ETIQUETAS_AMISTAD[relacion.amistad], relacion.siguiendo ? 'Le sigues' : null].filter(Boolean);
+    const etiquetas = [
+      ETIQUETAS_AMISTAD[relacion.amistad],
+      relacion.siguiendo ? 'Le sigues' : null,
+    ].filter(Boolean);
     if (etiquetas.length) {
       const texto = document.createElement('span');
       texto.className = 'fila-resultado-estado';
@@ -57,27 +70,46 @@
     // Desde el buscador no se elimina a un amigo: eso se hace en su perfil
     if (relacion.amistad !== 'amigos') {
       const ruta = `/amistades/${relacion.amistadId}`;
-      const responder = (aceptar) => [{ ruta, opciones: { method: 'PATCH', body: JSON.stringify({ aceptar }) } },
-        { amistad: aceptar ? 'amigos' : 'ninguna' }];
+      const responder = (aceptar) => [
+        { ruta, opciones: { method: 'PATCH', body: JSON.stringify({ aceptar }) } },
+        { amistad: aceptar ? 'amigos' : 'ninguna' },
+      ];
       const peticiones = {
-        pedir: () => [{ ruta: '/amistades', opciones: { method: 'POST', body: JSON.stringify({ destinatarioId: usuario.id }) } },
-          { amistad: 'enviada' }],
+        pedir: () => [
+          {
+            ruta: '/amistades',
+            opciones: { method: 'POST', body: JSON.stringify({ destinatarioId: usuario.id }) },
+          },
+          { amistad: 'enviada' },
+        ],
         cancelar: () => [{ ruta, opciones: { method: 'DELETE' } }, { amistad: 'ninguna' }],
         aceptar: () => responder(true),
         rechazar: () => responder(false),
       };
-      zona.append(...crearBotonesAmistad(relacion.amistad, (accion, boton) =>
-        actuarSobreAmistad(fila, usuario, boton, ...peticiones[accion]())));
+      zona.append(
+        ...crearBotonesAmistad(relacion.amistad, (accion, boton) =>
+          actuarSobreAmistad(fila, usuario, boton, ...peticiones[accion]()),
+        ),
+      );
     }
     const seguir = document.createElement('button');
     seguir.type = 'button';
     seguir.className = `btn btn-sm ${relacion.siguiendo ? 'btn-outline-secondary' : 'btn-outline-primary'}`;
     seguir.textContent = relacion.siguiendo ? 'Dejar de seguir' : 'Seguir';
-    seguir.addEventListener('click', () => actuarSobreAmistad(fila, usuario, seguir,
-      relacion.siguiendo
-        ? { ruta: `/seguimientos/${usuario.id}`, opciones: { method: 'DELETE' } }
-        : { ruta: '/seguimientos', opciones: { method: 'POST', body: JSON.stringify({ seguidoId: usuario.id }) } },
-      { siguiendo: !relacion.siguiendo }));
+    seguir.addEventListener('click', () =>
+      actuarSobreAmistad(
+        fila,
+        usuario,
+        seguir,
+        relacion.siguiendo
+          ? { ruta: `/seguimientos/${usuario.id}`, opciones: { method: 'DELETE' } }
+          : {
+              ruta: '/seguimientos',
+              opciones: { method: 'POST', body: JSON.stringify({ seguidoId: usuario.id }) },
+            },
+        { siguiendo: !relacion.siguiendo },
+      ),
+    );
     zona.append(seguir);
     fila.append(zona);
   }
@@ -143,7 +175,8 @@
       const usuarios = await api(`/usuarios?texto=${encodeURIComponent(texto)}`);
       const cuantas = `${usuarios.length}${usuarios.length === MAXIMO_PERSONAS ? '+' : ''}`;
       document.getElementById('pestana-personas').textContent = `Personas (${cuantas})`;
-      document.getElementById('recuento-personas').textContent = `${cuantas} ${usuarios.length === 1 ? 'persona' : 'personas'}`;
+      document.getElementById('recuento-personas').textContent =
+        `${cuantas} ${usuarios.length === 1 ? 'persona' : 'personas'}`;
       document.getElementById('sin-personas').classList.toggle('d-none', usuarios.length !== 0);
       const filas = usuarios.map(crearResultado);
       lista.replaceChildren(...filas);

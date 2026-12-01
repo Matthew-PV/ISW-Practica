@@ -98,21 +98,24 @@ async function crear({
       });
     }
 
-    return conMomentos(await tx.experiencia.findUnique({
-      where: { id: creada.id },
-      include: INCLUIR_PLAN,
-    }));
+    return conMomentos(
+      await tx.experiencia.findUnique({
+        where: { id: creada.id },
+        include: INCLUIR_PLAN,
+      }),
+    );
   });
 }
-
 
 // Busca una experiencia por su id, con su ciudad y los datos públicos de su autor
 // (nunca su email ni el hash de su contraseña, que llegarían a la respuesta de la API).
 async function buscarPorId(id) {
-  return conMomentos(await prisma.experiencia.findUnique({
-    where: { id },
-    include: INCLUIR_DETALLE,
-  }));
+  return conMomentos(
+    await prisma.experiencia.findUnique({
+      where: { id },
+      include: INCLUIR_DETALLE,
+    }),
+  );
 }
 
 // Actualiza una experiencia existente. Si llegan `momentos` o `lugares`, sustituyen a los anteriores.
@@ -145,10 +148,22 @@ async function actualizar(id, datos) {
       }
     }
 
-    return conMomentos(await tx.experiencia.findUnique({
-      where: { id },
-      include: INCLUIR_PLAN,
-    }));
+    return conMomentos(
+      await tx.experiencia.findUnique({
+        where: { id },
+        include: INCLUIR_PLAN,
+      }),
+    );
+  });
+}
+
+// CS-77: borra la experiencia con todo lo que cuelga de ella. Sus lugares y momentos se borran en
+// cascada (schema.prisma); las valoraciones son `Restrict`, así que se borran antes, en la misma
+// transacción. Lanza P2025 si la experiencia ya no existe.
+async function borrar(id) {
+  return prisma.$transaction(async (tx) => {
+    await tx.valoracion.deleteMany({ where: { experienciaId: id } });
+    return tx.experiencia.delete({ where: { id }, select: { id: true } });
   });
 }
 
@@ -182,16 +197,25 @@ const autorAmigoDe = (usuarioId) => ({ OR: esAmigoDe(usuarioId) });
 //   `momentos`; con 'todos' hacen falta todos. `texto` se busca en el título y la descripción; `minimo` es la media
 //   mínima de valoraciones; `tarifaMax` y `duracionMax` incluyen el límite y dejan fuera los planes
 //   sin ese dato.
-async function buscar(usuarioId, { texto, ciudadId, categoria, momentos, modoMomento, soloAmigos, minimo, tarifaMax, duracionMax }, despuesDe, cantidad) {
-  const condiciones = [{
-    OR: [
-      { visibilidad: 'PUBLICA' },
-      { autorId: usuarioId },
-      { visibilidad: 'AMIGOS', autor: autorAmigoDe(usuarioId) },
-    ],
-  }];
+async function buscar(
+  usuarioId,
+  { texto, ciudadId, categoria, momentos, modoMomento, soloAmigos, minimo, tarifaMax, duracionMax },
+  despuesDe,
+  cantidad,
+) {
+  const condiciones = [
+    {
+      OR: [
+        { visibilidad: 'PUBLICA' },
+        { autorId: usuarioId },
+        { visibilidad: 'AMIGOS', autor: autorAmigoDe(usuarioId) },
+      ],
+    },
+  ];
   if (texto !== null) {
-    condiciones.push({ OR: [{ titulo: { contains: texto } }, { descripcion: { contains: texto } }] });
+    condiciones.push({
+      OR: [{ titulo: { contains: texto } }, { descripcion: { contains: texto } }],
+    });
   }
   if (ciudadId !== null) condiciones.push({ ciudadId });
   if (categoria !== null) condiciones.push({ tipo: categoria });
@@ -222,4 +246,4 @@ async function buscar(usuarioId, { texto, ciudadId, categoria, momentos, modoMom
   return filas.map(conMomentos);
 }
 
-module.exports = { crear, buscarPorId, actualizar, listarDeAutor, buscar };
+module.exports = { crear, buscarPorId, actualizar, borrar, listarDeAutor, buscar };

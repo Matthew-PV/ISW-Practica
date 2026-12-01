@@ -1,134 +1,98 @@
-const { passwordDemo } = require('./credenciales.cjs');
 const { test, expect } = require('@playwright/test');
+const { iniciarSesion } = require('./sesion.cjs');
 
 test('Un usuario puede editar un plan propio', async ({ page }) => {
+  test.setTimeout(60000);
 
-    test.setTimeout(60000);
+  const baseURL = 'http://localhost:3010';
+  const tituloOriginal = 'Plan E2E ' + Date.now();
+  const tituloNuevo = tituloOriginal + ' editado';
 
-    const baseURL = 'http://localhost:3010';
-    const tituloOriginal = 'Plan E2E ' + Date.now();
-    const tituloNuevo = tituloOriginal + ' editado';
+  // 1. Iniciar sesión
+  await iniciarSesion(page);
 
-    // 1. Iniciar sesión
-    await page.goto(
-        baseURL + '/paginas/acceso/iniciar-sesion.html'
-    );
+  // 2. Obtener la ciudad de Madrid
+  const respuestaCiudades = await page.request.get(baseURL + '/api/ciudades');
 
-    await page.getByLabel('Email').fill('demo_ana@planb.local');
+  expect(respuestaCiudades.ok()).toBe(true);
 
-    await page.getByLabel('Contraseña', { exact: true })
-        .fill(passwordDemo);
+  const ciudades = await respuestaCiudades.json();
 
-    await page.getByRole('button', {
-        name: 'Entrar',
-        exact: true
-    }).click();
+  const madrid = ciudades.find((ciudad) => ciudad.nombre === 'Madrid');
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_ana');
+  expect(madrid).toBeDefined();
 
-    // 2. Obtener la ciudad de Madrid
-    const respuestaCiudades = await page.request.get(
-        baseURL + '/api/ciudades'
-    );
+  // 3. Preparar un plan propio para editar
+  const respuestaCreacion = await page.request.post(baseURL + '/api/experiencias', {
+    data: {
+      titulo: tituloOriginal,
+      descripcion: 'Descripción original del plan.',
+      ciudadId: madrid.id,
+      tipo: 'Gastronomía',
+      duracionMinutos: 120,
+      tarifa: 25,
+      visibilidad: 'PUBLICA',
+    },
+  });
 
-    expect(respuestaCiudades.ok()).toBe(true);
+  expect(respuestaCreacion.status()).toBe(201);
 
-    const ciudades = await respuestaCiudades.json();
+  const plan = await respuestaCreacion.json();
 
-    const madrid = ciudades.find(
-        ciudad => ciudad.nombre === 'Madrid'
-    );
+  // 4. Abrir el detalle del plan en el navegador
+  await page.goto(baseURL + '/paginas/experiencias/experiencia.html?id=' + plan.id);
 
-    expect(madrid).toBeDefined();
+  await expect(page.locator('#detalle-titulo')).toHaveText(tituloOriginal);
 
-    // 3. Preparar un plan propio para editar
-    const respuestaCreacion = await page.request.post(
-        baseURL + '/api/experiencias',
-        {
-            data: {
-                titulo: tituloOriginal,
-                descripcion: 'Descripción original del plan.',
-                ciudadId: madrid.id,
-                tipo: 'Gastronomía',
-                duracionMinutos: 120,
-                tarifa: 25,
-                visibilidad: 'PUBLICA'
-            }
-        }
-    );
+  // 5. Pulsar Editar
+  await page.locator('#boton-editar').click();
 
-    expect(respuestaCreacion.status()).toBe(201);
+  await expect(page.locator('#dialogo-experiencia')).toBeVisible();
 
-    const plan = await respuestaCreacion.json();
+  // 6. Comprobar que recupera los datos originales
+  await expect(page.locator('#titulo')).toHaveValue(tituloOriginal);
 
-    // 4. Abrir el detalle del plan en el navegador
-    await page.goto(
-        baseURL +
-        '/paginas/experiencias/experiencia.html?id=' +
-        plan.id
-    );
+  await expect(page.locator('#duracion-minutos')).toHaveValue('120');
 
-    await expect(page.locator('#detalle-titulo'))
-        .toHaveText(tituloOriginal);
+  // 7. Modificar los datos
+  await page.locator('#titulo').fill(tituloNuevo);
 
-    // 5. Pulsar Editar
-    await page.locator('#boton-editar').click();
+  await page.locator('#descripcion').fill('Descripción modificada automáticamente.');
 
-    await expect(page.locator('#dialogo-experiencia'))
-        .toBeVisible();
+  await page.locator('#duracion-minutos').fill('180');
 
-    // 6. Comprobar que recupera los datos originales
-    await expect(page.locator('#titulo'))
-        .toHaveValue(tituloOriginal);
+  await page.locator('#tarifa').fill('40');
 
-    await expect(page.locator('#duracion-minutos'))
-        .toHaveValue('120');
+  // 8. Guardar los cambios
+  await page
+    .getByRole('button', {
+      name: 'Guardar cambios',
+      exact: true,
+    })
+    .click();
 
-    // 7. Modificar los datos
-    await page.locator('#titulo').fill(tituloNuevo);
+  // 9. Comprobar que vuelve al detalle actualizado
+  await expect(page).toHaveURL(/\/paginas\/experiencias\/experiencia\.html/);
 
-    await page.locator('#descripcion')
-        .fill('Descripción modificada automáticamente.');
+  await expect(page.locator('#detalle-titulo')).toHaveText(tituloNuevo);
 
-    await page.locator('#duracion-minutos').fill('180');
+  await expect(page.locator('#detalle-descripcion')).toHaveText(
+    'Descripción modificada automáticamente.',
+  );
 
-    await page.locator('#tarifa').fill('40');
+  // 10. Recargar la página
+  await page.reload();
 
-    // 8. Guardar los cambios
-    await page.getByRole('button', {
-        name: 'Guardar cambios',
-        exact: true
-    }).click();
+  await expect(page.locator('#detalle-titulo')).toHaveText(tituloNuevo);
 
-    // 9. Comprobar que vuelve al detalle actualizado
-    await expect(page).toHaveURL(
-        /\/paginas\/experiencias\/experiencia\.html/
-    );
+  // 11. Verificar los datos persistidos
+  const respuestaFinal = await page.request.get(baseURL + '/api/experiencias/' + plan.id);
 
-    await expect(page.locator('#detalle-titulo'))
-        .toHaveText(tituloNuevo);
+  expect(respuestaFinal.ok()).toBe(true);
 
-    await expect(page.locator('#detalle-descripcion'))
-        .toHaveText('Descripción modificada automáticamente.');
+  const actualizado = await respuestaFinal.json();
 
-    // 10. Recargar la página
-    await page.reload();
-
-    await expect(page.locator('#detalle-titulo'))
-        .toHaveText(tituloNuevo);
-
-    // 11. Verificar los datos persistidos
-    const respuestaFinal = await page.request.get(
-        baseURL + '/api/experiencias/' + plan.id
-    );
-
-    expect(respuestaFinal.ok()).toBe(true);
-
-    const actualizado = await respuestaFinal.json();
-
-    expect(actualizado.titulo).toBe(tituloNuevo);
-    expect(actualizado.duracionMinutos).toBe(180);
-    expect(Number(actualizado.tarifa)).toBe(40);
-
+  expect(actualizado.titulo).toBe(tituloNuevo);
+  expect(actualizado.duracionMinutos).toBe(180);
+  expect(Number(actualizado.tarifa)).toBe(40);
 });

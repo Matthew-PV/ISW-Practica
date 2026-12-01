@@ -16,7 +16,9 @@ let usuario;
 
 beforeAll(async () => {
   usuario = {
-    id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com',
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
     passwordHash: await bcrypt.hash('secreta123', 4),
   };
 });
@@ -30,7 +32,9 @@ beforeEach(() => {
 // Devuelve un agente (guarda la cookie de sesión entre peticiones) ya logueado como `usuario`
 async function agenteConSesion() {
   const agente = request.agent(app);
-  const login = await agente.post('/api/auth/login').send({ email: usuario.email, password: 'secreta123' });
+  const login = await agente
+    .post('/api/auth/login')
+    .send({ email: usuario.email, password: 'secreta123' });
   expect(login.status).toBe(200);
   return agente;
 }
@@ -51,7 +55,12 @@ describe('GET /api/experiencias?autor= (las del usuario de la sesión, CS-44)', 
   });
 
   test('el autor recibe todas las suyas, de la más reciente a la más antigua, y el cursor de la siguiente página', async () => {
-    usuarioRepository.obtenerPerfilPublico.mockResolvedValue({ id: 1, nombreUsuario: 'ana', foto: null, ciudad: null });
+    usuarioRepository.obtenerPerfilPublico.mockResolvedValue({
+      id: 1,
+      nombreUsuario: 'ana',
+      foto: null,
+      ciudad: null,
+    });
     const mias = [
       { id: 7, titulo: 'Segunda', ciudadId: 1, ciudad: CIUDAD, autorId: 1 },
       { id: 3, titulo: 'Primera', ciudadId: 1, ciudad: CIUDAD, autorId: 1 },
@@ -63,7 +72,12 @@ describe('GET /api/experiencias?autor= (las del usuario de la sesión, CS-44)', 
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ experiencias: mias, siguiente: null });
-    expect(experienciaRepository.listarDeAutor).toHaveBeenCalledWith(1, ['PRIVADA', 'AMIGOS', 'PUBLICA'], null, 11);
+    expect(experienciaRepository.listarDeAutor).toHaveBeenCalledWith(
+      1,
+      ['PRIVADA', 'AMIGOS', 'PUBLICA'],
+      null,
+      11,
+    );
   });
 });
 

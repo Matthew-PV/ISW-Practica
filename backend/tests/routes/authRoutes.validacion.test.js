@@ -14,7 +14,9 @@ beforeEach(() => {
 
 // Envía un registro con los datos de VALIDO, cambiando solo los campos de `cambios`
 function registrar(cambios) {
-  return request(app).post('/api/auth/registro').send({ ...VALIDO, ...cambios });
+  return request(app)
+    .post('/api/auth/registro')
+    .send({ ...VALIDO, ...cambios });
 }
 
 describe('registro: se rechaza con 400 y no se crea nada', () => {
@@ -48,13 +50,16 @@ describe('registro: contraseña segura (CS-64)', () => {
     ['sin mayúscula', 'secreta123', 'al menos una mayúscula'],
     ['sin número', 'Secretaaaa', 'al menos un número'],
     ['con el nombre de usuario', 'Ana2026xyz', 'sin el nombre de usuario'],
-  ])('una contraseña %s responde 400 indicando el requisito y no crea nada', async (_, password, requisito) => {
-    const res = await registrar({ password });
+  ])(
+    'una contraseña %s responde 400 indicando el requisito y no crea nada',
+    async (_, password, requisito) => {
+      const res = await registrar({ password });
 
-    expect(res.status).toBe(400);
-    expect(res.body.error).toBe(`La contraseña no cumple estos requisitos: ${requisito}.`);
-    expect(usuarioRepository.crear).not.toHaveBeenCalled();
-  });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe(`La contraseña no cumple estos requisitos: ${requisito}.`);
+      expect(usuarioRepository.crear).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('registro: datos que sí se aceptan', () => {

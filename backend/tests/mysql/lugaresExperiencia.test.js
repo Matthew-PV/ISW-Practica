@@ -35,7 +35,8 @@ jest.setTimeout(30000);
 
 beforeAll(async () => {
   ciudad = await prisma.ciudad.findFirst();
-  if (!ciudad) throw new Error('No hay ciudades: ejecuta antes `npm run db:seed` en la base local.');
+  if (!ciudad)
+    throw new Error('No hay ciudades: ejecuta antes `npm run db:seed` en la base local.');
   autor = await prisma.usuario.create({
     data: {
       nombreUsuario: `lugares_${sufijo}`,
@@ -69,9 +70,7 @@ afterAll(async () => {
 test('guarda y consulta los lugares en el orden enviado', async () => {
   const consultada = await experienciaRepository.buscarPorId(experiencia.id);
 
-  expect(consultada.lugares.map((lugar) => lugar.proveedorId)).toEqual([
-    'demo-plaza-mayor',
-  ]);
+  expect(consultada.lugares.map((lugar) => lugar.proveedorId)).toEqual(['demo-plaza-mayor']);
   expect(consultada.lugares[0]).toMatchObject({ nombre: 'Plaza Mayor', nota: 'Primera parada' });
 
   await experienciaRepository.actualizar(experiencia.id, { lugares: [GRAN_VIA, PLAZA_MAYOR] });
@@ -99,10 +98,12 @@ test('omitir lugares conserva la lista y enviar [] la vacía', async () => {
 });
 
 test('un error al crear lugares revierte tanto el plan como la lista anterior', async () => {
-  await expect(experienciaRepository.actualizar(experiencia.id, {
-    titulo: 'Este título debe revertirse',
-    lugares: [PLAZA_MAYOR, PLAZA_MAYOR],
-  })).rejects.toMatchObject({ code: 'P2002' });
+  await expect(
+    experienciaRepository.actualizar(experiencia.id, {
+      titulo: 'Este título debe revertirse',
+      lugares: [PLAZA_MAYOR, PLAZA_MAYOR],
+    }),
+  ).rejects.toMatchObject({ code: 'P2002' });
 
   const trasError = await experienciaRepository.buscarPorId(experiencia.id);
   expect(trasError.titulo).toBe(`Prueba lugares ${sufijo}`);

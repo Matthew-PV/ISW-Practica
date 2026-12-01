@@ -2,791 +2,856 @@
 
 /* Sin sombras: la profundidad se consigue con borde y color de fondo */
 @layer sombras {
-  .shadow, .shadow-sm, .shadow-lg {
+  .shadow,
+  .shadow-sm,
+  .shadow-lg {
     box-shadow: none !important;
   }
 }
 
 @layer componentes {
+  /* ---------- Anillo de foco: 2 px, separado 2 px, nunca se quita ---------- */
 
-/* ---------- Anillo de foco: 2 px, separado 2 px, nunca se quita ---------- */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible,
+  .btn:focus-visible,
+  .btn-link:focus-visible,
+  .form-check-input:focus-visible,
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--color-foco);
+    outline: 2px solid var(--color-foco);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
 
-a:focus-visible,
-button:focus-visible,
-summary:focus-visible,
-[tabindex]:focus-visible,
-.btn:focus-visible,
-.btn-link:focus-visible,
-.form-check-input:focus-visible,
-.form-control:focus,
-.form-select:focus {
-  border-color: var(--color-foco);
-  outline: 2px solid var(--color-foco);
-  outline-offset: 2px;
-  box-shadow: none;
-}
+  /* ---------- Enlaces ---------- */
 
-/* ---------- Enlaces ---------- */
+  a {
+    transition: color var(--duracion-corta);
+  }
 
-a {
-  transition: color var(--duracion-corta);
-}
+  /* ---------- Botones ---------- */
 
-/* ---------- Botones ---------- */
+  .btn {
+    --bs-btn-padding-x: var(--espacio-16);
+    --bs-btn-padding-y: var(--espacio-8);
+    --bs-btn-font-size: 16px;
+    --bs-btn-border-radius: var(--radio-boton);
+    --bs-btn-focus-box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    line-height: 1.5;
+    transition:
+      transform var(--duracion-corta),
+      color var(--duracion-corta),
+      background-color var(--duracion-corta),
+      border-color var(--duracion-corta),
+      box-shadow var(--duracion-corta);
+  }
 
-.btn {
-  --bs-btn-padding-x: var(--espacio-16);
-  --bs-btn-padding-y: var(--espacio-8);
-  --bs-btn-font-size: 16px;
-  --bs-btn-border-radius: var(--radio-boton);
-  --bs-btn-focus-box-shadow: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  line-height: 1.5;
-  transition: color var(--duracion-corta), background-color var(--duracion-corta),
-    border-color var(--duracion-corta), box-shadow var(--duracion-corta);
-}
+  /* Principal: como máximo uno por pantalla y estado */
+  .btn-primary {
+    --bs-btn-color: var(--color-texto);
+    --bs-btn-bg: var(--color-primario);
+    --bs-btn-border-color: var(--color-primario);
+    --bs-btn-hover-color: var(--color-texto);
+    --bs-btn-hover-bg: var(--color-primario-hover);
+    --bs-btn-hover-border-color: var(--color-primario-hover);
+    --bs-btn-active-color: var(--color-fondo);
+    --bs-btn-active-bg: var(--color-texto);
+    --bs-btn-active-border-color: var(--color-texto);
+    font-weight: 700;
+  }
 
-/* Principal: como máximo uno por pantalla y estado */
-.btn-primary {
-  --bs-btn-color: var(--color-texto);
-  --bs-btn-bg: var(--color-primario);
-  --bs-btn-border-color: var(--color-primario);
-  --bs-btn-hover-color: var(--color-texto);
-  --bs-btn-hover-bg: var(--color-primario-hover);
-  --bs-btn-hover-border-color: var(--color-primario-hover);
-  --bs-btn-active-color: var(--color-fondo);
-  --bs-btn-active-bg: var(--color-texto);
-  --bs-btn-active-border-color: var(--color-texto);
-  font-weight: 700;
-}
+  /* Secundario (btn-outline-secondary se trata igual: solo hay una jerarquía) */
+  .btn-outline-primary,
+  .btn-outline-secondary {
+    --bs-btn-color: var(--color-texto);
+    --bs-btn-bg: var(--color-fondo);
+    --bs-btn-border-color: var(--color-texto);
+    --bs-btn-hover-color: var(--color-texto);
+    --bs-btn-hover-bg: var(--color-crema);
+    --bs-btn-hover-border-color: var(--color-texto);
+    --bs-btn-active-color: var(--color-texto);
+    --bs-btn-active-bg: var(--color-melocoton);
+    --bs-btn-active-border-color: var(--color-texto);
+  }
 
-/* Secundario (btn-outline-secondary se trata igual: solo hay una jerarquía) */
-.btn-outline-primary,
-.btn-outline-secondary {
-  --bs-btn-color: var(--color-texto);
-  --bs-btn-bg: var(--color-fondo);
-  --bs-btn-border-color: var(--color-texto);
-  --bs-btn-hover-color: var(--color-texto);
-  --bs-btn-hover-bg: var(--color-crema);
-  --bs-btn-hover-border-color: var(--color-texto);
-  --bs-btn-active-color: var(--color-texto);
-  --bs-btn-active-bg: var(--color-melocoton);
-  --bs-btn-active-border-color: var(--color-texto);
-}
-
-/* Peligro y «Aceptar»: con el ratón el borde pasa a 2 px (con un anillo interior, para que no salte el tamaño);
+  /* Peligro y «Aceptar»: con el ratón el borde pasa a 2 px (con un anillo interior, para que no salte el tamaño);
    pulsado, se rellenan */
-.btn-outline-danger {
-  --bs-btn-color: var(--color-peligro);
-  --bs-btn-bg: var(--color-fondo);
-  --bs-btn-border-color: var(--color-peligro);
-  --bs-btn-hover-color: var(--color-peligro);
-  --bs-btn-hover-bg: var(--color-fondo);
-  --bs-btn-hover-border-color: var(--color-peligro);
-  --bs-btn-active-color: var(--color-fondo);
-  --bs-btn-active-bg: var(--color-peligro);
-  --bs-btn-active-border-color: var(--color-peligro);
-}
-
-.btn-outline-success {
-  --bs-btn-color: var(--color-exito);
-  --bs-btn-bg: var(--color-fondo);
-  --bs-btn-border-color: var(--color-exito);
-  --bs-btn-hover-color: var(--color-exito);
-  --bs-btn-hover-bg: var(--color-fondo);
-  --bs-btn-hover-border-color: var(--color-exito);
-  --bs-btn-active-color: var(--color-fondo);
-  --bs-btn-active-bg: var(--color-exito);
-  --bs-btn-active-border-color: var(--color-exito);
-}
-
-/* Destructivo principal (diálogos) y estado activo, rellenos */
-.btn-danger,
-.btn-success {
-  --bs-btn-color: var(--color-fondo);
-  --bs-btn-hover-color: var(--color-fondo);
-  --bs-btn-active-color: var(--color-fondo);
-}
-.btn-danger {
-  --bs-btn-bg: var(--color-peligro);
-  --bs-btn-border-color: var(--color-peligro);
-  --bs-btn-hover-bg: var(--color-error-texto);
-  --bs-btn-hover-border-color: var(--color-error-texto);
-  --bs-btn-active-bg: var(--color-error-texto);
-  --bs-btn-active-border-color: var(--color-error-texto);
-  --bs-btn-disabled-bg: var(--color-peligro);
-  --bs-btn-disabled-border-color: var(--color-peligro);
-}
-.btn-success {
-  --bs-btn-bg: var(--color-exito);
-  --bs-btn-border-color: var(--color-exito);
-  --bs-btn-hover-bg: var(--color-exito-texto);
-  --bs-btn-hover-border-color: var(--color-exito-texto);
-  --bs-btn-active-bg: var(--color-exito-texto);
-  --bs-btn-active-border-color: var(--color-exito-texto);
-}
-
-.btn-outline-danger:hover { box-shadow: inset 0 0 0 1px var(--color-peligro); }
-.btn-outline-success:hover { box-shadow: inset 0 0 0 1px var(--color-exito); }
-.btn-outline-danger:active,
-.btn-outline-success:active { box-shadow: none; }
-
-/* Botón de texto: se ve como enlace, pero mide 44 px de alto */
-.btn-link {
-  --bs-btn-color: var(--color-acento);
-  --bs-btn-hover-color: var(--color-acento-hover);
-  --bs-btn-active-color: var(--color-acento-hover);
-  text-decoration: underline;
-}
-
-/* btn-sm no reduce la zona pulsable */
-.btn-sm {
-  --bs-btn-padding-y: var(--espacio-8);
-  --bs-btn-padding-x: var(--espacio-16);
-  --bs-btn-font-size: 16px;
-}
-
-/* Desactivado: fondo superficie, texto suave, borde suave, cursor normal */
-.btn:disabled,
-.btn.disabled,
-fieldset:disabled .btn {
-  background-color: var(--color-superficie);
-  border-color: var(--color-borde-suave);
-  color: var(--color-texto-suave);
-  box-shadow: none;
-  opacity: 1;
-  cursor: default;
-}
-
-/* Espera: el aspecto del desactivado, pero con cursor de espera y sin cambiar de tamaño */
-.btn[aria-busy="true"],
-.btn[aria-busy="true"]:hover,
-.btn[aria-busy="true"]:active {
-  background-color: var(--color-superficie);
-  border-color: var(--color-borde-suave);
-  color: var(--color-texto-suave);
-  box-shadow: none;
-  opacity: 1;
-  cursor: progress;
-  pointer-events: auto;
-}
-
-/* ---------- Campos de formulario ---------- */
-
-.form-label {
-  margin-bottom: var(--espacio-4);
-}
-
-.form-control,
-.form-select {
-  min-height: 44px;
-  padding: var(--espacio-8) var(--espacio-12);
-  background-color: var(--color-fondo);
-  color: var(--color-texto);
-  border: 1px solid var(--color-borde-campo);
-  border-radius: var(--radio-boton);
-  transition: border-color var(--duracion-corta);
-}
-
-/* El texto no llega a la flecha del desplegable */
-.form-select {
-  padding-right: 2.25rem;
-}
-
-.form-control:hover:not(:disabled),
-.form-select:hover:not(:disabled) {
-  border-color: var(--color-texto);
-}
-
-.form-control::placeholder {
-  color: var(--color-texto-suave);
-  opacity: 1;
-}
-
-.form-control:disabled,
-.form-select:disabled {
-  background-color: var(--color-superficie);
-  color: var(--color-texto-suave);
-}
-
-/* Error: borde de peligro (el mensaje, con texto, va debajo) */
-.form-control.is-invalid,
-.form-select.is-invalid,
-[aria-invalid="true"] {
-  border-color: var(--color-peligro);
-}
-
-.form-control.is-invalid {
-  background-image: none;
-  padding-right: var(--espacio-12);
-}
-
-.invalid-feedback {
-  color: var(--color-peligro);
-}
-
-/* Casillas: 44 px de zona pulsable */
-.form-check {
-  display: flex;
-  align-items: center;
-  gap: var(--espacio-8);
-  min-height: 44px;
-  padding-left: 0;
-}
-
-.form-check-input {
-  float: none;
-  margin: 0;
-  border-color: var(--color-borde-campo);
-}
-
-.form-check-input:checked {
-  background-color: var(--color-texto);
-  border-color: var(--color-texto);
-}
-
-/* ---------- Tarjetas ---------- */
-
-.card {
-  --bs-card-bg: var(--color-fondo);
-  --bs-card-border-color: var(--color-borde-suave);
-  --bs-card-border-radius: var(--radio-tarjeta);
-  --bs-card-inner-border-radius: calc(var(--radio-tarjeta) - 1px);
-  --bs-card-spacer-x: var(--espacio-16);
-  --bs-card-spacer-y: var(--espacio-16);
-  --bs-card-title-color: var(--color-texto);
-}
-
-.card-title {
-  font-weight: 700;
-}
-
-/* ---------- Mensaje de error junto a un campo (validación al salir del campo) ---------- */
-
-.mensaje-campo {
-  margin: var(--espacio-4) 0 0;
-  font-size: 0.875rem;
-  color: var(--color-peligro);
-}
-
-/* ---------- Avisos: siempre con texto; los de error llevan role="alert" ---------- */
-
-.alert {
-  --bs-alert-padding-x: var(--espacio-16);
-  --bs-alert-padding-y: var(--espacio-12);
-  --bs-alert-border-radius: var(--radio-boton);
-}
-
-.alert-danger {
-  --bs-alert-bg: var(--color-error-fondo);
-  --bs-alert-color: var(--color-error-texto);
-  --bs-alert-border-color: var(--color-error-fondo);
-  --bs-alert-link-color: var(--color-error-texto);
-}
-
-.alert-success {
-  --bs-alert-bg: var(--color-exito-fondo);
-  --bs-alert-color: var(--color-exito-texto);
-  --bs-alert-border-color: var(--color-exito-fondo);
-  --bs-alert-link-color: var(--color-exito-texto);
-}
-
-.alert-warning {
-  --bs-alert-bg: var(--color-aviso-fondo);
-  --bs-alert-color: var(--color-aviso-texto);
-  --bs-alert-border-color: var(--color-aviso-fondo);
-  --bs-alert-link-color: var(--color-aviso-texto);
-}
-
-.alert-info {
-  --bs-alert-bg: var(--color-info-fondo);
-  --bs-alert-color: var(--color-info-texto);
-  --bs-alert-border-color: var(--color-info-fondo);
-  --bs-alert-link-color: var(--color-info-texto);
-}
-
-/* ---------- Listas: filas separadas por borde suave ---------- */
-
-.list-group {
-  --bs-list-group-bg: var(--color-fondo);
-  --bs-list-group-color: var(--color-texto);
-  --bs-list-group-border-color: var(--color-borde-suave);
-  --bs-list-group-border-radius: var(--radio-tarjeta);
-  --bs-list-group-item-padding-x: var(--espacio-16);
-  --bs-list-group-item-padding-y: var(--espacio-12);
-  --bs-list-group-action-color: var(--color-texto);
-  --bs-list-group-action-hover-color: var(--color-texto);
-  --bs-list-group-action-hover-bg: var(--color-superficie);
-  --bs-list-group-action-active-color: var(--color-texto);
-  --bs-list-group-action-active-bg: var(--color-melocoton);
-}
-
-/* ---------- Etiquetas de visibilidad: píldora de 24 px, no pulsable, siempre con texto ---------- */
-
-.etiqueta-publica,
-.etiqueta-amigos,
-.etiqueta-privada {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 var(--espacio-12);
-  font-size: 14px;
-  border-radius: var(--radio-pildora);
-}
-
-.etiqueta-publica {
-  color: var(--color-texto-suave);
-  background: var(--color-fondo);
-  border: 1px solid var(--color-borde-campo);
-}
-
-.etiqueta-amigos {
-  color: var(--color-acento-hover);
-  background: var(--color-crema);
-}
-
-.etiqueta-privada {
-  color: var(--color-texto-suave);
-  background: var(--color-superficie);
-}
-
-/* ---------- Pestañas ---------- */
-
-[role="tablist"] {
-  display: flex;
-  gap: var(--espacio-4);
-  border-bottom: 1px solid var(--color-borde-suave);
-}
-
-[role="tab"] {
-  min-height: 44px;
-  padding: 0 var(--espacio-24);
-  font: inherit;
-  color: var(--color-texto-suave);
-  background: transparent;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  border-radius: var(--radio-boton) var(--radio-boton) 0 0;
-  transition: color var(--duracion-corta), background-color var(--duracion-corta);
-}
-
-[role="tab"]:hover {
-  background: var(--color-superficie);
-}
-
-[role="tab"]:active {
-  background: var(--color-melocoton);
-}
-
-[role="tab"][aria-selected="true"] {
-  color: var(--color-texto);
-  font-weight: 700;
-  border-bottom-color: var(--color-primario);
-}
-
-/* ---------- Rejilla de experiencias: 4 columnas y alto uniforme ---------- */
-
-.rejilla-experiencias {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  overflow-wrap: anywhere;
-  grid-auto-rows: 1fr;
-  gap: var(--espacio-16);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Bloque de color con el icono de la categoría, arriba de la tarjeta de experiencia */
-.bloque-categoria {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 96px;
-  color: var(--color-texto);
-  background: var(--color-melocoton);
-  border-radius: calc(var(--radio-tarjeta) - 1px) calc(var(--radio-tarjeta) - 1px) 0 0;
-}
-
-.bloque-categoria[data-categoria="gastronomia"] { background: var(--color-melocoton); }
-.bloque-categoria[data-categoria="cultura"] { background: var(--color-cultura); }
-.bloque-categoria[data-categoria="naturaleza"] { background: var(--color-naturaleza); }
-.bloque-categoria[data-categoria="noche"] { background: var(--color-texto); color: var(--color-melocoton); }
-.bloque-categoria[data-categoria="deporte"] { background: var(--color-deporte); }
-.bloque-categoria[data-categoria="rincones"] { background: var(--color-crema); }
-
-/* Tarjeta de experiencia (va sobre .card): descripción cortada a tres líneas */
-.tarjeta-experiencia {
-  overflow: hidden;
-  min-height: 10rem;
-  transition: border-color var(--duracion-corta), background-color var(--duracion-corta);
-}
-
-.tarjeta-experiencia:hover {
-  border-color: var(--color-borde-campo);
-}
-
-.tarjeta-experiencia:active {
-  background: var(--color-superficie);
-}
-
-.enlace-tarjeta:focus-visible { outline: none; }
-.enlace-tarjeta:focus-visible::after { outline: 2px solid currentcolor; outline-offset: -4px; border-radius: var(--radio-tarjeta); }
-
-.descripcion-corta {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Tarjeta «+» para crear una experiencia, del mismo tamaño que las demás */
-.tarjeta-nueva {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  min-height: 10rem;
-  font: inherit;
-  font-weight: 700;
-  color: var(--color-acento);
-  background: transparent;
-  border: 2px dashed var(--color-borde-campo);
-  border-radius: var(--radio-tarjeta);
-  transition: background-color var(--duracion-corta), border-color var(--duracion-corta);
-}
-
-.tarjeta-nueva-signo {
-  font-size: 3rem;
-  line-height: 1;
-}
-
-.tarjeta-nueva:hover {
-  background: var(--color-crema);
-}
-
-/* ---------- Formularios y diálogos ---------- */
-
-/* Los campos de formulario siguen blancos sobre el fondo del lienzo */
-.form-control,
-.form-select {
-  background-color: var(--color-fondo);
-}
-
-/* Panel blanco con borde, para separar un bloque del fondo */
-.tarjeta-panel {
-  padding: var(--espacio-24);
-  background: var(--color-fondo);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-tarjeta);
-}
-
-/* Columna estrecha para los formularios de acceso */
-.contenedor-formulario {
-  max-width: var(--ancho-formulario);
-}
-
-/* Ventana del formulario de experiencia */
-.dialogo-experiencia {
-  width: min(32rem, calc(100% - 2rem));
-  padding: 0;
-  color: var(--color-texto);
-  background: var(--color-fondo);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-tarjeta);
-}
-
-.dialogo-experiencia::backdrop {
-  background: var(--color-velo);
-}
-
-/* ---------- Fundidos y movimiento ---------- */
-
-@keyframes entrar {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* Resultados que aparecen tras buscar */
-.entrando {
-  animation: entrar var(--duracion-fundido) ease-out;
-}
-
-/* Con movimiento reducido, los cambios son instantáneos */
-/* Huecos mientras llegan los datos (shared/pantalla.js, crearHuecoCarga) */
-.hueco-carga {
-  min-height: 4.5rem;
-  border-radius: 0.75rem;
-  background: currentcolor;
-  opacity: 0.08;
-  animation: latido-hueco 1.2s ease-in-out infinite alternate;
-}
-
-.rejilla-planes > .hueco-carga,
-.rejilla-experiencias > .hueco-carga,
-.tira-fila > .hueco-carga { min-height: 15rem; }
-
-.tira-fila > .hueco-carga { flex: 0 0 16rem; }
-
-@keyframes latido-hueco { to { opacity: 0.16; } }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition: none !important;
+  .btn-outline-danger {
+    --bs-btn-color: var(--color-peligro);
+    --bs-btn-bg: var(--color-fondo);
+    --bs-btn-border-color: var(--color-peligro);
+    --bs-btn-hover-color: var(--color-peligro);
+    --bs-btn-hover-bg: var(--color-fondo);
+    --bs-btn-hover-border-color: var(--color-peligro);
+    --bs-btn-active-color: var(--color-fondo);
+    --bs-btn-active-bg: var(--color-peligro);
+    --bs-btn-active-border-color: var(--color-peligro);
+  }
+
+  .btn-outline-success {
+    --bs-btn-color: var(--color-exito);
+    --bs-btn-bg: var(--color-fondo);
+    --bs-btn-border-color: var(--color-exito);
+    --bs-btn-hover-color: var(--color-exito);
+    --bs-btn-hover-bg: var(--color-fondo);
+    --bs-btn-hover-border-color: var(--color-exito);
+    --bs-btn-active-color: var(--color-fondo);
+    --bs-btn-active-bg: var(--color-exito);
+    --bs-btn-active-border-color: var(--color-exito);
+  }
+
+  /* Destructivo principal (diálogos) y estado activo, rellenos */
+  .btn-danger,
+  .btn-success {
+    --bs-btn-color: var(--color-fondo);
+    --bs-btn-hover-color: var(--color-fondo);
+    --bs-btn-active-color: var(--color-fondo);
+  }
+  .btn-danger {
+    --bs-btn-bg: var(--color-peligro);
+    --bs-btn-border-color: var(--color-peligro);
+    --bs-btn-hover-bg: var(--color-error-texto);
+    --bs-btn-hover-border-color: var(--color-error-texto);
+    --bs-btn-active-bg: var(--color-error-texto);
+    --bs-btn-active-border-color: var(--color-error-texto);
+    --bs-btn-disabled-bg: var(--color-peligro);
+    --bs-btn-disabled-border-color: var(--color-peligro);
+  }
+  .btn-success {
+    --bs-btn-bg: var(--color-exito);
+    --bs-btn-border-color: var(--color-exito);
+    --bs-btn-hover-bg: var(--color-exito-texto);
+    --bs-btn-hover-border-color: var(--color-exito-texto);
+    --bs-btn-active-bg: var(--color-exito-texto);
+    --bs-btn-active-border-color: var(--color-exito-texto);
+  }
+
+  .btn-outline-danger:hover {
+    box-shadow: inset 0 0 0 1px var(--color-peligro);
+  }
+  .btn-outline-success:hover {
+    box-shadow: inset 0 0 0 1px var(--color-exito);
+  }
+  .btn-outline-danger:active,
+  .btn-outline-success:active {
+    box-shadow: none;
+  }
+
+  /* Botón de texto: se ve como enlace, pero mide 44 px de alto */
+  .btn-link {
+    --bs-btn-color: var(--color-acento);
+    --bs-btn-hover-color: var(--color-acento-hover);
+    --bs-btn-active-color: var(--color-acento-hover);
+    text-decoration: underline;
+  }
+
+  /* btn-sm no reduce la zona pulsable */
+  .btn-sm {
+    --bs-btn-padding-y: var(--espacio-8);
+    --bs-btn-padding-x: var(--espacio-16);
+    --bs-btn-font-size: 16px;
+  }
+
+  /* Desactivado: fondo superficie, texto suave, borde suave, cursor normal */
+  .btn:disabled,
+  .btn.disabled,
+  fieldset:disabled .btn {
+    background-color: var(--color-superficie);
+    border-color: var(--color-borde-suave);
+    color: var(--color-texto-suave);
+    box-shadow: none;
+    opacity: 1;
+    cursor: default;
+  }
+
+  /* Espera: el aspecto del desactivado, pero con cursor de espera y sin cambiar de tamaño */
+  .btn[aria-busy='true'],
+  .btn[aria-busy='true']:hover,
+  .btn[aria-busy='true']:active {
+    background-color: var(--color-superficie);
+    border-color: var(--color-borde-suave);
+    color: var(--color-texto-suave);
+    box-shadow: none;
+    opacity: 1;
+    cursor: progress;
+    pointer-events: auto;
+  }
+
+  /* ---------- Campos de formulario ---------- */
+
+  .form-label {
+    margin-bottom: var(--espacio-4);
+  }
+
+  .form-control,
+  .form-select {
+    min-height: 44px;
+    padding: var(--espacio-8) var(--espacio-12);
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    border: 1px solid var(--color-borde-campo);
+    border-radius: var(--radio-boton);
+    transition: border-color var(--duracion-corta);
+  }
+
+  /* El texto no llega a la flecha del desplegable */
+  .form-select {
+    padding-right: 2.25rem;
+  }
+
+  .form-control:hover:not(:disabled),
+  .form-select:hover:not(:disabled) {
+    border-color: var(--color-texto);
+  }
+
+  .form-control::placeholder {
+    color: var(--color-texto-suave);
+    opacity: 1;
+  }
+
+  .form-control:disabled,
+  .form-select:disabled {
+    background-color: var(--color-superficie);
+    color: var(--color-texto-suave);
+  }
+
+  /* Error: borde de peligro (el mensaje, con texto, va debajo) */
+  [aria-invalid='true'] {
+    border-color: var(--color-peligro);
+  }
+
+  /* Casillas: 44 px de zona pulsable */
+  .form-check {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-8);
+    min-height: 44px;
+    padding-left: 0;
+  }
+
+  .form-check-input {
+    float: none;
+    margin: 0;
+    border-color: var(--color-borde-campo);
+  }
+
+  .form-check-input:checked {
+    background-color: var(--color-texto);
+    border-color: var(--color-texto);
+  }
+
+  /* ---------- Tarjetas ---------- */
+
+  .card {
+    --bs-card-bg: var(--color-fondo);
+    --bs-card-border-color: var(--color-borde-suave);
+    --bs-card-border-radius: var(--radio-tarjeta);
+    --bs-card-inner-border-radius: calc(var(--radio-tarjeta) - 1px);
+    --bs-card-spacer-x: var(--espacio-16);
+    --bs-card-spacer-y: var(--espacio-16);
+    --bs-card-title-color: var(--color-texto);
+  }
+
+  .card-title {
+    font-weight: 700;
+  }
+
+  /* ---------- Mensaje de error junto a un campo (validación al salir del campo) ---------- */
+
+  .mensaje-campo {
+    margin: var(--espacio-4) 0 0;
+    font-size: 0.875rem;
+    color: var(--color-peligro);
+  }
+
+  /* ---------- Avisos: siempre con texto; los de error llevan role="alert" ---------- */
+
+  .alert {
+    --bs-alert-padding-x: var(--espacio-16);
+    --bs-alert-padding-y: var(--espacio-12);
+    --bs-alert-border-radius: var(--radio-boton);
+  }
+
+  .alert-danger {
+    --bs-alert-bg: var(--color-error-fondo);
+    --bs-alert-color: var(--color-error-texto);
+    --bs-alert-border-color: var(--color-error-fondo);
+    --bs-alert-link-color: var(--color-error-texto);
+  }
+
+  .alert-success {
+    --bs-alert-bg: var(--color-exito-fondo);
+    --bs-alert-color: var(--color-exito-texto);
+    --bs-alert-border-color: var(--color-exito-fondo);
+    --bs-alert-link-color: var(--color-exito-texto);
+  }
+
+  .alert-warning {
+    --bs-alert-bg: var(--color-aviso-fondo);
+    --bs-alert-color: var(--color-aviso-texto);
+    --bs-alert-border-color: var(--color-aviso-fondo);
+    --bs-alert-link-color: var(--color-aviso-texto);
+  }
+
+  .alert-info {
+    --bs-alert-bg: var(--color-info-fondo);
+    --bs-alert-color: var(--color-info-texto);
+    --bs-alert-border-color: var(--color-info-fondo);
+    --bs-alert-link-color: var(--color-info-texto);
+  }
+
+  /* ---------- Listas: filas separadas por borde suave ---------- */
+
+  .list-group {
+    --bs-list-group-bg: var(--color-fondo);
+    --bs-list-group-color: var(--color-texto);
+    --bs-list-group-border-color: var(--color-borde-suave);
+    --bs-list-group-border-radius: var(--radio-tarjeta);
+    --bs-list-group-item-padding-x: var(--espacio-16);
+    --bs-list-group-item-padding-y: var(--espacio-12);
+    --bs-list-group-action-color: var(--color-texto);
+    --bs-list-group-action-hover-color: var(--color-texto);
+    --bs-list-group-action-hover-bg: var(--color-superficie);
+    --bs-list-group-action-active-color: var(--color-texto);
+    --bs-list-group-action-active-bg: var(--color-melocoton);
+  }
+
+  /* ---------- Etiquetas de visibilidad: píldora de 24 px, no pulsable, siempre con texto ---------- */
+
+  .etiqueta-publica,
+  .etiqueta-amigos,
+  .etiqueta-privada {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 var(--espacio-12);
+    font-size: 14px;
+    border-radius: var(--radio-pildora);
+  }
+
+  .etiqueta-publica {
+    color: var(--color-texto-suave);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-campo);
+  }
+
+  .etiqueta-amigos {
+    color: var(--color-acento-hover);
+    background: var(--color-crema);
+  }
+
+  .etiqueta-privada {
+    color: var(--color-texto-suave);
+    background: var(--color-superficie);
+  }
+
+  /* ---------- Pestañas ---------- */
+
+  [role='tablist'] {
+    display: flex;
+    gap: var(--espacio-4);
+    border-bottom: 1px solid var(--color-borde-suave);
+  }
+
+  [role='tab'] {
+    min-height: 44px;
+    padding: 0 var(--espacio-24);
+    font: inherit;
+    color: var(--color-texto-suave);
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: var(--radio-boton) var(--radio-boton) 0 0;
+    transition:
+      color var(--duracion-corta),
+      background-color var(--duracion-corta);
+  }
+
+  [role='tab']:hover {
+    background: var(--color-superficie);
+  }
+
+  [role='tab']:active {
+    background: var(--color-melocoton);
+  }
+
+  [role='tab'][aria-selected='true'] {
+    color: var(--color-texto);
+    font-weight: 700;
+    border-bottom-color: var(--color-primario);
+  }
+
+  /* ---------- Rejilla de experiencias: 4 columnas y alto uniforme ---------- */
+
+  .rejilla-experiencias {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow-wrap: anywhere;
+    grid-auto-rows: 1fr;
+    gap: var(--espacio-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Bloque de color con el icono de la categoría, arriba de la tarjeta de experiencia */
+  .bloque-categoria {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 96px;
+    color: var(--color-texto);
+    background: var(--color-melocoton);
+    border-radius: calc(var(--radio-tarjeta) - 1px) calc(var(--radio-tarjeta) - 1px) 0 0;
+  }
+
+  .bloque-categoria[data-categoria='gastronomia'] {
+    background: var(--color-melocoton);
+  }
+  .bloque-categoria[data-categoria='cultura'] {
+    background: var(--color-cultura);
+  }
+  .bloque-categoria[data-categoria='naturaleza'] {
+    background: var(--color-naturaleza);
+  }
+  .bloque-categoria[data-categoria='noche'] {
+    background: var(--color-texto);
+    color: var(--color-melocoton);
+  }
+  .bloque-categoria[data-categoria='deporte'] {
+    background: var(--color-deporte);
+  }
+  .bloque-categoria[data-categoria='rincones'] {
+    background: var(--color-crema);
+  }
+
+  /* Tarjeta de experiencia (va sobre .card): descripción cortada a tres líneas */
+  .tarjeta-experiencia {
+    overflow: hidden;
+    min-height: 10rem;
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      border-color var(--duracion-corta),
+      background-color var(--duracion-corta);
+  }
+
+  .tarjeta-experiencia:hover {
+    border-color: var(--color-borde-campo);
+  }
+
+  .tarjeta-experiencia:active {
+    background: var(--color-superficie);
+  }
+
+  .enlace-tarjeta:focus-visible {
+    outline: none;
+  }
+  .enlace-tarjeta:focus-visible::after {
+    outline: 2px solid currentcolor;
+    outline-offset: -4px;
+    border-radius: var(--radio-tarjeta);
+  }
+
+  .descripcion-corta {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Tarjeta «+» para crear una experiencia, del mismo tamaño que las demás */
+  .tarjeta-nueva {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 10rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--color-acento);
+    background: transparent;
+    border: 2px dashed var(--color-borde-campo);
+    border-radius: var(--radio-tarjeta);
+    transition:
+      transform 180ms ease,
+      background-color var(--duracion-corta),
+      border-color var(--duracion-corta);
+  }
+
+  .tarjeta-nueva-signo {
+    font-size: 3rem;
+    line-height: 1;
+  }
+
+  .tarjeta-nueva:hover {
+    background: var(--color-crema);
+  }
+
+  /* ---------- Formularios y diálogos ---------- */
+
+  /* Los campos de formulario siguen blancos sobre el fondo del lienzo */
+  .form-control,
+  .form-select {
+    background-color: var(--color-fondo);
+  }
+
+  /* Panel blanco con borde, para separar un bloque del fondo */
+  .tarjeta-panel {
+    padding: var(--espacio-24);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-suave);
+    border-radius: var(--radio-tarjeta);
+  }
+
+  /* Columna estrecha para los formularios de acceso */
+  .contenedor-formulario {
+    max-width: var(--ancho-formulario);
+  }
+
+  /* Ventana del formulario de experiencia */
+  .dialogo-experiencia {
+    width: min(32rem, calc(100% - 2rem));
+    padding: 0;
+    color: var(--color-texto);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-suave);
+    border-radius: var(--radio-tarjeta);
+  }
+
+  .dialogo-experiencia::backdrop {
+    background: var(--color-velo);
+  }
+
+  /* ---------- Fundidos y movimiento ---------- */
+
+  @keyframes entrar {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Resultados que aparecen tras buscar */
+  .entrando {
+    animation: entrar var(--duracion-fundido) ease-out;
+  }
+
+  /* Con movimiento reducido, los cambios son instantáneos */
+  /* Huecos mientras llegan los datos (shared/pantalla.js, crearHuecoCarga) */
+  .hueco-carga {
+    min-height: 4.5rem;
+    border-radius: 0.75rem;
+    background: currentcolor;
+    opacity: 0.08;
+    animation: latido-hueco 1.2s ease-in-out infinite alternate;
+  }
+
+  .rejilla-planes > .hueco-carga,
+  .rejilla-experiencias > .hueco-carga,
+  .tira-fila > .hueco-carga {
+    min-height: 15rem;
+  }
+
+  /* Mismo ancho y alto que las tarjetas de la tira (descubrir.css), para que no salten al llegar */
+  .tira-fila > .hueco-carga {
+    flex: 0 0 max(220px, calc((100% - 3 * var(--espacio-16)) / 4));
+    min-height: 19.125rem;
+  }
+
+  @keyframes latido-hueco {
+    to {
+      opacity: 0.16;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+  /* Pausa de js/shared/movimiento.js (a los 5 s o desde Ajustes) (WCAG 2.2.2): sin animaciones, con las transiciones */
+  :root[data-movimiento='pausado'] *,
+  :root[data-movimiento='pausado'] *::before,
+  :root[data-movimiento='pausado'] *::after {
     animation: none !important;
   }
-}
 
-/* Pausa de js/shared/movimiento.js (a los 5 s o desde Ajustes) (WCAG 2.2.2): sin animaciones, con las transiciones */
-:root[data-movimiento="pausado"] *,
-:root[data-movimiento="pausado"] *::before,
-:root[data-movimiento="pausado"] *::after {
-  animation: none !important;
-}
+  /* Estado vacío: ilustración y frase, centradas */
+  .estado-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-12);
+    padding: var(--espacio-32) 0;
+    color: var(--color-texto-suave);
+    text-align: center;
+  }
 
-/* Estado vacío: ilustración y frase, centradas */
-.estado-vacio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--espacio-12);
-  padding: var(--espacio-32) 0;
-  color: var(--color-texto-suave);
-  text-align: center;
-}
+  .estado-vacio img {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+  }
+  .estado-vacio p {
+    margin: 0;
+  }
 
-.estado-vacio img { width: 100%; max-width: 280px; height: auto; }
-.estado-vacio p { margin: 0; }
+  /* Lugares de un plan (CS-50): la lista y la ficha, con la imagen a la izquierda y los datos a la derecha */
+  .lista-lugares {
+    display: grid;
+    gap: var(--espacio-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-/* Lugares de un plan (CS-50): la lista y la ficha, con la imagen a la izquierda y los datos a la derecha */
-.lista-lugares {
-  display: grid;
-  gap: var(--espacio-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+  .ficha-lugar {
+    display: flex;
+    gap: var(--espacio-12);
+    padding: var(--espacio-12);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-suave);
+    border-radius: var(--radio-tarjeta);
+  }
 
-.ficha-lugar {
-  display: flex;
-  gap: var(--espacio-12);
-  padding: var(--espacio-12);
-  background: var(--color-fondo);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-tarjeta);
-}
+  .ficha-lugar-seleccionada {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 2px var(--bs-primary);
+  }
 
-.ficha-lugar-seleccionada {
-  border-color: var(--bs-primary);
-  box-shadow: 0 0 0 2px var(--bs-primary);
-}
+  /* CS-73: isolation evita que las capas de Leaflet tapen la cabecera o los menús */
+  .mapa-lienzo {
+    height: 18rem;
+    isolation: isolate;
+    border-radius: var(--radio-tarjeta);
+  }
 
-/* CS-73: isolation evita que las capas de Leaflet tapen la cabecera o los menús */
-.mapa-lienzo {
-  height: 18rem;
-  isolation: isolate;
-  border-radius: var(--radio-tarjeta);
-}
+  .ficha-lugar img {
+    flex: none;
+    width: 6rem;
+    height: 4.5rem;
+    object-fit: cover;
+    border-radius: var(--espacio-8);
+  }
 
-.ficha-lugar img {
-  flex: none;
-  width: 6rem;
-  height: 4.5rem;
-  object-fit: cover;
-  border-radius: var(--espacio-8);
-}
+  .ficha-lugar-datos {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 
-.ficha-lugar-datos {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
+  .ficha-lugar-nombre {
+    margin: 0;
+    font-weight: 600;
+  }
 
-.ficha-lugar-nombre {
-  margin: 0;
-  font-weight: 600;
-}
+  .ficha-lugar-detalle {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-texto-suave);
+  }
 
-.ficha-lugar-detalle {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--color-texto-suave);
-}
+  .ficha-lugar-nota {
+    margin: var(--espacio-8) 0 0;
+  }
 
-.ficha-lugar-nota {
-  margin: var(--espacio-8) 0 0;
-}
+  /* ---------- Opciones con forma de pastilla (radio o casilla): categoría y momentos ---------- */
+  .opciones-pastilla {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-8);
+  }
 
-/* ---------- Opciones con forma de pastilla (radio o casilla): categoría y momentos ---------- */
-.opciones-pastilla {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio-8);
-}
+  .pastilla-opcion {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espacio-8);
+    min-height: 40px;
+    padding: 0 var(--espacio-16);
+    font-weight: 600;
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-campo);
+    border-radius: var(--radio-pildora);
+    cursor: pointer;
+    transition:
+      background-color var(--duracion-corta),
+      border-color var(--duracion-corta);
+  }
 
-.pastilla-opcion {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espacio-8);
-  min-height: 40px;
-  padding: 0 var(--espacio-16);
-  font-weight: 600;
-  background: var(--color-fondo);
-  border: 1px solid var(--color-borde-campo);
-  border-radius: var(--radio-pildora);
-  cursor: pointer;
-  transition: background-color var(--duracion-corta), border-color var(--duracion-corta);
-}
+  /* La casilla queda accesible con teclado, pero se ve la pastilla entera */
+  .pastilla-opcion input {
+    position: absolute;
+    opacity: 0;
+  }
 
-/* La casilla queda accesible con teclado, pero se ve la pastilla entera */
-.pastilla-opcion input {
-  position: absolute;
-  opacity: 0;
-}
+  .pastilla-opcion svg {
+    width: 18px;
+    height: 18px;
+  }
 
-.pastilla-opcion svg {
-  width: 18px;
-  height: 18px;
-}
+  .pastilla-opcion:hover {
+    background: var(--color-crema);
+  }
 
-.pastilla-opcion:hover {
-  background: var(--color-crema);
-}
+  .pastilla-opcion:has(input:checked) {
+    color: var(--color-blanco);
+    background: var(--color-texto);
+    border-color: var(--color-texto);
+  }
 
-.pastilla-opcion:has(input:checked) {
-  color: var(--color-blanco);
-  background: var(--color-texto);
-  border-color: var(--color-texto);
-}
+  .pastilla-opcion:has(input:focus-visible) {
+    outline: 3px solid var(--color-foco);
+    outline-offset: 2px;
+  }
 
-.pastilla-opcion:has(input:focus-visible) {
-  outline: 3px solid var(--color-foco);
-  outline-offset: 2px;
-}
+  .grupo-momento-titulo {
+    margin: 0 0 var(--espacio-4);
+    font-size: 0.875rem;
+    color: var(--color-texto-suave);
+  }
 
-.grupo-momento-titulo {
-  margin: 0 0 var(--espacio-4);
-  font-size: 0.875rem;
-  color: var(--color-texto-suave);
-}
+  /* ---------- Menú desplegable de momentos (CS-56, js/shared/momentos.js) ---------- */
+  /* Cerrado ocupa lo mismo que un campo; abierto, el panel flota debajo */
+  .menu-momentos {
+    position: relative;
+  }
 
-/* ---------- Menú desplegable de momentos (CS-56, js/shared/momentos.js) ---------- */
-/* Cerrado ocupa lo mismo que un campo; abierto, el panel flota debajo */
-.menu-momentos {
-  position: relative;
-}
+  .menu-momentos-boton {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-8);
+    width: 100%;
+    min-height: 38px;
+    padding: var(--espacio-4) var(--espacio-12);
+    overflow: hidden;
+    color: var(--color-texto);
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-campo);
+    border-radius: var(--radio-boton);
+  }
 
-.menu-momentos-boton {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-8);
-  width: 100%;
-  min-height: 38px;
-  padding: var(--espacio-4) var(--espacio-12);
-  overflow: hidden;
-  color: var(--color-texto);
-  text-align: left;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  background: var(--color-fondo);
-  border: 1px solid var(--color-borde-campo);
-  border-radius: var(--radio-boton);
-}
+  /* Flecha hacia abajo dibujada con dos bordes */
+  .menu-momentos-boton::after {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border: solid currentcolor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
 
-/* Flecha hacia abajo dibujada con dos bordes */
-.menu-momentos-boton::after {
-  content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border: solid currentcolor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
+  .menu-momentos-panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + var(--espacio-4));
+    left: 0;
+    width: max(100%, min(460px, calc(100vw - 32px)));
+    padding: var(--espacio-8) var(--espacio-16) var(--espacio-16);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-campo);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-flotante);
+  }
 
-.menu-momentos-panel {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + var(--espacio-4));
-  left: 0;
-  width: max(100%, min(460px, calc(100vw - 32px)));
-  padding: var(--espacio-8) var(--espacio-16) var(--espacio-16);
-  background: var(--color-fondo);
-  border: 1px solid var(--color-borde-campo);
-  border-radius: var(--radio-tarjeta);
-  box-shadow: var(--sombra-flotante);
-}
+  .menu-momentos-panel .pastilla-opcion {
+    min-height: 36px;
+    padding: 0 var(--espacio-12);
+    font-size: 0.875rem;
+  }
 
-.menu-momentos-panel .pastilla-opcion {
-  min-height: 36px;
-  padding: 0 var(--espacio-12);
-  font-size: 0.875rem;
-}
+  .menu-momentos-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-8);
+    margin-top: var(--espacio-16);
+    padding-top: var(--espacio-12);
+    font-size: 0.875rem;
+    border-top: 1px solid var(--color-borde-suave);
+  }
 
-.menu-momentos-pie {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-8);
-  margin-top: var(--espacio-16);
-  padding-top: var(--espacio-12);
-  font-size: 0.875rem;
-  border-top: 1px solid var(--color-borde-suave);
-}
+  .menu-momentos-quitar {
+    margin-left: auto;
+    padding: 0;
+    font-size: inherit;
+  }
 
-.menu-momentos-quitar {
-  margin-left: auto;
-  padding: 0;
-  font-size: inherit;
-}
+  /* Conmutador «Alguno» / «Todos» del filtro de Explorar: uno activo a la vez */
+  .menu-momentos-modo {
+    display: inline-flex;
+    padding: 2px;
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde-suave);
+    border-radius: var(--radio-pildora);
+  }
 
-/* Conmutador «Alguno» / «Todos» del filtro de Explorar: uno activo a la vez */
-.menu-momentos-modo {
-  display: inline-flex;
-  padding: 2px;
-  background: var(--color-superficie);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-pildora);
-}
+  .menu-momentos-modo button {
+    min-height: 32px;
+    padding: 0 var(--espacio-12);
+    font: inherit;
+    color: var(--color-texto);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radio-pildora);
+  }
 
-.menu-momentos-modo button {
-  min-height: 32px;
-  padding: 0 var(--espacio-12);
-  font: inherit;
-  color: var(--color-texto);
-  background: transparent;
-  border: 0;
-  border-radius: var(--radio-pildora);
-}
+  .menu-momentos-modo button[aria-pressed='true'] {
+    font-weight: 600;
+    color: var(--color-blanco);
+    background: var(--color-texto);
+  }
 
-.menu-momentos-modo button[aria-pressed="true"] {
-  font-weight: 600;
-  color: var(--color-blanco);
-  background: var(--color-texto);
-}
+  /* Sesión caducada al guardar: flota sobre la pantalla sin tapar el formulario */
+  .aviso-sesion {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1080;
+    max-width: 360px;
+  }
 
-/* Sesión caducada al guardar: flota sobre la pantalla sin tapar el formulario */
-.aviso-sesion {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 1080;
-  max-width: 360px;
-}
+  /* El «Cargando…» de la página flota bajo la cabecera: al quitarlo no sube el contenido */
+  #cargando {
+    position: fixed;
+    top: calc(var(--alto-cabecera) + var(--espacio-8));
+    left: 50%;
+    z-index: 5;
+    margin: 0;
+    transform: translateX(-50%);
+  }
 
-/* El «Cargando…» de la página flota bajo la cabecera: al quitarlo no sube el contenido */
-#cargando {
-  position: fixed;
-  top: calc(var(--alto-cabecera) + var(--espacio-8));
-  left: 50%;
-  z-index: 5;
-  margin: 0;
-  transform: translateX(-50%);
+  @media (max-width: 991.98px) {
+    .rejilla-experiencias {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 359.98px) {
+    .rejilla-experiencias {
+      grid-template-columns: 1fr;
+    }
+  }
 }

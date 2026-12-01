@@ -1,38 +1,14 @@
 const assert = require('node:assert/strict');
-const {
-  Given,
-  When,
-  Then,
-  After,
-  setDefaultTimeout,
-} = require('@cucumber/cucumber');
+const { Given, When, Then, After, setDefaultTimeout } = require('@cucumber/cucumber');
 
 const request = require('supertest');
 const bcrypt = require('bcrypt');
-
-// Seguridad: estas pruebas crean y eliminan usuarios.
-// Solo permitimos la base local de Docker en el puerto 3306 (.env.test).
-if (!process.env.DATABASE_URL) {
-  throw new Error('Falta DATABASE_URL para las pruebas BDD');
-}
-
-const destino = new URL(process.env.DATABASE_URL);
-
-if (
-  !['localhost', '127.0.0.1'].includes(destino.hostname) ||
-  destino.port !== '3306' ||
-  destino.pathname !== '/planb'
-) {
-  throw new Error(
-    'Las pruebas BDD de perfiles solo pueden usar localhost:3306/planb (Docker de pruebas, .env.test)'
-  );
-}
 
 process.env.SESSION_SECRET ??= 'clave-local-exclusiva-para-bdd';
 
 const app = require('../../src/app');
 const prisma = require('../../src/repositories/shared/prisma');
-const fotoRepository = require('../../src/repositories/fotoRepository');
+const cloudinary = require('../../src/externos/cloudinary');
 
 setDefaultTimeout(20000);
 
@@ -41,7 +17,7 @@ const PASSWORD = 'Correcta123';
 // PNG pequeño válido para probar la subida.
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/nfoAAAAASUVORK5CYII=',
-  'base64'
+  'base64',
 );
 
 const GIF = Buffer.from('GIF89a\0\0\0\0');
@@ -51,9 +27,7 @@ let contador = 0;
 // Genera un nombre distinto para cada usuario de prueba.
 function nombreTemporal(prefijo) {
   const sufijo =
-    Date.now().toString(36) +
-    (contador++).toString(36) +
-    Math.random().toString(36).slice(2, 6);
+    Date.now().toString(36) + (contador++).toString(36) + Math.random().toString(36).slice(2, 6);
 
   return `${prefijo}_${sufijo}`;
 }
@@ -82,30 +56,27 @@ async function crearUsuario(mundo, prefijo, datosExtra = {}) {
 async function iniciarSesion(mundo) {
   mundo.agente = request.agent(app);
 
-  const respuesta = await mundo.agente
-    .post('/api/auth/login')
-    .send({
-      email: mundo.ana.email,
-      password: PASSWORD,
-    });
+  const respuesta = await mundo.agente.post('/api/auth/login').send({
+    email: mundo.ana.email,
+    password: PASSWORD,
+  });
 
   assert.equal(
     respuesta.status,
     200,
-    `No se pudo iniciar sesión: ${JSON.stringify(respuesta.body)}`
+    `No se pudo iniciar sesión: ${JSON.stringify(respuesta.body)}`,
   );
 }
 
 // Sustituye únicamente Cloudinary por una función local.
 // La actualización del perfil sigue usando MySQL real.
 function simularCloudinary(mundo) {
-  mundo.subidaFotoOriginal = fotoRepository.subirFotoPerfil;
+  mundo.subidaFotoOriginal = cloudinary.subirFotoPerfil;
   mundo.numeroSubidas = 0;
 
-  mundo.urlFotoNueva =
-    `https://res.cloudinary.com/demo/image/upload/bdd-${mundo.ana.id}.png`;
+  mundo.urlFotoNueva = `https://res.cloudinary.com/demo/image/upload/bdd-${mundo.ana.id}.png`;
 
-  fotoRepository.subirFotoPerfil = async (usuarioId, archivo) => {
+  cloudinary.subirFotoPerfil = async (usuarioId, archivo) => {
     mundo.numeroSubidas++;
 
     assert.equal(usuarioId, mundo.ana.id);
@@ -118,8 +89,7 @@ function simularCloudinary(mundo) {
 // Establece una foto anterior conocida para comprobar
 // que los errores no la modifican.
 async function prepararFotoAnterior(mundo) {
-  mundo.fotoAnterior =
-    `https://res.cloudinary.com/demo/image/upload/anterior-${mundo.ana.id}.png`;
+  mundo.fotoAnterior = `https://res.cloudinary.com/demo/image/upload/anterior-${mundo.ana.id}.png`;
 
   await prisma.usuario.update({
     where: { id: mundo.ana.id },
@@ -153,14 +123,11 @@ Given('que Ana no ha iniciado sesión', async function () {
   this.fotoAnterior = this.ana.foto;
 });
 
-Given(
-  'que Beatriz tiene un nombre de usuario registrado',
-  async function () {
-    this.beatriz = await crearUsuario(this, 'bddbea', {
-      ciudad: 'Barcelona',
-    });
-  }
-);
+Given('que Beatriz tiene un nombre de usuario registrado', async function () {
+  this.beatriz = await crearUsuario(this, 'bddbea', {
+    ciudad: 'Barcelona',
+  });
+});
 
 Given('que Beatriz tiene un perfil registrado', async function () {
   this.beatriz = await crearUsuario(this, 'bddbea', {
@@ -199,12 +166,10 @@ When('modifica su nombre de usuario y su ciudad', async function () {
   this.nombreNuevo = nombreTemporal('nuevo');
   this.ciudadNueva = 'Valencia';
 
-  this.respuesta = await this.agente
-    .put('/api/perfil')
-    .send({
-      nombreUsuario: this.nombreNuevo,
-      ciudad: this.ciudadNueva,
-    });
+  this.respuesta = await this.agente.put('/api/perfil').send({
+    nombreUsuario: this.nombreNuevo,
+    ciudad: this.ciudadNueva,
+  });
 });
 
 Then('los cambios se guardan correctamente', async function () {
@@ -230,18 +195,13 @@ Then('aparecen al volver a consultar su perfil', async function () {
 // NOMBRE DE USUARIO DUPLICADO
 // =====================================================
 
-When(
-  'Ana intenta cambiar su nombre por el de Beatriz',
-  async function () {
-    this.nombreAnterior = this.ana.nombreUsuario;
+When('Ana intenta cambiar su nombre por el de Beatriz', async function () {
+  this.nombreAnterior = this.ana.nombreUsuario;
 
-    this.respuesta = await this.agente
-      .put('/api/perfil')
-      .send({
-        nombreUsuario: this.beatriz.nombreUsuario,
-      });
-  }
-);
+  this.respuesta = await this.agente.put('/api/perfil').send({
+    nombreUsuario: this.beatriz.nombreUsuario,
+  });
+});
 
 Then('recibe un error 400', function () {
   assert.equal(this.respuesta.status, 400);
@@ -266,7 +226,7 @@ Then('conserva su nombre anterior', async function () {
 
 When('Ana consulta el perfil de Beatriz', async function () {
   this.respuesta = await this.agente.get(
-    `/api/usuarios/${encodeURIComponent(this.beatriz.nombreUsuario)}`
+    `/api/usuarios/${encodeURIComponent(this.beatriz.nombreUsuario)}`,
   );
 });
 
@@ -281,15 +241,12 @@ Then('puede ver su nombre, foto y ciudad', function () {
   assert.ok(perfil.foto);
 });
 
-Then(
-  'puede consultar sus contadores de amigos y seguidores',
-  function () {
-    const perfil = this.respuesta.body;
+Then('puede consultar sus contadores de amigos y seguidores', function () {
+  const perfil = this.respuesta.body;
 
-    assert.equal(perfil.amigos, 0);
-    assert.equal(perfil.seguidores, 0);
-  }
-);
+  assert.equal(perfil.amigos, 0);
+  assert.equal(perfil.seguidores, 0);
+});
 
 Then('no puede ver su email ni su contraseña', function () {
   const perfil = this.respuesta.body;
@@ -305,16 +262,11 @@ Then('no puede ver su email ni su contraseña', function () {
 // USUARIO INEXISTENTE
 // =====================================================
 
-When(
-  'consulta el perfil de un usuario inexistente',
-  async function () {
-    const nombre = nombreTemporal('ausente');
+When('consulta el perfil de un usuario inexistente', async function () {
+  const nombre = nombreTemporal('ausente');
 
-    this.respuesta = await this.agente.get(
-      `/api/usuarios/${nombre}`
-    );
-  }
-);
+  this.respuesta = await this.agente.get(`/api/usuarios/${nombre}`);
+});
 
 Then('recibe un error 404', function () {
   assert.equal(this.respuesta.status, 404);
@@ -400,18 +352,12 @@ Then('conserva su foto anterior', async function () {
 // FOTO DEMASIADO GRANDE
 // =====================================================
 
-Given(
-  'que dispone de una imagen que supera los 5 MB',
-  async function () {
-    this.imagen = Buffer.concat([
-      PNG,
-      Buffer.alloc(5 * 1024 * 1024),
-    ]);
+Given('que dispone de una imagen que supera los 5 MB', async function () {
+  this.imagen = Buffer.concat([PNG, Buffer.alloc(5 * 1024 * 1024)]);
 
-    await prepararFotoAnterior(this);
-    simularCloudinary(this);
-  }
-);
+  await prepararFotoAnterior(this);
+  simularCloudinary(this);
+});
 
 When('intenta subirla como foto de perfil', async function () {
   this.respuesta = await this.agente
@@ -428,9 +374,7 @@ When('intenta subirla como foto de perfil', async function () {
 // =====================================================
 
 When('intenta subir una nueva foto de perfil', async function () {
-  this.respuesta = await this.agente
-    .put('/api/perfil/foto')
-    .attach('foto', PNG, 'foto.png');
+  this.respuesta = await this.agente.put('/api/perfil/foto').attach('foto', PNG, 'foto.png');
 });
 
 Then('no se modifica ninguna foto', async function () {
@@ -450,7 +394,7 @@ Then('no se modifica ninguna foto', async function () {
 After(async function () {
   // Restauramos Cloudinary.
   if (this.subidaFotoOriginal) {
-    fotoRepository.subirFotoPerfil = this.subidaFotoOriginal;
+    cloudinary.subirFotoPerfil = this.subidaFotoOriginal;
   }
 
   // Solo eliminamos los usuarios creados

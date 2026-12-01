@@ -3,7 +3,7 @@ const { obtenerPerfilPropio } = require('../../src/services/perfilService');
 const { FOTO_POR_DEFECTO } = require('../../src/services/shared/fotoPorDefecto');
 
 jest.mock('../../src/repositories/usuarioRepository');
-jest.mock('../../src/repositories/fotoRepository');
+jest.mock('../../src/externos/cloudinary');
 
 const perfilBase = { id: 1, nombreUsuario: 'ana', email: 'ana@correo.com', ciudad: null };
 

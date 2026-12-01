@@ -1,142 +1,69 @@
 # Pantallas del frontend — PlanB
 
 > Qué pantallas hay, cómo se pasa de una a otra, qué archivos usa cada una y qué llamadas hace a la API.
-> Documentos relacionados: [arquitectura](arquitectura.md), [flujos](flujos.md), [referencia de la API](api.md), [glosario](anexo/glosario.md) e [inventario de pantallas](inventario-pantallas.md) (estados y lagunas frente al diseño).
+> Documentos relacionados: [arquitectura](arquitectura.md), [flujos](flujos.md), [referencia de la API](api.md), [glosario](anexo/glosario.md).
 
-El frontend son páginas HTML estáticas con JavaScript sin *framework* y estilos de Bootstrap 5 (solo su CSS, que carga `css/nucleo/tokens.css` en una capa) complementados por `css/nucleo/base.css`, `css/nucleo/componentes.css` y por el CSS propio de cada grupo de páginas. Está pensado para escritorio; la adaptación a pantallas pequeñas está aparcada. El mismo servidor Express sirve las páginas desde `frontend/` y la API desde `/api`, así que comparten origen y la cookie de sesión viaja sola en cada `fetch`.
+El frontend son páginas HTML estáticas con JavaScript sin *framework* y estilos de Bootstrap 5 (solo su CSS, que carga `css/nucleo/tokens.css` en una capa) complementados por `css/nucleo/base.css`, `css/nucleo/componentes.css` y por el CSS propio de cada grupo de páginas. El diseño prioriza escritorio y adapta sus composiciones principales a pantallas pequeñas. El mismo servidor Express sirve las páginas desde `frontend/` y la API desde `/api`, así que comparten origen y la cookie de sesión viaja sola en cada `fetch`.
 
 ## Mapa de navegación
 
-El [sitemap de PlanB](sitemap.mmd) es la referencia del mapa de navegación, en formato Mermaid. Es la maqueta completa del rediseño: las doce páginas actuales y las que aún no existen, agrupadas en seis bloques y marcadas como «implementada», «a reorganizar» o «diseño futuro». Lo marcado «diseño futuro» o «a reorganizar» no existe todavía tal como se dibuja.
+Las 15 páginas y los enlaces principales entre ellas. Línea discontinua: enlace recibido por correo. Una sesión no válida (401) lleva a «Iniciar sesión» desde cualquier página con sesión. Los parámetros de las URL se explican en cada página más abajo.
 
 ```mermaid
-%% Copia renderizable de sitemap.mmd. Al modificar el sitemap, actualiza ambos bloques.
-%% Sitemap de PlanB — rediseño (maqueta completa).
-%% Cada caja es una página; las flechas, enlaces o redirecciones. Estado entre paréntesis: implementada, a reorganizar o diseño futuro.
-%% Navegación principal (barra de pestañas): Inicio, Explorar, Mis planes y Amigos. Secundaria: menú de cuenta (Mi perfil, Guardados, Ajustes, Ayuda, Cerrar sesión), campana, «Crear plan», buscador y pie.
-%% Línea discontinua: enlace recibido por correo. Sesión no válida (401) al cargar: se va a Iniciar sesión y, tras entrar, se vuelve a la misma pantalla (?volver=). Al guardar: aviso con enlace a Iniciar sesión en otra pestaña.
-%% Los parámetros de las URL se explican en frontend.md.
 flowchart TB
-    subgraph g_0["Público"]
-        index["Landing<br/>index.html<br/>(implementada)"]
-        iniciar_sesion["Iniciar sesión<br/>/paginas/acceso/iniciar-sesion.html<br/>(implementada)"]
-        registro["Crear cuenta<br/>/paginas/acceso/registro.html<br/>(implementada)"]
-        recuperar["Recuperar contraseña<br/>/paginas/acceso/recuperar.html<br/>(implementada)"]
-        restablecer["Restablecer contraseña<br/>/paginas/acceso/restablecer.html<br/>(implementada)"]
-        ayuda["Ayuda<br/>ayuda.html<br/>(diseño futuro)"]
-        terminos["Términos y privacidad<br/>terminos.html<br/>(diseño futuro)"]
-        no_encontrada["Página no encontrada (404)<br/>/no-encontrada.html<br/>(implementada)"]
+    subgraph publico["Sin sesión"]
+        index["Landing<br/>index.html"]
+        iniciar["Iniciar sesión"]
+        registro["Crear cuenta"]
+        recuperar["Recuperar contraseña"]
+        restablecer["Restablecer contraseña"]
+        noenc["Página no encontrada<br/>no-encontrada.html"]
     end
-    subgraph g_1["Inicio y descubrir"]
-        bienvenida["Inicio<br/>/paginas/cuenta/bienvenida.html<br/>(implementada)"]
-        explorar["Explorar<br/>explorar.html<br/>(implementada)"]
-        ciudad["Ciudad<br/>ciudad.html?id=<br/>(diseño futuro)"]
-    end
-    subgraph g_2["Planes"]
-        experiencia["Detalle del plan<br/>/paginas/experiencias/experiencia.html?id=<br/>(implementada)"]
-        crear_plan["Crear plan<br/>crear-plan.html<br/>(a reorganizar)"]
-        editar_plan["Editar plan<br/>editar-plan.html?id=<br/>(a reorganizar)"]
-        guardados["Guardados<br/>guardados.html<br/>(diseño futuro)"]
-        mis_planes["Mis planes<br/>mis-planes.html<br/>(implementada)"]
-    end
-    subgraph g_3["Personas y social"]
-        perfil["Mi perfil<br/>/paginas/cuenta/perfil.html<br/>(a reorganizar)"]
-        usuario["Perfil de otra persona<br/>/paginas/social/usuario.html?nombre=<br/>(implementada)"]
-        amigos["Amigos<br/>amigos.html<br/>(implementada)"]
-        seguidores["Seguidores y seguidos<br/>seguidores.html<br/>(diseño futuro)"]
-    end
-    subgraph g_4["Cuenta"]
-        ajustes["Ajustes<br/>/paginas/cuenta/ajustes.html<br/>(a reorganizar)"]
-    end
-    subgraph g_5["Sistema"]
-        notificaciones["Notificaciones<br/>notificaciones.html<br/>(diseño futuro)"]
-        error["Error del servidor<br/>error.html<br/>(diseño futuro)"]
-        sin_permiso["Sin permiso<br/>sin-permiso.html<br/>(diseño futuro)"]
+    subgraph sesion["Con sesión (cabecera común)"]
+        bienvenida["Inicio<br/>bienvenida.html"]
+        explorar["Explorar<br/>explorar.html"]
+        misplanes["Mis planes<br/>mis-planes.html"]
+        amigos["Amigos<br/>amigos.html"]
+        notif["Notificaciones<br/>notificaciones.html"]
+        perfil["Mi perfil<br/>perfil.html"]
+        ajustes["Ajustes<br/>ajustes.html"]
+        usuario["Perfil de otra persona<br/>usuario.html?nombre="]
+        experiencia["Plan<br/>experiencia.html?id="]
     end
 
-    nav["Barra de pestañas<br/>(con sesión)"]
-    cuenta["Menú de cuenta<br/>(con sesión)"]
-    pie["Pie<br/>(páginas públicas)"]
+    index --> iniciar
+    index --> registro
+    iniciar <--> registro
+    iniciar --> recuperar
+    recuperar -.->|"enlace por correo"| restablecer
+    restablecer --> iniciar
+    iniciar -->|"acceso correcto"| bienvenida
+    registro -->|"cuenta creada"| bienvenida
 
-    index -->|"Iniciar sesión"| iniciar_sesion
-    index -->|"Crear cuenta"| registro
-    iniciar_sesion -->|"Crear cuenta"| registro
-    registro -->|"Iniciar sesión"| iniciar_sesion
-    iniciar_sesion -->|"¿Has olvidado tu contraseña?"| recuperar
-    recuperar -->|"Volver"| iniciar_sesion
-    recuperar -.->|"Enlace recibido por correo"| restablecer
-    restablecer -->|"Volver tras cambiarla"| iniciar_sesion
-    iniciar_sesion -->|"Acceso correcto"| bienvenida
-    registro -->|"Cuenta creada"| bienvenida
-    iniciar_sesion -->|"Logo"| index
-    registro -->|"Logo"| index
-    recuperar -->|"Logo"| index
-    restablecer -->|"Logo"| index
-    index -->|"Pie"| pie
-    ayuda -->|"Pie"| pie
-    terminos -->|"Pie"| pie
-    pie -->|"Ayuda"| ayuda
-    pie -->|"Términos y privacidad"| terminos
-    nav -->|"Inicio"| bienvenida
-    nav -->|"Explorar"| explorar
-    nav -->|"Mis planes"| mis_planes
-    nav -->|"Amigos"| amigos
-    cuenta -->|"Mi perfil"| perfil
-    cuenta -->|"Guardados"| guardados
-    cuenta -->|"Ajustes"| ajustes
-    cuenta -->|"Ayuda"| ayuda
-    cuenta -->|"Cerrar sesión"| iniciar_sesion
-    nav -->|"Campana"| notificaciones
-    nav -->|"Crear plan"| crear_plan
-    nav -->|"Buscador"| explorar
-    bienvenida -->|"Tarjeta de plan"| experiencia
-    explorar -->|"Una ciudad"| ciudad
-    explorar -->|"Un plan"| experiencia
-    ciudad -->|"Un plan"| experiencia
-    explorar -->|"Una persona"| usuario
-    explorar -->|"Un plan"| experiencia
-    explorar -->|"Una ciudad"| ciudad
-    mis_planes -->|"Un plan"| experiencia
-    mis_planes -->|"Nuevo plan"| crear_plan
-    guardados -->|"Un plan"| experiencia
-    experiencia -->|"Editar (si soy el autor)"| editar_plan
-    editar_plan -->|"Guardado o eliminado"| mis_planes
-    crear_plan -->|"Publicado"| experiencia
-    experiencia -->|"Autor o valoración"| usuario
-    experiencia -->|"Si el autor soy yo"| perfil
-    experiencia -->|"Ciudad"| ciudad
-    perfil -->|"Mis planes"| mis_planes
-    perfil -->|"Contador de amigos"| amigos
-    perfil -->|"Contador de seguidores"| seguidores
-    perfil -->|"Banda de solicitudes"| amigos
-    perfil -->|"Editar perfil"| ajustes
-    usuario -->|"Un plan suyo"| experiencia
-    usuario -->|"Si es mi nombre"| perfil
-    amigos -->|"Una persona"| usuario
-    seguidores -->|"Una persona"| usuario
-    amigos -->|"Solicitante"| usuario
-    notificaciones -->|"Solicitud de amistad"| amigos
-    notificaciones -->|"Valoración o plan"| experiencia
-    notificaciones -->|"Nuevo seguidor"| usuario
-    experiencia -->|"Contenido no visible"| sin_permiso
-    usuario -->|"Usuario no existe"| no_encontrada
-    bienvenida -->|"Fallo del servidor"| error
-    ayuda -->|"Volver a la aplicación"| bienvenida
-    error -->|"Ir al inicio"| bienvenida
-    sin_permiso -->|"Ir al inicio"| bienvenida
-    no_encontrada -->|"Ir al inicio"| bienvenida
-    bienvenida -->|"Sesión no válida (401)"| iniciar_sesion
+    bienvenida <-->|"pestañas"| explorar
+    bienvenida <--> misplanes
+    bienvenida <--> amigos
+    bienvenida -->|"campana"| notif
+    bienvenida -->|"menú de cuenta"| perfil
+    bienvenida -->|"menú de cuenta"| ajustes
+    explorar -->|"tarjeta"| experiencia
+    explorar -->|"persona"| usuario
+    misplanes -->|"tarjeta"| experiencia
+    perfil -->|"tarjeta"| experiencia
+    usuario -->|"tarjeta"| experiencia
+    experiencia -->|"autor"| usuario
+    amigos -->|"persona"| usuario
+    notif -->|"persona"| usuario
+    bienvenida -->|"cerrar sesión o 401"| iniciar
 ```
 
-**Entrada:** `/` sirve `index.html`, la landing pública, con enlaces a `/paginas/acceso/iniciar-sesion.html` y `/paginas/acceso/registro.html`. Con la sesión ya iniciada, la landing lleva a `/paginas/cuenta/bienvenida.html` (`landing.js`); un inicio de sesión o un registro correctos también.
+La cabecera común (inicio, explorar, mis planes, amigos, campana, buscador y menú de cuenta) está en todas las páginas con sesión. El resto de enlaces menores (por ejemplo, el logo a la landing) no se dibujan.
 
-**Cabecera común:** las páginas con sesión (`bienvenida`, `explorar`, `mis-planes`, `amigos`, `perfil`, `ajustes`, `usuario` y `experiencia`) comparten `header.cabecera`: la marca PlanB, las pestañas «Inicio», «Explorar», «Mis planes» y «Amigos», un buscador (salvo en `explorar`, que lo lleva en la fila de sus pestañas), la campana de notificaciones y el menú de cuenta (ver «Cabecera común» más abajo).
+Capturas de las 15 páginas (escritorio 1440 × 900, sesión de demostración `demo_ana`, base E2E con sus datos de demostración):
 
-**Sesión no válida:** si una página con sesión recibe 401, `irAlLogin` (en `js/shared/pantalla.js`) lleva a `/paginas/acceso/iniciar-sesion.html`. Si la carga falla por otro motivo, `alFallarCarga` deja a la persona en la página con un aviso y «Reintentar». Al volver con «atrás» a una pantalla que el navegador restaura tal cual, se recarga.
+[Landing](pantallas/index.png) · [Página no encontrada](pantallas/no-encontrada.png) · [Iniciar sesión](pantallas/iniciar-sesion.png) · [Crear cuenta](pantallas/registro.png) · [Recuperar contraseña](pantallas/recuperar.png) · [Restablecer contraseña](pantallas/restablecer.png) · [Inicio](pantallas/bienvenida.png) · [Explorar](pantallas/explorar.png) · [Mis planes](pantallas/mis-planes.png) · [Mi perfil](pantallas/perfil.png) · [Ajustes](pantallas/ajustes.png) · [Amigos](pantallas/amigos.png) · [Notificaciones](pantallas/notificaciones.png) · [Perfil de otra persona](pantallas/usuario.png) · [Plan](pantallas/experiencia.png)
 
-**Red lenta o caída:** una carga que falla no se muestra como vacía y ofrece «Reintentar» (la campana reintenta al abrirse). Mientras se envía una acción de amistad o seguimiento no se admite otra; el formulario de plan no se cierra mientras guarda; el de valoración no se puede usar hasta saber si ya hay una; «Nuevo plan» espera al catálogo de ciudades y opciones.
-
-Las URL de detalle incluyen parámetros: `/paginas/social/usuario.html?nombre=...` identifica a la persona, `/paginas/experiencias/experiencia.html?id=...` la experiencia, `/paginas/experiencias/explorar.html?q=...` el texto a buscar y `/paginas/acceso/restablecer.html?token=...` recibe el código del enlace de recuperación. Un enlace a un usuario lleva a `/paginas/cuenta/perfil.html` si es el propio usuario y a `/paginas/social/usuario.html?nombre=...` si es otro: lo decide `crearEnlacePerfil`.
+Se regeneran levantando el servidor E2E (`node e2e/servidor.cjs` desde `backend/`, con la base de `docker compose up -d`) y recorriendo las páginas con Playwright a 1440 × 900.
 
 ## Páginas, archivos y llamadas
 
@@ -154,12 +81,13 @@ Cada página carga primero `js/shared/api.js`, después los módulos compartidos
 | `/paginas/acceso/restablecer.html` | `restablecer.js` | `acceso.css` | `api`, `password` | `POST /auth/restablecer` | CS-64 |
 | `/paginas/cuenta/bienvenida.html` | `bienvenida.js` | `descubrir.css` | `api`, `pantalla`, `planes`, `cabecera` | `GET /auth/yo`, `GET /perfil`, `GET /ciudades`, `GET /experiencias` | CS-24, CS-25 |
 | `/paginas/experiencias/explorar.html` | `explorar.js`, `social/personas.js` | `descubrir.css`, `buscar.css` | `api`, `pantalla`, `pestanas`, `planes`, `cabecera` | `GET /auth/yo`, `GET /experiencias/opciones`, `GET /ciudades`, `GET /perfil`, `GET /experiencias`, `GET /usuarios?texto=`, `POST` y `DELETE /amistades`, `PATCH /amistades/:id` | CS-10, CS-27, CS-61 |
-| `/paginas/cuenta/mis-planes.html` | `mis-planes.js` | ninguno | `api`, `pantalla`, `planes`, `cabecera`, `lugares`, `mapa` (y Leaflet) | `GET /perfil`, `GET /ciudades`, `GET /experiencias/opciones`, `GET /experiencias?autor=`, `GET /experiencias/:id`, `GET /lugares/buscar`, `POST /experiencias`, `PATCH /experiencias/:id` | CS-44, CS-49, CS-50, CS-73, CS-57, CS-22, CS-55, CS-56 |
+| `/paginas/cuenta/mis-planes.html` | `lugares-del-plan.js`, `mis-planes.js` | ninguno | `api`, `pantalla`, `planes`, `cabecera`, `lugares`, `mapa` (y Leaflet) | `GET /perfil`, `GET /ciudades`, `GET /experiencias/opciones`, `GET /experiencias?autor=`, `GET /experiencias/:id`, `GET /lugares/buscar`, `POST /experiencias`, `PATCH /experiencias/:id` | CS-44, CS-49, CS-50, CS-73, CS-57, CS-22, CS-55, CS-56 |
 | `/paginas/cuenta/perfil.html` | `perfil.js` | `perfil.css` | `api`, `pantalla`, `pestanas`, `cabecera`, `planes`, `experiencias` | `GET /perfil`, `GET /perfil/resumen`, `/perfil/amigos`, `/perfil/seguidores` y `/perfil/seguidos`, `GET /experiencias?autor=` | CS-45, CS-44, CS-72 |
 | `/paginas/cuenta/ajustes.html` | `ajustes.js` | ninguno | `api`, `pantalla`, `pestanas`, `cabecera`, `password`, `movimiento` | `GET` y `PUT /perfil`, `GET /ciudades`, `PUT /perfil/foto`, `PUT /perfil/password` | CS-47, CS-64 |
 | `/paginas/social/amigos.html` | `social/amigos.js` | `perfil.css` | `api`, `pantalla`, `cabecera` | `GET /amistades/solicitudes`, `PATCH /amistades/:id`, `GET /perfil/amigos` | CS-61, CS-45 |
+| `/paginas/social/notificaciones.html` | `social/notificaciones.js` | `perfil.css` | `api`, `pantalla`, `cabecera` | `GET /amistades/solicitudes`, `PATCH /amistades/:id` | CS-77 |
 | `/paginas/social/usuario.html` | `usuario.js` | `perfil.css` | `api`, `pantalla`, `cabecera`, `planes`, `experiencias` | `GET /usuarios/:nombre`, `POST` y `DELETE /amistades`, `PATCH /amistades/:id`, `POST` y `DELETE /seguimientos`, `GET /experiencias?autor=` | CS-62, CS-61, CS-44 |
-| `/paginas/experiencias/experiencia.html` | `experiencia.js` | `experiencia.css` | `api`, `pestanas`, `pantalla`, `cabecera`, `lugares`, `mapa` (y Leaflet) | `GET /experiencias/:id` (incluye lugares), `GET /auth/yo`, `GET /experiencias/:id/resumen`, `GET` y `PUT /experiencias/:id/valoracion`, `GET /experiencias/:id/valoraciones` y `/valoraciones/amigos` | CS-30, CS-63, CS-48, CS-01, CS-14, CS-50, CS-73 |
+| `/paginas/experiencias/experiencia.html` | `valoraciones.js`, `experiencia.js` | `experiencia.css` | `api`, `pestanas`, `pantalla`, `cabecera`, `lugares`, `mapa` (y Leaflet) | `GET /experiencias/:id` (incluye lugares), `GET /auth/yo`, `GET /experiencias/:id/resumen`, `GET` y `PUT /experiencias/:id/valoracion`, `GET /experiencias/:id/valoraciones` y `/valoraciones/amigos` | CS-30, CS-63, CS-48, CS-01, CS-14, CS-50, CS-73 |
 
 ## Estilos
 
@@ -221,7 +149,7 @@ Las páginas con sesión llevan `header.cabecera`, con el mismo HTML en todas (E
 
 * La marca PlanB y los enlaces «Inicio», «Explorar», «Mis planes» y «Amigos», dentro de un `nav` con `aria-label="Principal"`; en la página actual el enlace lleva `aria-current="page"`.
 * Un buscador de planes y personas (`form[role="search"]`, píldora con el botón relleno encajado) que envía a `/paginas/experiencias/explorar.html?q=`. No se envía si el texto está vacío (`cabecera.js` lo aplica a todo `form[role="search"]`, también al de Explorar).
-* La campana, un `<details class="menu-notificaciones">` con el contador `#contador-notificaciones`, la lista `#lista-notificaciones` (una por solicitud de amistad pendiente, de `GET /api/amistades/solicitudes`; el nombre lleva al perfil de quien la envía y «Aceptar» y «Rechazar» la responden ahí mismo, con mensaje de resultado, foco en él y contador actualizado), `#sin-notificaciones` (dice «Cargando…», que no hay nada nuevo o que no se han podido cargar) y el enlace «Ver amigos y solicitudes» a `/paginas/social/amigos.html`. Se cierra con clic fuera o Escape.
+* La campana, un enlace `a.enlace-notificaciones` a `/paginas/social/notificaciones.html` (`aria-label="Notificaciones"`) con el contador `#contador-notificaciones`: `cabecera.js` pide `GET /api/amistades/solicitudes` y muestra cuántas solicitudes de amistad hay pendientes (oculto si no hay o si la petición falla); al responder una en Notificaciones o en Amigos, el evento `solicitud-respondida` descuenta una.
 * El menú de cuenta, un `<details class="menu-cuenta">` cuyo resumen lleva el avatar (`img.menu-avatar`, 32 px: la foto del usuario que `cabecera.js` pide a `/api/perfil`, o la foto por defecto) y que contiene «Mi perfil», «Ajustes» y el botón «Cerrar sesión» (`data-cerrar-sesion`). Se cierra al hacer clic fuera, al pulsar Escape (el foco vuelve al resumen) y al elegir una opción, salvo «Cerrar sesión», que deja ver la espera.
 
 `js/shared/cabecera.js` engancha esos comportamientos. «Cerrar sesión» llama a `POST /api/auth/logout` y va a `/paginas/acceso/iniciar-sesion.html`; mientras espera, el botón se desactiva y muestra «Cerrando sesión…», y si falla se restaura y aparece un aviso `role="alert"` bajo la cabecera.
@@ -307,12 +235,16 @@ Pruebas: `explorar.test.js`, `personas.test.js` y `pestanas.test.js`.
 * `?nuevo=1` abre el diálogo de creación y `?editar=<id>` el de edición de esa experiencia; el botón «Editar plan» del detalle usa este último. La dirección se limpia al abrirlo. Desde `?editar=`, guardar o cancelar vuelven al detalle de la experiencia.
 * Al guardar, la tarjeta nueva aparece la primera y la editada se sustituye en su sitio, sin recargar la página. Tras guardar, `#aviso-creada` dice «Plan publicado.» o «Cambios guardados.» con el enlace «Ver plan», que recibe el foco, y un botón para cerrarlo. Mientras se guarda, «Cancelar» está desactivado. En el detalle, guardar una valoración muestra «Valoración guardada.» bajo el botón, y al volver de editar aparece «Cambios guardados.». `?editar=` no abre planes de otro usuario. La ficha del detalle ofrece «Valorar» a quien no es el autor; «Copiar enlace» dice quién puede abrir un plan no público y, si no puede copiar, muestra la dirección. «← Volver» está también cuando el plan no se puede mostrar.
 
+* **Scripts:** `mis-planes.js` lleva el listado y el formulario; `lugares-del-plan.js` (cargado antes) lleva el apartado de lugares y el mapa. `mis-planes.js` llama una vez a `crearLugaresDelPlan({ campoCiudad, buscarCiudad, obtenerCiudades })` y usa `preparar`, `hayCambios`, `avisarSiOtraCiudad` y `paraEnviar`.
+
 Pruebas: `mis-planes.test.js`, `mis-planes.formulario.test.js`, `cs50LugaresFormulario.test.js`, `cs73Mapa.test.js` y `estados.test.js`.
 
 ### `/paginas/cuenta/perfil.html`: mi perfil
 
 * **Cabecera:** foto, nombre, ciudad (`#ciudad-perfil`), contadores de experiencias, amigos, seguidores y personas a las que sigue («siguiendo», CS-72), y el botón «Editar perfil», que lleva a los ajustes. Hasta que llegan los datos se ve «Cargando…» (`#cargando`) y los contadores muestran «–».
 * **Pestañas** (`shared/pestanas.js`): *Experiencias* (con `mostrarExperienciasDe`, incluidas las privadas), *Amigos*, *Seguidores* y *Siguiendo* (CS-72) (listas de 20 en 20 con «Cargar más»; cada nombre lleva a su perfil). Quien no sigue a nadie ve un aviso con un enlace para buscar personas.
+
+* **Quitar un seguidor** (CS-77): cada fila de *Seguidores* lleva un botón «Quitar» que abre `#dialogo-quitar-seguidor`; al confirmar pide `DELETE /api/seguimientos/seguidores/:id` y recarga contador y lista. Si falla, el motivo sale en `#error-quitar-seguidor`.
 
 Pruebas: `perfil.relaciones.test.js`, `perfil.seguidos.test.js`, `perfil.cabecera.test.js`, `estados.test.js` y `shared/experiencias.test.js`.
 
@@ -329,7 +261,11 @@ Pruebas: `ajustes.test.js`, `ajustes.foto.test.js`, `ajustes.password.test.js` y
 
 Arriba, las solicitudes recibidas, cada una con «Aceptar» y «Rechazar»; si no hay ninguna se ve «No tienes solicitudes pendientes.». Al responder, la fila pasa a un mensaje («Ahora sois amigos de X» con «Ver perfil», o «Solicitud rechazada: X») que recibe el foco. Los botones de amistad de todas las pantallas salen de `crearBotonesAmistad`. Si una de las dos listas falla, su aviso ofrece «Reintentar». Debajo, «Tus amigos» (`#lista-amigos`, de `GET /api/perfil/amigos`, con «Cargar más») que se actualiza al aceptar. Si la solicitud ya no se puede responder (400 o 404), la lista se vuelve a pedir y la campana la marca con el motivo. La campana, esta página y el perfil de otro usuario se enteran con el evento `solicitud-respondida` (`detail.id`, `detail.aceptada`).
 
-Se llega desde la pestaña «Amigos» o desde la campana de la cabecera. Pruebas: `amigos.test.js` y `estados.test.js`.
+Se llega desde la pestaña «Amigos». Pruebas: `amigos.test.js` y `estados.test.js`.
+
+### `/paginas/social/notificaciones.html`: notificaciones
+
+CS-77. Solo las solicitudes de amistad pendientes (`#lista-notificaciones`, de `GET /api/amistades/solicitudes`), cada una con el nombre que lleva al perfil, «Aceptar» y «Rechazar» (los mismos botones y fila que en Amigos, `crearFilaSolicitud`). No hay otros tipos de aviso ni historial: al aceptar o rechazar, la solicitud desaparece de la lista y se emite `solicitud-respondida`. Sin solicitudes se ve `#sin-notificaciones` con `vacio-solicitudes.svg`. Si la carga falla, `#error-notificaciones` ofrece «Reintentar»; si responder falla, la solicitud sigue y sale el motivo (si ya no existe, se recarga la lista). Se llega desde la campana de la cabecera. La sección «Solicitudes recibidas» de Amigos se mantiene. Pruebas: `notificaciones.test.js` y `cabecera.test.js`.
 
 ### `/paginas/social/usuario.html?nombre=`: perfil de otro usuario
 
@@ -349,10 +285,12 @@ Pruebas: `usuario.test.js`, `estados.test.js`, `usuario.cabecera.test.js` y `sha
 * **Mapa** (CS-73, `#mapa-lugares`, encima de las fichas): un marcador por lugar; al pulsarlo se ve su nombre.
 * **Resumen** (CS-14, `#resumen-valoraciones`): media con coma decimal y en estrellas, número de valoraciones y de comentarios, y una barra por puntuación de 5 a 1. Sin valoraciones dice «Todavía sin valoraciones.»; si no se puede cargar, se oculta y el resto de la página sigue igual.
 * **Tu valoración** (`#mi-valoracion`): si ya la había valorado, mis estrellas y mi comentario encima de las listas, con un enlace «Cambiar» al formulario. Al publicar se actualizan al momento, junto con el resumen y la lista «Todas».
+* **Borrar mi valoración** (CS-77, `#boton-borrar-valoracion` en «Tu valoración»): abre `#dialogo-borrar-valoracion`; al confirmar pide `DELETE /api/experiencias/:id/valoracion`, oculta «Tu valoración», vacía el formulario (vuelve a decir «Publicar valoración») y recarga resumen y lista «Todas». Si falla, el motivo sale en `#error-borrar-valoracion`.
 * **Valorar:** el formulario va al final, solo aparece si no soy el autor y se rellena con mi valoración si ya la había hecho. La puntuación es obligatoria y se elige con cinco estrellas (`role="radiogroup"`, con las flechas se mueve y elige entre ellas y solo la elegida entra en el orden de Tab; el valor va en el campo oculto `#val-puntuacion`); las valoraciones publicadas la muestran con estrellas rellenas (`.estrellas`, `aria-label="n de 5"`). `#contador-caracteres` cuenta hasta 1000. El botón «Publicar valoración» pasa a «Actualizar valoración» cuando ya existe una.
 * **Valoraciones de amigos y seguidores** (CS-48) y **todas las valoraciones** (CS-63): dos pestañas de 10 en 10 con «Cargar más». Se abre la de amigos, salvo que esté vacía y «Todas» no; las listas no se ven hasta decidirlo, y el resumen reserva un hueco mientras llega.
-* **«Útil» y «Reportar»:** no guardan nada hasta que se implementen CS-02 y CS-04: «Útil» está desactivado, con el motivo al lado, y «Reportar» abre el `<dialog>` `#dialogo-reporte`, que al enviar avisa de que todavía no se puede.
+* **Borrar plan** (CS-77, `#boton-borrar`, junto a «Editar plan», solo el autor): abre el `<dialog>` `#dialogo-borrar-plan` («Cancelar» o «Borrar»); al confirmar pide `DELETE /api/experiencias/:id` y va a Mis planes. Si falla, el motivo sale en `#error-borrar-plan` dentro del diálogo.
 * Si cualquier petición responde 404, se borra lo que se mostraba y queda solo «Contenido no disponible».
+* **Scripts:** `experiencia.js` monta la ficha y lanza la carga; `valoraciones.js` (cargado antes) reúne el resumen, mi valoración, las listas y el borrado de mi valoración. `experiencia.js` llama una vez a `iniciarValoraciones({ experienciaId, obtenerUsuarioId, alFallarAcceso })` y usa lo que devuelve (`cargarResumen`, `cargarMiValoracion`, `cargarListas`).
 
 Pruebas: `experiencia.test.js`, `experiencia.formulario.test.js`, `cs50LugaresDetalle.test.js` y `cs73Mapa.test.js`.
 
@@ -381,7 +319,7 @@ Los módulos se cargan con `<script>` normales (no son módulos ES) y exponen su
 * **La seguridad está en el backend.** Ocultar un botón (por ejemplo, el formulario de valorar en una experiencia propia) solo mejora la interfaz: el servidor comprueba siempre los permisos.
 * **Llamadas con `api`.** Las páginas usan `shared/api.js` para todas las peticiones HTTP; el frontend no lee ficheros de lugares.
 * **Colores en variables.** Los colores solo se definen como variables en `css/nucleo/tokens.css`; los demás CSS las usan.
-* **Escritorio.** El diseño se comprueba en escritorio.
+* **Escritorio y móvil.** El diseño se comprueba en escritorio y en pantallas estrechas.
 
 ## Pruebas del frontend
 

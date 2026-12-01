@@ -9,8 +9,7 @@ const HTML = leer('paginas/experiencias/experiencia.html');
 
 const RUTA = '/paginas/experiencias/experiencia.html?id=7';
 
-const esperar = () =>
-  new Promise((resolve) => setTimeout(resolve, 0));
+const esperar = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {
   window.history.replaceState({}, '', RUTA);
@@ -25,7 +24,6 @@ beforeEach(() => {
 });
 
 describe('CS-37: compartir enlace de una experiencia', () => {
-
   test('existe el botón Copiar enlace y su mensaje', () => {
     const boton = document.getElementById('btn-copiar-enlace');
     const mensaje = document.getElementById('mensaje-compartir');
@@ -43,9 +41,7 @@ describe('CS-37: compartir enlace de una experiencia', () => {
     boton.click();
     await esperar();
 
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      window.location.origin + RUTA
-    );
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(window.location.origin + RUTA);
 
     const mensaje = document.getElementById('mensaje-compartir');
 
@@ -53,9 +49,7 @@ describe('CS-37: compartir enlace de una experiencia', () => {
   });
 
   test('muestra un error cuando falla el portapapeles', async () => {
-    navigator.clipboard.writeText.mockRejectedValueOnce(
-      new Error('Permiso denegado')
-    );
+    navigator.clipboard.writeText.mockRejectedValueOnce(new Error('Permiso denegado'));
 
     cargarScripts(['js/experiencias/compartir-enlace.js']);
 
@@ -69,9 +63,7 @@ describe('CS-37: compartir enlace de una experiencia', () => {
     expect(mensaje.textContent).toMatch(/no se ha podido copiar/i);
     expect(mensaje.textContent).not.toMatch(/enlace copiado/i);
   });
-
 });
-
 
 test('si no se puede copiar, deja la dirección a la vista; si no es público, dice quién puede abrirlo', async () => {
   cargarScripts(['js/experiencias/compartir-enlace.js']);

@@ -49,5 +49,7 @@ test('ofrece ir al inicio y a explorar planes como botones', () => {
 test('no lleva scripts en línea y carga movimiento.js una sola vez', () => {
   const scripts = $$('script');
   expect(scripts.every((script) => script.getAttribute('src'))).toBe(true);
-  expect(scripts.filter((s) => s.getAttribute('src') === '/js/shared/movimiento.js')).toHaveLength(1);
+  expect(scripts.filter((s) => s.getAttribute('src') === '/js/shared/movimiento.js')).toHaveLength(
+    1,
+  );
 });

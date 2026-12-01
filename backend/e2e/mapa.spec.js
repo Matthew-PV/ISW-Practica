@@ -1,200 +1,163 @@
 const { test, expect } = require('@playwright/test');
-const { passwordDemo } = require('./credenciales.cjs');
-
-const baseURL = 'http://localhost:3010';
+const { iniciarSesion } = require('./sesion.cjs');
 
 test('El mapa permite seleccionar y consultar los lugares de un plan', async ({ page }) => {
+  test.setTimeout(120000);
 
-    test.setTimeout(120000);
+  const titulo = 'Mapa interactivo E2E ' + Date.now();
 
-    const titulo = 'Mapa interactivo E2E ' + Date.now();
+  // Simular un fallo en la descarga del fondo del mapa.
+  // Leaflet y sus marcadores siguen siendo reales.
 
-    // Simular un fallo en la descarga del fondo del mapa.
-    // Leaflet y sus marcadores siguen siendo reales.
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
 
-    await page.route(
-        'https://tile.openstreetmap.org/**',
-        route => route.abort()
-    );
+  // 1. Iniciar sesión
 
-    // 1. Iniciar sesión
+  await iniciarSesion(page);
 
-    await page.goto(
-        baseURL + '/paginas/acceso/iniciar-sesion.html'
-    );
+  // 2. Abrir el formulario de creación
 
-    await page.getByLabel('Email')
-        .fill('demo_ana@planb.local');
+  await page
+    .getByRole('link', {
+      name: 'Mis planes',
+      exact: true,
+    })
+    .click();
 
-    await page.getByLabel('Contraseña', { exact: true })
-        .fill(passwordDemo);
+  await expect(page.locator('#opciones-tipo input[value="Cultura"]')).toHaveCount(1);
 
-    await page.getByRole('button', {
-        name: 'Entrar',
-        exact: true
-    }).click();
+  await page
+    .getByRole('button', {
+      name: 'Nuevo plan',
+      exact: true,
+    })
+    .click();
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_ana');
+  await page.locator('#titulo').fill(titulo);
 
-    // 2. Abrir el formulario de creación
+  await page.locator('#opciones-tipo').getByText('Cultura', { exact: true }).click();
 
-    await page.getByRole('link', {
-        name: 'Mis planes',
-        exact: true
-    }).click();
+  await page.locator('#ciudad').fill('Madrid');
 
-    await expect(
-        page.locator('#opciones-tipo input[value="Cultura"]')
-    ).toHaveCount(1);
+  await page.locator('#descripcion').fill('Plan para comprobar el funcionamiento del mapa.');
 
-    await page.getByRole('button', {
-        name: 'Nuevo plan',
-        exact: true
-    }).click();
+  const mapa = page.locator('#mapa-lugares');
 
-    await page.locator('#titulo').fill(titulo);
+  // 3. Sin lugares, el mapa debe estar oculto
 
-    await page.locator('#opciones-tipo')
-        .getByText('Cultura', { exact: true }).click();
+  await expect(mapa).toBeHidden();
 
-    await page.locator('#ciudad').fill('Madrid');
+  // 4. Buscar lugares
 
-    await page.locator('#descripcion')
-        .fill('Plan para comprobar el funcionamiento del mapa.');
+  await page.locator('#buscar-lugar').fill('prueba');
 
-    const mapa = page.locator('#mapa-lugares');
+  await page.locator('#boton-buscar-lugar').click();
 
-    // 3. Sin lugares, el mapa debe estar oculto
+  await expect(mapa).toBeVisible();
 
-    await expect(mapa).toBeHidden();
+  const marcadores = mapa.locator('.leaflet-marker-icon');
 
-    // 4. Buscar lugares
+  await expect(marcadores).toHaveCount(2);
 
-    await page.locator('#buscar-lugar').fill('prueba');
+  const marcadorMuseo = mapa.locator('.leaflet-marker-icon[title="Museo de prueba"]');
 
-    await page.locator('#boton-buscar-lugar').click();
+  const marcadorParque = mapa.locator('.leaflet-marker-icon[title="Parque de prueba"]');
 
-    await expect(mapa).toBeVisible();
+  await expect(marcadorMuseo).toBeVisible();
+  await expect(marcadorParque).toBeVisible();
 
-    const marcadores = mapa.locator('.leaflet-marker-icon');
+  // 5. Pulsar sobre el marcador del museo
 
-    await expect(marcadores).toHaveCount(2);
+  await marcadorMuseo.click();
 
-    const marcadorMuseo = mapa.locator(
-        '.leaflet-marker-icon[title="Museo de prueba"]'
-    );
+  const fichaSeleccionada = page.locator('#resultados-lugares .ficha-lugar-seleccionada');
 
-    const marcadorParque = mapa.locator(
-        '.leaflet-marker-icon[title="Parque de prueba"]'
-    );
+  await expect(fichaSeleccionada).toContainText('Museo de prueba');
 
-    await expect(marcadorMuseo).toBeVisible();
-    await expect(marcadorParque).toBeVisible();
+  // 6. Añadir el museo desde su ficha
 
-    // 5. Pulsar sobre el marcador del museo
+  await fichaSeleccionada
+    .getByRole('button', {
+      name: 'Añadir Museo de prueba',
+      exact: true,
+    })
+    .click();
 
-    await marcadorMuseo.click();
+  await expect(page.locator('#lugares-elegidos .ficha-lugar-nombre')).toHaveText('Museo de prueba');
 
-    const fichaSeleccionada = page.locator(
-        '#resultados-lugares .ficha-lugar-seleccionada'
-    );
+  // El museo no debe aparecer duplicado en el mapa
 
-    await expect(fichaSeleccionada)
-        .toContainText('Museo de prueba');
+  await expect(marcadores).toHaveCount(2);
+  await expect(marcadorMuseo).toHaveCount(1);
 
-    // 6. Añadir el museo desde su ficha
+  // 7. Añadir el parque
 
-    await fichaSeleccionada.getByRole('button', {
-        name: 'Añadir Museo de prueba',
-        exact: true
-    }).click();
+  await page
+    .locator('#resultados-lugares')
+    .getByRole('button', {
+      name: 'Añadir Parque de prueba',
+      exact: true,
+    })
+    .click();
 
-    await expect(
-        page.locator('#lugares-elegidos .ficha-lugar-nombre')
-    ).toHaveText('Museo de prueba');
+  await expect(page.locator('#lugares-elegidos .ficha-lugar-nombre')).toHaveText([
+    'Museo de prueba',
+    'Parque de prueba',
+  ]);
 
-    // El museo no debe aparecer duplicado en el mapa
+  await expect(marcadores).toHaveCount(2);
 
-    await expect(marcadores).toHaveCount(2);
-    await expect(marcadorMuseo).toHaveCount(1);
+  // 8. Publicar el plan
 
-    // 7. Añadir el parque
+  await page
+    .getByRole('button', {
+      name: 'Publicar plan',
+      exact: true,
+    })
+    .click();
 
-    await page.locator('#resultados-lugares')
-        .getByRole('button', {
-            name: 'Añadir Parque de prueba',
-            exact: true
-        }).click();
+  await expect(page.locator('#texto-aviso')).toHaveText('Plan publicado.');
 
-    await expect(
-        page.locator('#lugares-elegidos .ficha-lugar-nombre')
-    ).toHaveText([
-        'Museo de prueba',
-        'Parque de prueba'
-    ]);
+  await page
+    .getByRole('link', {
+      name: 'Ver plan',
+      exact: true,
+    })
+    .click();
 
-    await expect(marcadores).toHaveCount(2);
+  // 9. Comprobar el mapa del detalle
 
-    // 8. Publicar el plan
+  await expect(page.locator('#detalle-titulo')).toHaveText(titulo);
 
-    await page.getByRole('button', {
-        name: 'Publicar plan',
-        exact: true
-    }).click();
+  await expect(mapa).toBeVisible();
 
-    await expect(page.locator('#texto-aviso'))
-        .toHaveText('Plan publicado.');
+  await expect(marcadores).toHaveCount(2);
 
-    await page.getByRole('link', {
-        name: 'Ver plan',
-        exact: true
-    }).click();
+  // 10. Abrir el nombre de un lugar desde el mapa
 
-    // 9. Comprobar el mapa del detalle
+  await marcadorParque.click();
 
-    await expect(page.locator('#detalle-titulo'))
-        .toHaveText(titulo);
+  await expect(mapa.locator('.leaflet-popup-content')).toHaveText('Parque de prueba');
 
-    await expect(mapa).toBeVisible();
+  // 11. Comprobar el aviso por fallo del fondo
 
-    await expect(marcadores).toHaveCount(2);
+  await expect(mapa.getByRole('status')).toHaveText('No se ha podido cargar el fondo del mapa.');
 
-    // 10. Abrir el nombre de un lugar desde el mapa
+  // La lista de lugares debe seguir funcionando
 
-    await marcadorParque.click();
+  await expect(page.locator('#lista-lugares .ficha-lugar-nombre')).toHaveText([
+    'Museo de prueba',
+    'Parque de prueba',
+  ]);
 
-    await expect(
-        mapa.locator('.leaflet-popup-content')
-    ).toHaveText('Parque de prueba');
+  // 12. Recargar y comprobar que los marcadores persisten
 
-    // 11. Comprobar el aviso por fallo del fondo
+  await page.reload();
 
-    await expect(mapa.getByRole('status'))
-        .toHaveText(
-            'No se ha podido cargar el fondo del mapa.'
-        );
+  await expect(mapa).toBeVisible();
+  await expect(marcadores).toHaveCount(2);
 
-    // La lista de lugares debe seguir funcionando
+  await marcadorMuseo.click();
 
-    await expect(
-        page.locator('#lista-lugares .ficha-lugar-nombre')
-    ).toHaveText([
-        'Museo de prueba',
-        'Parque de prueba'
-    ]);
-
-    // 12. Recargar y comprobar que los marcadores persisten
-
-    await page.reload();
-
-    await expect(mapa).toBeVisible();
-    await expect(marcadores).toHaveCount(2);
-
-    await marcadorMuseo.click();
-
-    await expect(
-        mapa.locator('.leaflet-popup-content')
-    ).toHaveText('Museo de prueba');
-
+  await expect(mapa.locator('.leaflet-popup-content')).toHaveText('Museo de prueba');
 });

@@ -59,7 +59,10 @@ router.get('/resumen', async (req, res) => {
 // 400 si no son válidos.
 router.get('/amigos', async (req, res) => {
   const { despuesDe, limite } = req.query;
-  const amigos = await perfilService.listarAmigosPropios(req.session.usuarioId, { despuesDe, limite });
+  const amigos = await perfilService.listarAmigosPropios(req.session.usuarioId, {
+    despuesDe,
+    limite,
+  });
   res.json(amigos);
 });
 
@@ -67,7 +70,10 @@ router.get('/amigos', async (req, res) => {
 // Igual que /amigos, con quienes siguen al usuario.
 router.get('/seguidores', async (req, res) => {
   const { despuesDe, limite } = req.query;
-  const seguidores = await perfilService.listarSeguidoresPropios(req.session.usuarioId, { despuesDe, limite });
+  const seguidores = await perfilService.listarSeguidoresPropios(req.session.usuarioId, {
+    despuesDe,
+    limite,
+  });
   res.json(seguidores);
 });
 
@@ -75,7 +81,10 @@ router.get('/seguidores', async (req, res) => {
 // CS-72: igual que /seguidores, con las personas a las que sigue el usuario.
 router.get('/seguidos', async (req, res) => {
   const { despuesDe, limite } = req.query;
-  const seguidos = await perfilService.listarSeguidosPropios(req.session.usuarioId, { despuesDe, limite });
+  const seguidos = await perfilService.listarSeguidosPropios(req.session.usuarioId, {
+    despuesDe,
+    limite,
+  });
   res.json(seguidos);
 });
 // PUT /api/perfil/password → perfilService.cambiarPassword

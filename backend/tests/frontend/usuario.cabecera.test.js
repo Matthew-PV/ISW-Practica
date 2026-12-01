@@ -6,27 +6,45 @@
 const { leer, cargarScripts } = require('../helpers/pantalla');
 
 const HTML = leer('/paginas/social/usuario.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/planes.js', 'js/shared/experiencias.js', 'js/social/usuario.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/planes.js',
+  'js/shared/experiencias.js',
+  'js/social/usuario.js',
+];
 const PERFIL = {
-  id: 2, nombreUsuario: 'ana', foto: '/img/foto-por-defecto.svg', ciudad: 'Madrid',
-  amigos: 3, seguidores: 5, esPropio: false, relacion: { amistad: 'ninguna', amistadId: null, siguiendo: false },
+  id: 2,
+  nombreUsuario: 'ana',
+  foto: '/img/foto-por-defecto.svg',
+  ciudad: 'Madrid',
+  amigos: 3,
+  seguidores: 5,
+  esPropio: false,
+  relacion: { amistad: 'ninguna', amistadId: null, siguiendo: false },
 };
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 async function abrir(perfil = PERFIL) {
   window.history.pushState({}, '', '/paginas/social/usuario.html?nombre=ana');
   document.documentElement.innerHTML = HTML;
-  window.fetch = jest.fn((ruta) => (
-    ruta === '/api/usuarios/ana' ? respuesta(200, perfil) : respuesta(200, { experiencias: [], siguiente: null })
-  ));
+  window.fetch = jest.fn((ruta) =>
+    ruta === '/api/usuarios/ana'
+      ? respuesta(200, perfil)
+      : respuesta(200, { experiencias: [], siguiente: null }),
+  );
   cargarScripts(SCRIPTS);
   await terminar();
   await terminar();
 }
-const conRelacion = (amistad, siguiendo = false) => ({ ...PERFIL, relacion: { amistad, amistadId: 10, siguiendo } });
+const conRelacion = (amistad, siguiendo = false) => ({
+  ...PERFIL,
+  relacion: { amistad, amistadId: 10, siguiendo },
+});
 
 describe('cabecera de otra persona', () => {
   test('es la cabecera de perfil en su variante centrada', async () => {
@@ -66,7 +84,8 @@ describe('cabecera de otra persona', () => {
 });
 
 describe('una sola acción principal', () => {
-  const principales = () => [...document.querySelectorAll('.btn-primary')].map((b) => b.textContent);
+  const principales = () =>
+    [...document.querySelectorAll('.btn-primary')].map((b) => b.textContent);
 
   test.each([
     ['ninguna', ['Añadir amigo']],

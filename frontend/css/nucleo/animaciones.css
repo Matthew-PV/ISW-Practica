@@ -1,25 +1,43 @@
 /* Microanimaciones de PlanB: transiciones, elevación al pasar el ratón y animaciones de entrada. Va después de cabecera.css. */
 
 @keyframes subir {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes campanada {
-  0%, 100% { transform: rotate(0); }
-  20% { transform: rotate(14deg); }
-  40% { transform: rotate(-12deg); }
-  60% { transform: rotate(8deg); }
-  80% { transform: rotate(-4deg); }
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
 }
 
 @keyframes latido {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.18); }
-}
-
-.btn {
-  transition: transform var(--duracion-corta), background-color var(--duracion-corta), border-color var(--duracion-corta);
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
 }
 
 .btn:hover {
@@ -31,17 +49,9 @@
 }
 
 /* Las tarjetas se elevan al pasar el ratón */
-.tarjeta-experiencia {
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color var(--duracion-corta), background-color var(--duracion-corta);
-}
-
 .tarjeta-experiencia:hover {
   transform: translateY(-4px);
   box-shadow: 0 10px 24px -12px rgb(var(--color-texto-rgb-sp) / 0.35);
-}
-
-.tarjeta-nueva {
-  transition: transform 180ms ease, background-color var(--duracion-corta), border-color var(--duracion-corta);
 }
 
 .tarjeta-nueva:hover {
@@ -66,8 +76,12 @@ dialog[open]::backdrop {
 }
 
 @keyframes velar {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Resultados y tarjetas de las listas: entran escalonados */
@@ -76,13 +90,17 @@ dialog[open]::backdrop {
   animation: subir 380ms ease-out backwards;
 }
 
-.tarjeta-experiencia:nth-child(2) { animation-delay: 50ms; }
-.tarjeta-experiencia:nth-child(3) { animation-delay: 100ms; }
-.tarjeta-experiencia:nth-child(4) { animation-delay: 150ms; }
-.tarjeta-experiencia:nth-child(n+5) { animation-delay: 200ms; }
-
-.fila-resultado {
-  transition: background-color var(--duracion-corta);
+.tarjeta-experiencia:nth-child(2) {
+  animation-delay: 50ms;
+}
+.tarjeta-experiencia:nth-child(3) {
+  animation-delay: 100ms;
+}
+.tarjeta-experiencia:nth-child(4) {
+  animation-delay: 150ms;
+}
+.tarjeta-experiencia:nth-child(n + 5) {
+  animation-delay: 200ms;
 }
 
 /* Ilustraciones de los estados vacíos: flotan despacio */
@@ -91,8 +109,13 @@ dialog[open]::backdrop {
 }
 
 @keyframes flotar-suave {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
 /* Avatar de la cuenta: un aro al pasar el ratón */
@@ -102,5 +125,4 @@ dialog[open]::backdrop {
 
 .menu-avatar {
   transition: box-shadow var(--duracion-corta);
-}
 }

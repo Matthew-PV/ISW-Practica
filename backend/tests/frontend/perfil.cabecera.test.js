@@ -6,11 +6,24 @@
 const { leer, cargarScripts } = require('../helpers/pantalla');
 
 const HTML = leer('/paginas/cuenta/perfil.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/pestanas.js', 'js/shared/planes.js', 'js/shared/experiencias.js', 'js/cuenta/perfil.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/pestanas.js',
+  'js/shared/planes.js',
+  'js/shared/experiencias.js',
+  'js/cuenta/perfil.js',
+];
 const PERFIL = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', ciudad: null, foto: null };
-const EXPERIENCIA = (id) => ({ id, titulo: `Plan ${id}`, ciudad: { nombre: 'Madrid' }, visibilidad: 'PUBLICA' });
+const EXPERIENCIA = (id) => ({
+  id,
+  titulo: `Plan ${id}`,
+  ciudad: { nombre: 'Madrid' },
+  visibilidad: 'PUBLICA',
+});
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -20,7 +33,10 @@ async function abrir(rutas = {}) {
     'GET /api/perfil/resumen': [200, { amigos: 3, seguidores: 5 }],
     'GET /api/perfil/amigos?limite=20': [200, { personas: [], siguiente: null }],
     'GET /api/perfil/seguidores?limite=20': [200, { personas: [], siguiente: null }],
-    'GET /api/experiencias?autor=ana': [200, { experiencias: [EXPERIENCIA(2), EXPERIENCIA(1)], siguiente: null }],
+    'GET /api/experiencias?autor=ana': [
+      200,
+      { experiencias: [EXPERIENCIA(2), EXPERIENCIA(1)], siguiente: null },
+    ],
     ...rutas,
   };
   document.documentElement.innerHTML = HTML;
@@ -35,7 +51,9 @@ async function abrir(rutas = {}) {
 
 describe('cabecera del perfil', () => {
   test('el nombre de usuario se ve como texto, nunca como HTML', async () => {
-    await abrir({ 'GET /api/perfil': [200, { ...PERFIL, nombreUsuario: '<img src=x onerror=1>' }] });
+    await abrir({
+      'GET /api/perfil': [200, { ...PERFIL, nombreUsuario: '<img src=x onerror=1>' }],
+    });
 
     const cabecera = $('.cabecera-perfil');
     expect(cabecera.textContent).toContain('<img src=x onerror=1>');
@@ -80,11 +98,16 @@ describe('cabecera del perfil', () => {
     expect($('#lista-experiencias').classList.contains('rejilla-experiencias')).toBe(true);
   });
 
-    test('hay pestañas de experiencias, amigos, seguidores y siguiendo, y solo se ve la elegida', async () => {
+  test('hay pestañas de experiencias, amigos, seguidores y siguiendo, y solo se ve la elegida', async () => {
     await abrir();
 
     const pestanas = [...document.querySelectorAll('#pestanas-perfil [role="tab"]')];
-    expect(pestanas.map((p) => p.textContent)).toEqual(['Planes', 'Amigos', 'Seguidores', 'Siguiendo']);
+    expect(pestanas.map((p) => p.textContent)).toEqual([
+      'Planes',
+      'Amigos',
+      'Seguidores',
+      'Siguiendo',
+    ]);
     expect($('#panel-experiencias').hidden).toBe(false);
     expect($('#panel-amigos').hidden).toBe(true);
 
@@ -105,10 +128,17 @@ describe('cabecera del perfil', () => {
 
 describe('experiencias', () => {
   test('mis experiencias son tarjetas con etiqueta de visibilidad y toda la tarjeta enlaza', async () => {
-    await abrir({ 'GET /api/experiencias?autor=ana': [200, { experiencias: [{ ...EXPERIENCIA(7), visibilidad: 'AMIGOS' }], siguiente: null }] });
+    await abrir({
+      'GET /api/experiencias?autor=ana': [
+        200,
+        { experiencias: [{ ...EXPERIENCIA(7), visibilidad: 'AMIGOS' }], siguiente: null },
+      ],
+    });
 
     const tarjeta = $('#lista-experiencias .tarjeta-experiencia');
     expect(tarjeta.querySelector('.etiqueta-amigos').textContent).toBe('Amigos');
-    expect(tarjeta.querySelector('a.stretched-link').getAttribute('href')).toBe('/paginas/experiencias/experiencia.html?id=7');
+    expect(tarjeta.querySelector('a.stretched-link').getAttribute('href')).toBe(
+      '/paginas/experiencias/experiencia.html?id=7',
+    );
   });
 });

@@ -5,7 +5,7 @@
 
 ## Cómo leer los diagramas
 
-**Diagramas de secuencia** (F1 a F12). Cada columna es una parte del sistema (la pantalla, una ruta, un servicio, un repositorio, MySQL...) y el tiempo avanza hacia abajo.
+**Diagramas de secuencia** (F1 a F15). Cada columna es una parte del sistema (la pantalla, una ruta, un servicio, un repositorio, MySQL...) y el tiempo avanza hacia abajo.
 
 * Una flecha continua (`->>`) es una llamada; una discontinua (`-->>`) es la respuesta.
 * Un bloque `alt` muestra caminos alternativos: cada rama dice en qué caso se toma (por ejemplo, «la experiencia no existe»).
@@ -21,7 +21,7 @@ En todos los flujos con sesión, antes de la ruta actúa `requiereSesion` ([F2](
 
 ### F1. Registro
 
-CS-59 y CS-64. Archivos: `registro.js` → `authRoutes.js` → `authService.registrar` → `captchaService`, `services/shared/nombreUsuario.js` y `password.js` → `usuarioRepository`.
+CS-59 y CS-64. Archivos: `registro.js` → `authRoutes.js` → `authService.registrar` → `externos/turnstile.js`, `services/shared/nombreUsuario.js` y `password.js` → `usuarioRepository`.
 
 ```mermaid
 sequenceDiagram
@@ -41,7 +41,7 @@ sequenceDiagram
   alt algún dato no es válido
     S-->>P: 400 con el requisito que falla
   else datos válidos
-    S->>CF: captchaService.verificar(token, ip)
+    S->>CF: turnstile.verificar(token, ip)
     alt CAPTCHA no superado
       S-->>P: 400 «No se ha podido comprobar que no eres un robot. Inténtalo de nuevo.»
     else CAPTCHA correcto
@@ -108,7 +108,7 @@ Qué protege: una sesión nueva en cada login impide reutilizar un identificador
 
 ### F3. Foto de perfil
 
-CS-47. Archivos: `perfil.js` → `perfilRoutes.js` → `fotoMiddleware.recibirFoto` → `perfilService.actualizarFotoPropia` → `fotoRepository` (Cloudinary) y `usuarioRepository`.
+CS-47. Archivos: `perfil.js` → `perfilRoutes.js` → `fotoMiddleware.recibirFoto` → `perfilService.actualizarFotoPropia` → `externos/cloudinary.js` (Cloudinary) y `usuarioRepository`.
 
 ```mermaid
 sequenceDiagram
@@ -116,7 +116,7 @@ sequenceDiagram
   participant P as perfil.js
   participant F as fotoMiddleware
   participant S as perfilService
-  participant C as fotoRepository
+  participant C as externos/cloudinary
   participant CL as Cloudinary
   participant DB as usuarioRepository
   U->>P: elige un archivo
@@ -157,7 +157,7 @@ sequenceDiagram
   participant S as experienciaService
   participant LR as lugarRoutes
   participant LS as lugarService
-  participant LRepo as nominatimRepository / lugarRepository (demo)
+  participant LRepo as externos/nominatim / lugarRepository (demo)
   participant CR as ciudadRepository
   participant ER as experienciaRepository
   U->>P: busca lugares y rellena categoría, ciudad, momento, duración, tarifa y visibilidad
@@ -294,7 +294,7 @@ Qué protege: se intenta crear primero y la restricción única `[usuarioId, exp
 
 ### F7. Solicitud de amistad
 
-CS-61. Archivos: `usuario.js` o `perfil.js` → `amistadRoutes.js` → `amistadService` → `amistadRepository` y `repositories/shared/carreras.js`.
+CS-61. Archivos: el envío sale de `usuario.js` o `personas.js` (resultados de Explorar) y la respuesta, de `usuario.js`, `personas.js`, `amigos.js` o `notificaciones.js` (ver [F15](#f15-notificaciones-y-campana)) → `amistadRoutes.js` → `amistadService` → `amistadRepository` y `repositories/shared/carreras.js`.
 
 ```mermaid
 sequenceDiagram
@@ -343,7 +343,7 @@ Qué protege: `parejaClave` es única, así que dos solicitudes cruzadas que lle
 
 ### F8. Seguir y dejar de seguir
 
-CS-61. Archivos: `usuario.js` → `seguimientoRoutes.js` → `seguimientoService` → `seguimientoRepository`.
+CS-61 y CS-77. Archivos: `usuario.js` (seguir y dejar de seguir) y `perfil.js` (quitar un seguidor) → `seguimientoRoutes.js` → `seguimientoService` → `seguimientoRepository`. Quitar un seguidor es el camino inverso: borra el seguimiento de esa persona hacia mí con el mismo `dejarDeSeguir` del repositorio.
 
 ```mermaid
 sequenceDiagram
@@ -370,6 +370,15 @@ sequenceDiagram
   R->>S: dejarDeSeguir(ana, bea)
   alt no la seguía, o se borró a la vez (P2025)
     S-->>A: 404 «No sigues a este usuario»
+  else
+    S-->>A: 204
+  end
+  Note over A,SR: Quitar seguidor (CS-77), desde Mi perfil: la persona que quita soy yo
+  A->>R: DELETE /api/seguimientos/seguidores/:seguidorId
+  R->>S: quitarSeguidor(ana, seguidorId)
+  S->>SR: dejarDeSeguir(seguidorId, ana)
+  alt esa persona no la seguía, o se borró a la vez (P2025)
+    S-->>A: 404 «Esta persona no te sigue»
   else
     S-->>A: 204
   end
@@ -452,7 +461,7 @@ Qué protege: el listado filtra la visibilidad dentro de la consulta, así que n
 
 ### F11. Recuperar y restablecer la contraseña
 
-CS-64. Archivos: `recuperar.js` y `restablecer.js` → `authRoutes.js` (`limiteRecuperacion`) → `authService.solicitarRecuperacion` y `restablecerPassword` → `tokenRecuperacionRepository` y `emailRepository`.
+CS-64. Archivos: `recuperar.js` y `restablecer.js` → `authRoutes.js` (`limiteRecuperacion`) → `authService.solicitarRecuperacion` y `restablecerPassword` → `tokenRecuperacionRepository` y `externos/email.js`.
 
 ```mermaid
 sequenceDiagram
@@ -460,7 +469,7 @@ sequenceDiagram
   participant P as recuperar.js / restablecer.js
   participant S as authService
   participant T as tokenRecuperacionRepository
-  participant E as emailRepository
+  participant E as externos/email
   participant BD as MySQL
   U->>P: escribe su email
   P->>S: POST /api/auth/recuperar
@@ -531,6 +540,101 @@ sequenceDiagram
 
 Qué protege: sin la contraseña actual no se puede cambiar, aunque alguien tenga la sesión abierta; tras 10 intentos fallidos en 15 minutos responde 429. Después, el login funciona con la nueva y falla con la antigua.
 
+### F13. Borrar un plan
+
+CS-77. Archivos: `experiencia.js` → `experienciaRoutes.js` → `experienciaService.borrarExperiencia` → `experienciaRepository`.
+
+```mermaid
+sequenceDiagram
+  actor U as Autor
+  participant P as experiencia.js
+  participant R as experienciaRoutes
+  participant S as experienciaService
+  participant ER as experienciaRepository
+  U->>P: «Borrar plan» y confirma en el diálogo
+  P->>R: DELETE /api/experiencias/7
+  R->>S: borrarExperiencia(usuarioId, 7)
+  S->>ER: buscarPorId(7)
+  alt no existe o no la puede ver
+    S-->>P: 404 «Contenido no disponible»
+  else es de otro usuario
+    S-->>P: 403 «No puedes borrar un plan de otro usuario»
+  else es suyo
+    S->>ER: borrar(7)
+    Note over ER: una transacción: valoraciones del plan, y el plan con sus lugares y momentos (en cascada)
+    ER-->>P: 204
+    Note over P: va a Mis planes; el enlace del plan ya da 404
+  end
+```
+
+### F14. Borrar mi valoración
+
+CS-77. Archivos: `valoraciones.js` → `valoracionRoutes.js` → `valoracionService.borrarMiValoracion` → `experienciaService.obtenerExperiencia` y `valoracionRepository.borrar`.
+
+```mermaid
+sequenceDiagram
+  actor U as Usuario
+  participant P as valoraciones.js
+  participant R as valoracionRoutes
+  participant S as valoracionService
+  participant VR as valoracionRepository
+  U->>P: «Borrar» en «Tu valoración» y confirma
+  P->>R: DELETE /api/experiencias/7/valoracion
+  R->>S: borrarMiValoracion(usuarioId, 7)
+  S->>S: obtenerExperiencia(usuarioId, 7)
+  S->>VR: borrar(usuarioId, 7)
+  alt no tenía valoración (o ya se borró: P2025)
+    S-->>P: 404 «No has valorado este plan»
+  else
+    VR-->>P: 204
+    Note over P: oculta «Tu valoración», vacía el formulario y recarga el resumen y la lista
+  end
+```
+
+### F15. Notificaciones y campana
+
+CS-77. Archivos: `cabecera.js` (campana) y `notificaciones.js` → `amistadRoutes.js` → `amistadService` → `amistadRepository`. Las únicas notificaciones son las solicitudes de amistad recibidas y pendientes; al responder, la solicitud desaparece (no hay historial). La respuesta es la misma llamada de [F7](#f7-solicitud-de-amistad).
+
+```mermaid
+sequenceDiagram
+  actor B as Bea
+  participant C as cabecera.js
+  participant N as notificaciones.js
+  participant R as amistadRoutes
+  participant S as amistadService
+  participant AR as amistadRepository
+  B->>C: abre cualquier página con sesión
+  C->>R: GET /api/amistades/solicitudes
+  R->>S: listarSolicitudesRecibidas(bea)
+  S->>AR: listarSolicitudesRecibidas(bea)
+  AR-->>C: solicitudes PENDIENTES, de la más reciente a la más antigua
+  alt la petición falla
+    Note over C: el contador queda oculto; la campana sigue llevando a Notificaciones
+  else
+    Note over C: contador con el total; oculto si es 0
+  end
+  B->>N: pulsa la campana (/paginas/social/notificaciones.html)
+  N->>R: GET /api/amistades/solicitudes
+  R-->>N: las mismas solicitudes, con solicitante { id, nombreUsuario, foto }
+  alt no hay ninguna
+    Note over N: estado vacío
+  end
+  B->>N: «Aceptar» o «Rechazar» (los botones de la fila se desactivan)
+  N->>R: PATCH /api/amistades/10 { aceptar: true o false }
+  R->>S: responderSolicitud(bea, 10, aceptar)
+  alt ya no está pendiente (400) o no existe (404)
+    S-->>N: error
+    Note over N: aviso con el mensaje, se vuelve a pedir la lista y se reactivan los botones
+  else
+    S-->>N: 200
+    Note over N: la fila desaparece
+    N-->>C: evento solicitud-respondida
+    Note over C: descuenta una del contador
+  end
+```
+
+Qué protege: la campana nunca bloquea la página (si falla, solo falta el contador) y solo la destinataria puede responder (404 si la solicitud es de otra persona).
+
 ---
 
 ## Estados
@@ -578,13 +682,14 @@ Al pasar a `amigos` o volver a `ninguna`, la página vuelve a pedir «Sus planes
 
 ### E3. Valoración de un usuario en una experiencia
 
-CS-01 y CS-63.
+CS-01, CS-63 y CS-77.
 
 ```mermaid
 stateDiagram-v2
   [*] --> SinValorar
   SinValorar --> Valorada : PUT /valoracion → 201
   Valorada --> Valorada : PUT /valoracion → 200 (se actualiza la misma)
+  Valorada --> SinValorar : DELETE /valoracion → 204 (CS-77)
   SinValorar : Sin valorar, GET /valoracion devuelve null
   Valorada : Valorada, el formulario aparece con mi valoración
 ```

@@ -40,29 +40,53 @@ beforeEach(() => {
   siguienteAmistadId = 1;
   siguienteSeguimientoId = 1;
 
-  usuarioRepository.buscarPorEmail.mockImplementation(async (email) => usuarios.find((u) => u.email === email) ?? null);
-  usuarioRepository.buscarPorId.mockImplementation(async (id) => usuarios.find((u) => u.id === id) ?? null);
-  usuarioRepository.buscarPorNombre.mockImplementation(async (texto, usuarioExcluidoId) => usuarios
-    .filter((u) => u.id !== usuarioExcluidoId && u.nombreUsuario.includes(texto))
-    .slice(0, 20)
-    .map(({ id, nombreUsuario, foto, ciudad }) => ({ id, nombreUsuario, foto, ciudad })));
+  usuarioRepository.buscarPorEmail.mockImplementation(
+    async (email) => usuarios.find((u) => u.email === email) ?? null,
+  );
+  usuarioRepository.buscarPorId.mockImplementation(
+    async (id) => usuarios.find((u) => u.id === id) ?? null,
+  );
+  usuarioRepository.buscarPorNombre.mockImplementation(async (texto, usuarioExcluidoId) =>
+    usuarios
+      .filter((u) => u.id !== usuarioExcluidoId && u.nombreUsuario.includes(texto))
+      .slice(0, 20)
+      .map(({ id, nombreUsuario, foto, ciudad }) => ({ id, nombreUsuario, foto, ciudad })),
+  );
 
-  amistadRepository.listarEntreUsuarios.mockImplementation(async (usuarioId, otrosIds) => amistades
-    .filter((a) => (a.solicitanteId === usuarioId && otrosIds.includes(a.destinatarioId))
-      || (a.destinatarioId === usuarioId && otrosIds.includes(a.solicitanteId))));
-  seguimientoRepository.filtrarSeguidos.mockImplementation(async (seguidorId, ids) => seguimientos
-    .filter((s) => s.seguidorId === seguidorId && ids.includes(s.seguidoId))
-    .map((s) => s.seguidoId));
+  amistadRepository.listarEntreUsuarios.mockImplementation(async (usuarioId, otrosIds) =>
+    amistades.filter(
+      (a) =>
+        (a.solicitanteId === usuarioId && otrosIds.includes(a.destinatarioId)) ||
+        (a.destinatarioId === usuarioId && otrosIds.includes(a.solicitanteId)),
+    ),
+  );
+  seguimientoRepository.filtrarSeguidos.mockImplementation(async (seguidorId, ids) =>
+    seguimientos
+      .filter((s) => s.seguidorId === seguidorId && ids.includes(s.seguidoId))
+      .map((s) => s.seguidoId),
+  );
 
   amistadRepository.crear.mockImplementation(async (solicitanteId, destinatarioId) => {
-    const amistad = { id: siguienteAmistadId++, solicitanteId, destinatarioId, estado: 'PENDIENTE' };
+    const amistad = {
+      id: siguienteAmistadId++,
+      solicitanteId,
+      destinatarioId,
+      estado: 'PENDIENTE',
+    };
     amistades.push(amistad);
     return amistad;
   });
-  amistadRepository.buscarEntreUsuarios.mockImplementation(async (a, b) => amistades
-    .find((amistad) => (amistad.solicitanteId === a && amistad.destinatarioId === b)
-      || (amistad.solicitanteId === b && amistad.destinatarioId === a)) ?? null);
-  amistadRepository.buscarPorId.mockImplementation(async (id) => amistades.find((amistad) => amistad.id === id) ?? null);
+  amistadRepository.buscarEntreUsuarios.mockImplementation(
+    async (a, b) =>
+      amistades.find(
+        (amistad) =>
+          (amistad.solicitanteId === a && amistad.destinatarioId === b) ||
+          (amistad.solicitanteId === b && amistad.destinatarioId === a),
+      ) ?? null,
+  );
+  amistadRepository.buscarPorId.mockImplementation(
+    async (id) => amistades.find((amistad) => amistad.id === id) ?? null,
+  );
   amistadRepository.aceptar.mockImplementation(async (id) => {
     const amistad = amistades.find((item) => item.id === id);
     amistad.estado = 'ACEPTADA';
@@ -72,24 +96,33 @@ beforeEach(() => {
     const indice = amistades.findIndex((amistad) => amistad.id === id);
     return amistades.splice(indice, 1)[0];
   });
-  amistadRepository.listarSolicitudesRecibidas.mockImplementation(async (destinatarioId) => amistades
-    .filter((amistad) => amistad.destinatarioId === destinatarioId && amistad.estado === 'PENDIENTE')
-    .map((amistad) => ({
-      ...amistad,
-      solicitante: (({ id, nombreUsuario, foto }) => ({ id, nombreUsuario, foto }))(
-        usuarios.find((usuario) => usuario.id === amistad.solicitanteId)
-      ),
-    })));
+  amistadRepository.listarSolicitudesRecibidas.mockImplementation(async (destinatarioId) =>
+    amistades
+      .filter(
+        (amistad) => amistad.destinatarioId === destinatarioId && amistad.estado === 'PENDIENTE',
+      )
+      .map((amistad) => ({
+        ...amistad,
+        solicitante: (({ id, nombreUsuario, foto }) => ({ id, nombreUsuario, foto }))(
+          usuarios.find((usuario) => usuario.id === amistad.solicitanteId),
+        ),
+      })),
+  );
 
-  seguimientoRepository.sigueA.mockImplementation(async (seguidorId, seguidoId) => seguimientos
-    .some((seguimiento) => seguimiento.seguidorId === seguidorId && seguimiento.seguidoId === seguidoId));
+  seguimientoRepository.sigueA.mockImplementation(async (seguidorId, seguidoId) =>
+    seguimientos.some(
+      (seguimiento) => seguimiento.seguidorId === seguidorId && seguimiento.seguidoId === seguidoId,
+    ),
+  );
   seguimientoRepository.seguir.mockImplementation(async (seguidorId, seguidoId) => {
     const seguimiento = { id: siguienteSeguimientoId++, seguidorId, seguidoId };
     seguimientos.push(seguimiento);
     return seguimiento;
   });
   seguimientoRepository.dejarDeSeguir.mockImplementation(async (seguidorId, seguidoId) => {
-    const indice = seguimientos.findIndex((seguimiento) => seguimiento.seguidorId === seguidorId && seguimiento.seguidoId === seguidoId);
+    const indice = seguimientos.findIndex(
+      (seguimiento) => seguimiento.seguidorId === seguidorId && seguimiento.seguidoId === seguidoId,
+    );
     return seguimientos.splice(indice, 1)[0];
   });
 });
@@ -113,7 +146,9 @@ test('sin sesión, todas las operaciones de CS-61 responden 401', async () => {
     invitado.delete('/api/seguimientos/2'),
   ]);
 
-  expect(respuestas.map((respuesta) => respuesta.status)).toEqual([401, 401, 401, 401, 401, 401, 401]);
+  expect(respuestas.map((respuesta) => respuesta.status)).toEqual([
+    401, 401, 401, 401, 401, 401, 401,
+  ]);
 });
 
 test('la búsqueda contiene el texto, excluye a quien busca, limita a 20 y no muestra emails', async () => {
@@ -124,7 +159,11 @@ test('la búsqueda contiene el texto, excluye a quien busca, limita a 20 y no mu
   expect(respuesta.status).toBe(200);
   expect(respuesta.body).toHaveLength(20);
   expect(respuesta.body).not.toContainEqual(expect.objectContaining({ id: 1 }));
-  expect(respuesta.body.every((usuario) => usuario.nombreUsuario.includes('ana') && usuario.email === undefined)).toBe(true);
+  expect(
+    respuesta.body.every(
+      (usuario) => usuario.nombreUsuario.includes('ana') && usuario.email === undefined,
+    ),
+  ).toBe(true);
 });
 
 test('la búsqueda indica la relación de quien busca con cada resultado y permite cancelar la solicitud enviada', async () => {
@@ -133,7 +172,11 @@ test('la búsqueda indica la relación de quien busca con cada resultado y permi
 
   const busqueda = await ana.get('/api/usuarios?texto=bea');
   const fila = busqueda.body.find((usuario) => usuario.id === 2);
-  expect(fila.relacion).toEqual({ amistad: 'enviada', amistadId: solicitud.body.id, siguiendo: false });
+  expect(fila.relacion).toEqual({
+    amistad: 'enviada',
+    amistadId: solicitud.body.id,
+    siguiendo: false,
+  });
 
   const cancelada = await ana.delete(`/api/amistades/${solicitud.body.id}`);
   expect(cancelada.status).toBe(204);
@@ -158,7 +201,10 @@ test('una solicitud pendiente aparece solo entre las recibidas del destinatario'
 
   expect(recibidas.status).toBe(200);
   expect(recibidas.body).toHaveLength(1);
-  expect(recibidas.body[0]).toMatchObject({ estado: 'PENDIENTE', solicitante: { id: 1, nombreUsuario: 'ana' } });
+  expect(recibidas.body[0]).toMatchObject({
+    estado: 'PENDIENTE',
+    solicitante: { id: 1, nombreUsuario: 'ana' },
+  });
   expect(recibidas.body[0].solicitante.email).toBeUndefined();
 });
 
@@ -177,8 +223,12 @@ test('solo el destinatario puede aceptar o rechazar una solicitud', async () => 
   const beatriz = await agente(2);
   const solicitud = (await ana.post('/api/amistades').send({ destinatarioId: 2 })).body;
 
-  expect((await ana.patch(`/api/amistades/${solicitud.id}`).send({ aceptar: true })).status).toBe(404);
-  expect((await beatriz.patch(`/api/amistades/${solicitud.id}`).send({ aceptar: true })).body.estado).toBe('ACEPTADA');
+  expect((await ana.patch(`/api/amistades/${solicitud.id}`).send({ aceptar: true })).status).toBe(
+    404,
+  );
+  expect(
+    (await beatriz.patch(`/api/amistades/${solicitud.id}`).send({ aceptar: true })).body.estado,
+  ).toBe('ACEPTADA');
 });
 
 test('al rechazar desaparece la solicitud y se puede enviar otra vez', async () => {
@@ -186,7 +236,9 @@ test('al rechazar desaparece la solicitud y se puede enviar otra vez', async () 
   const carlos = await agente(3);
   const solicitud = (await ana.post('/api/amistades').send({ destinatarioId: 3 })).body;
 
-  expect((await carlos.patch(`/api/amistades/${solicitud.id}`).send({ aceptar: false })).status).toBe(200);
+  expect(
+    (await carlos.patch(`/api/amistades/${solicitud.id}`).send({ aceptar: false })).status,
+  ).toBe(200);
   expect((await carlos.get('/api/amistades/solicitudes')).body).toEqual([]);
   expect((await ana.post('/api/amistades').send({ destinatarioId: 3 })).status).toBe(201);
 });
@@ -234,17 +286,18 @@ test('un identificador que no es un número entero responde 400 con un mensaje c
   ]);
 });
 
-test.each([['el texto "si"', { aceptar: 'si' }], ['el número 1', { aceptar: 1 }], ['la ausencia del campo', {}]])(
-  'aceptar con %s responde 400 y la solicitud sigue pendiente',
-  async (_descripcion, cuerpo) => {
-    const ana = await agente(1);
-    const beatriz = await agente(2);
-    const solicitud = (await ana.post('/api/amistades').send({ destinatarioId: 2 })).body;
+test.each([
+  ['el texto "si"', { aceptar: 'si' }],
+  ['el número 1', { aceptar: 1 }],
+  ['la ausencia del campo', {}],
+])('aceptar con %s responde 400 y la solicitud sigue pendiente', async (_descripcion, cuerpo) => {
+  const ana = await agente(1);
+  const beatriz = await agente(2);
+  const solicitud = (await ana.post('/api/amistades').send({ destinatarioId: 2 })).body;
 
-    const respuesta = await beatriz.patch(`/api/amistades/${solicitud.id}`).send(cuerpo);
+  const respuesta = await beatriz.patch(`/api/amistades/${solicitud.id}`).send(cuerpo);
 
-    expect(respuesta.status).toBe(400);
-    expect(respuesta.body.error).toBe('Indica si aceptas la solicitud con true o false');
-    expect((await beatriz.get('/api/amistades/solicitudes')).body).toHaveLength(1);
-  }
-);
+  expect(respuesta.status).toBe(400);
+  expect(respuesta.body.error).toBe('Indica si aceptas la solicitud con true o false');
+  expect((await beatriz.get('/api/amistades/solicitudes')).body).toHaveLength(1);
+});

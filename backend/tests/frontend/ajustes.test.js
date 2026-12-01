@@ -6,17 +6,32 @@
 const { leer, cargarScripts } = require('../helpers/pantalla');
 
 const HTML = leer('/paginas/cuenta/ajustes.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/pestanas.js', 'js/shared/password.js', 'js/shared/movimiento.js', 'js/cuenta/ajustes.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/pestanas.js',
+  'js/shared/password.js',
+  'js/shared/movimiento.js',
+  'js/cuenta/ajustes.js',
+];
 const PERFIL = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', ciudad: null, foto: null };
 
-const CIUDADES = [{ id: 1, nombre: 'Madrid', pais: 'España' }, { id: 2, nombre: 'Lima', pais: 'Perú' }];
+const CIUDADES = [
+  { id: 1, nombre: 'Madrid', pais: 'España' },
+  { id: 2, nombre: 'Lima', pais: 'Perú' },
+];
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 async function abrir(rutas = {}) {
-  const servidor = { 'GET /api/perfil': [200, PERFIL], 'GET /api/ciudades': [200, CIUDADES], ...rutas };
+  const servidor = {
+    'GET /api/perfil': [200, PERFIL],
+    'GET /api/ciudades': [200, CIUDADES],
+    ...rutas,
+  };
   document.documentElement.innerHTML = HTML;
   window.fetch = jest.fn((ruta, opciones = {}) => {
     const clave = `${opciones.method ?? 'GET'} ${ruta}`;
@@ -73,7 +88,9 @@ describe('botones de ajustes', () => {
     await abrir();
 
     // El único botón es «Cambiar nombre», que aparece al editar el nombre de usuario
-    expect([...document.querySelectorAll('#form-perfil button')].map((b) => b.id)).toEqual(['cambiar-nombre']);
+    expect([...document.querySelectorAll('#form-perfil button')].map((b) => b.id)).toEqual([
+      'cambiar-nombre',
+    ]);
     expect($('#form-perfil [type="submit"]')).toBeNull();
     expect($('#estado-guardado').getAttribute('role')).toBe('status');
   });
@@ -85,7 +102,9 @@ describe('botones de ajustes', () => {
     $('#ciudad').dispatchEvent(new Event('change', { bubbles: true }));
     await terminar();
 
-    const [[, opciones]] = window.fetch.mock.calls.filter(([r, o]) => r === '/api/perfil' && o?.method === 'PUT');
+    const [[, opciones]] = window.fetch.mock.calls.filter(
+      ([r, o]) => r === '/api/perfil' && o?.method === 'PUT',
+    );
     expect(JSON.parse(opciones.body)).toEqual({ nombreUsuario: 'ana', ciudad: 'Leon' });
     expect($('#estado-guardado').textContent).toBe('Guardado');
   });
@@ -94,7 +113,10 @@ describe('botones de ajustes', () => {
     await abrir();
 
     expect($('#ciudad').getAttribute('list')).toBe('lista-ciudades');
-    expect([...document.querySelectorAll('#lista-ciudades option')].map((o) => o.value)).toEqual(['Madrid', 'Lima']);
+    expect([...document.querySelectorAll('#lista-ciudades option')].map((o) => o.value)).toEqual([
+      'Madrid',
+      'Lima',
+    ]);
   });
 
   test('P1: si el catálogo no carga, la ciudad se puede escribir igualmente', async () => {
@@ -127,7 +149,9 @@ describe('botones de ajustes', () => {
       $('#cambiar-nombre').click();
       await terminar();
 
-      const [[, opciones]] = window.fetch.mock.calls.filter(([r, o]) => r === '/api/perfil' && o?.method === 'PUT');
+      const [[, opciones]] = window.fetch.mock.calls.filter(
+        ([r, o]) => r === '/api/perfil' && o?.method === 'PUT',
+      );
       expect(JSON.parse(opciones.body)).toEqual({ nombreUsuario: 'ana2', ciudad: '' });
       expect($('#nombreUsuario').value).toBe('ana2');
       expect($('#cambiar-nombre').hidden).toBe(true);
@@ -143,7 +167,9 @@ describe('botones de ajustes', () => {
       $('#ciudad').dispatchEvent(new Event('change', { bubbles: true }));
       await terminar();
 
-      const [[, opciones]] = window.fetch.mock.calls.filter(([r, o]) => r === '/api/perfil' && o?.method === 'PUT');
+      const [[, opciones]] = window.fetch.mock.calls.filter(
+        ([r, o]) => r === '/api/perfil' && o?.method === 'PUT',
+      );
       expect(JSON.parse(opciones.body)).toEqual({ nombreUsuario: 'ana', ciudad: 'Leon' });
       expect($('#nombreUsuario').value).toBe('ana2');
     });
@@ -195,7 +221,9 @@ describe('botones de ajustes', () => {
 
       const interruptor = $('#panel-datos #pausar-animaciones');
       expect(interruptor.type).toBe('checkbox');
-      expect(document.querySelector('label[for="pausar-animaciones"]').textContent).toMatch(/pausar las animaciones/i);
+      expect(document.querySelector('label[for="pausar-animaciones"]').textContent).toMatch(
+        /pausar las animaciones/i,
+      );
     });
 
     test('marcarlo pausa y recuerda; desmarcarlo las mantiene', async () => {

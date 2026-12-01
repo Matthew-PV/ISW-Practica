@@ -98,9 +98,16 @@ async function sonAmigos(usuarioAId, usuarioBId) {
 // Devuelve las solicitudes pendientes que el usuario de la sesión debe responder.
 async function listarSolicitudesRecibidas(usuarioId) {
   const solicitudes = await amistadRepository.listarSolicitudesRecibidas(usuarioId);
-  return solicitudes.map((solicitud) => ({ ...solicitud, solicitante: conFotoPorDefecto(solicitud.solicitante) }));
+  return solicitudes.map((solicitud) => ({
+    ...solicitud,
+    solicitante: conFotoPorDefecto(solicitud.solicitante),
+  }));
 }
 
 module.exports = {
-  enviarSolicitud, responderSolicitud, eliminarAmistad, sonAmigos, listarSolicitudesRecibidas,
+  enviarSolicitud,
+  responderSolicitud,
+  eliminarAmistad,
+  sonAmigos,
+  listarSolicitudesRecibidas,
 };

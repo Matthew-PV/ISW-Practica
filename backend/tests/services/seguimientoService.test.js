@@ -1,7 +1,9 @@
 // CS-61, objetivo 8: reglas de negocio de seguir y dejar de seguir.
 jest.mock('../../src/repositories/usuarioRepository', () => ({ buscarPorId: jest.fn() }));
 jest.mock('../../src/repositories/seguimientoRepository', () => ({
-  seguir: jest.fn(), dejarDeSeguir: jest.fn(), sigueA: jest.fn(),
+  seguir: jest.fn(),
+  dejarDeSeguir: jest.fn(),
+  sigueA: jest.fn(),
 }));
 
 const usuarioRepository = require('../../src/repositories/usuarioRepository');
@@ -10,7 +12,9 @@ const { seguirUsuario, dejarDeSeguir } = require('../../src/services/seguimiento
 
 beforeEach(() => {
   jest.resetAllMocks();
-  usuarioRepository.buscarPorId.mockImplementation(async (id) => (id === 1 || id === 2 ? { id } : null));
+  usuarioRepository.buscarPorId.mockImplementation(async (id) =>
+    id === 1 || id === 2 ? { id } : null,
+  );
   seguimientoRepository.sigueA.mockResolvedValue(false);
 });
 
@@ -55,12 +59,18 @@ test('rechaza dejar de seguir si no existe la relación', async () => {
 test('si otra petición crea antes el mismo seguimiento, responde 400', async () => {
   seguimientoRepository.seguir.mockResolvedValue(null);
 
-  await expect(seguirUsuario(1, 2)).rejects.toMatchObject({ status: 400, message: 'Ya sigues a este usuario' });
+  await expect(seguirUsuario(1, 2)).rejects.toMatchObject({
+    status: 400,
+    message: 'Ya sigues a este usuario',
+  });
 });
 
 test('si el seguimiento desaparece mientras se deja de seguir, responde 404', async () => {
   seguimientoRepository.sigueA.mockResolvedValue(true);
   seguimientoRepository.dejarDeSeguir.mockResolvedValue(null);
 
-  await expect(dejarDeSeguir(1, 2)).rejects.toMatchObject({ status: 404, message: 'No sigues a este usuario' });
+  await expect(dejarDeSeguir(1, 2)).rejects.toMatchObject({
+    status: 404,
+    message: 'No sigues a este usuario',
+  });
 });

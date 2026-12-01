@@ -1,91 +1,75 @@
-const { passwordDemo } = require('./credenciales.cjs');
 const { test, expect } = require('@playwright/test');
+const { iniciarSesion } = require('./sesion.cjs');
 
 test('Un usuario puede crear y consultar un plan', async ({ page }) => {
+  test.setTimeout(60000);
 
-    test.setTimeout(60000);
+  const titulo = 'Plan automático E2E ' + Date.now();
+  const descripcion = 'Ruta gastronómica por el centro de Madrid.';
 
-    const titulo = 'Plan automático E2E ' + Date.now();
-    const descripcion = 'Ruta gastronómica por el centro de Madrid.';
+  // 1. Iniciar sesión
+  await iniciarSesion(page);
 
-    // 1. Iniciar sesión
-    await page.goto(
-        'http://localhost:3010/paginas/acceso/iniciar-sesion.html'
-    );
+  // 2. Acceder a Mis planes
+  await page
+    .getByRole('link', {
+      name: 'Mis planes',
+      exact: true,
+    })
+    .click();
 
-    await page.getByLabel('Email').fill('demo_ana@planb.local');
+  // Esperar a que se carguen las categorías
+  await expect(page.locator('#opciones-tipo input[value="Gastronomía"]')).toHaveCount(1);
 
-    await page.getByLabel('Contraseña', { exact: true })
-        .fill(passwordDemo);
+  // 3. Abrir el formulario
+  await page
+    .getByRole('button', {
+      name: 'Nuevo plan',
+      exact: true,
+    })
+    .click();
 
-    await page.getByRole('button', {
-        name: 'Entrar',
-        exact: true
-    }).click();
+  // 4. Rellenar los campos
+  await page.locator('#titulo').fill(titulo);
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_ana');
+  await page.locator('#opciones-tipo').getByText('Gastronomía', { exact: true }).click();
 
-    // 2. Acceder a Mis planes
-    await page.getByRole('link', {
-        name: 'Mis planes',
-        exact: true
-    }).click();
+  await page.locator('#ciudad').fill('Madrid');
 
-    // Esperar a que se carguen las categorías
-    await expect(
-        page.locator('#opciones-tipo input[value="Gastronomía"]')
-    ).toHaveCount(1);
+  await page.locator('#descripcion').fill(descripcion);
 
-    // 3. Abrir el formulario
-    await page.getByRole('button', {
-        name: 'Nuevo plan',
-        exact: true
-    }).click();
+  await page.locator('#duracion-minutos').fill('120');
 
-    // 4. Rellenar los campos
-    await page.locator('#titulo').fill(titulo);
+  await page.locator('#tarifa').fill('25');
 
-    await page.locator('#opciones-tipo')
-        .getByText('Gastronomía', { exact: true }).click();
+  // 5. Publicar el plan
+  await page
+    .getByRole('button', {
+      name: 'Publicar plan',
+      exact: true,
+    })
+    .click();
 
-    await page.locator('#ciudad').fill('Madrid');
+  // 6. Comprobar la confirmación
+  await expect(page.locator('#aviso-creada')).toBeVisible();
 
-    await page.locator('#descripcion').fill(descripcion);
+  await expect(page.locator('#texto-aviso')).toHaveText('Plan publicado.');
 
-    await page.locator('#duracion-minutos').fill('120');
+  // 7. Abrir el plan recién creado
+  await page
+    .getByRole('link', {
+      name: 'Ver plan',
+      exact: true,
+    })
+    .click();
 
-    await page.locator('#tarifa').fill('25');
+  // 8. Comprobar que los datos son correctos
+  await expect(page.locator('#detalle-titulo')).toHaveText(titulo);
 
-    // 5. Publicar el plan
-    await page.getByRole('button', {
-        name: 'Publicar plan',
-        exact: true
-    }).click();
+  await expect(page.locator('#detalle-descripcion')).toHaveText(descripcion);
 
-    // 6. Comprobar la confirmación
-    await expect(page.locator('#aviso-creada')).toBeVisible();
+  // 9. Recargar y comprobar que sigue guardado
+  await page.reload();
 
-    await expect(page.locator('#texto-aviso'))
-        .toHaveText('Plan publicado.');
-
-    // 7. Abrir el plan recién creado
-    await page.getByRole('link', {
-        name: 'Ver plan',
-        exact: true
-    }).click();
-
-    // 8. Comprobar que los datos son correctos
-    await expect(page.locator('#detalle-titulo'))
-        .toHaveText(titulo);
-
-    await expect(page.locator('#detalle-descripcion'))
-        .toHaveText(descripcion);
-
-    // 9. Recargar y comprobar que sigue guardado
-    await page.reload();
-
-    await expect(page.locator('#detalle-titulo'))
-        .toHaveText(titulo);
-
+  await expect(page.locator('#detalle-titulo')).toHaveText(titulo);
 });

@@ -4,7 +4,7 @@ Característica: Autenticación y sesiones de PlanB
   Quiero registrarme e iniciar sesión
   Para acceder de forma segura a mis planes y mi perfil
 
-@bdd
+@bdd @CS-59
   Escenario: Registro correcto
     Dado que una persona no tiene cuenta en PlanB
     Y proporciona datos válidos
@@ -34,14 +34,14 @@ Característica: Autenticación y sesiones de PlanB
     Entonces recibe una respuesta 204
     Y deja de poder consultar sus datos privados
 
-@bdd
+@bdd @CS-64
   Escenario: Solicitar recuperación de contraseña
     Dado que Ana tiene una cuenta registrada
     Cuando solicita recuperar su contraseña mediante su email
     Entonces recibe una respuesta 200
     Y se genera un enlace de recuperación válido durante 30 minutos
 
-@bdd
+@bdd @CS-64
   Escenario: Restablecer la contraseña correctamente
     Dado que Ana ha solicitado recuperar su contraseña
     Y dispone de un enlace de recuperación válido
@@ -49,7 +49,7 @@ Característica: Autenticación y sesiones de PlanB
     Entonces la contraseña se actualiza correctamente
     Y el enlace de recuperación no puede volver a utilizarse
 
-@bdd
+@bdd @CS-64
   Escenario: No revelar si un email está registrado
     Dado que existe un email que no pertenece a ningún usuario
     Cuando se solicita recuperar la contraseña de ese email

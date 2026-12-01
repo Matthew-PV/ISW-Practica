@@ -6,15 +6,46 @@ escritos en Gherkin y automatizados mediante Cucumber.
 
 ## Relación con las historias de usuario
 
-| Archivo | Historias relacionadas |
+Cada escenario lleva en su etiqueta las historias que cubre (`@CS-XX`, una o varias) junto a `@bdd` o `@e2e`. Una característica puede cubrir varias historias, así que la etiqueta va por escenario y no por fichero. Para ejecutar solo los de una historia, desde `backend`:
+
+```bash
+npm run test:bdd -- --tags "@CS-61"
+```
+
+Los escenarios `@e2e` (con navegador real, ver [playwright-e2e.md](playwright-e2e.md)) se filtran igual con `npm run test:bdd:e2e -- --tags "@CS-74"`.
+
+| Historia | Característica |
 |---|---|
-| autenticacion.feature | CS-59, CS-64 |
-| perfiles.feature | CS-47, CS-62 |
-| amistades-seguimientos.feature | CS-61, CS-45 |
-| experiencias.feature | CS-49, CS-57, CS-22, CS-30, CS-44, CS-55, CS-56 |
-| busqueda.feature | CS-10, CS-30 |
-| valoraciones.feature | CS-01, CS-48, CS-63 |
-| cs53-duracion-tarifa.feature | CS-53 |
+| CS-01 | `valoraciones` |
+| CS-10 | `busqueda-filtros`; `busqueda` |
+| CS-11 | `busqueda` |
+| CS-22 | `busqueda`; `experiencias`; `valoraciones` |
+| CS-24 | `busqueda` |
+| CS-30 | `busqueda`; `experiencias` |
+| CS-31 | `busqueda` |
+| CS-32 | `experiencias` |
+| CS-35 | `busqueda` |
+| CS-44 | `experiencias` |
+| CS-47 | `perfiles` |
+| CS-48 | `valoraciones` |
+| CS-49 | `crear-plan-lugares`; `experiencias` |
+| CS-50 | `crear-plan-lugares` |
+| CS-53 | `cs53-duracion-tarifa` |
+| CS-55 | `experiencias` |
+| CS-56 | `experiencias` |
+| CS-57 | `experiencias` |
+| CS-59 | `autenticacion` |
+| CS-61 | `amistades-seguimientos`; `seguimiento` |
+| CS-62 | `experiencias`; `perfiles` |
+| CS-63 | `valoraciones` |
+| CS-64 | `autenticacion` |
+| CS-72 | `seguimiento` |
+| CS-74 | `busqueda-filtros`; `crear-plan-lugares`; `inicio-sesion`; `seguimiento` |
+| CS-77 | `cs77-gestion-y-notificaciones` |
+
+Los escenarios de inicio de sesión, contraseña incorrecta y cierre de sesión (`autenticacion`) no llevan etiqueta de historia: ninguna historia del libro los recoge como criterio.
+
+Los escenarios con la etiqueta `@bdd` se ejecutan con `npm run test:bdd` y los de `@e2e` con `npm run test:bdd:e2e` (perfil `e2e` de `backend/cucumber.cjs`).
 
 ## CS-53: duración y tarifa de las experiencias
 
@@ -59,11 +90,14 @@ en MySQL local, la consulta por API y las validaciones.
 
 ### Seguridad de las pruebas BDD
 
-Las pruebas BDD solo admiten la base de datos local de Docker
-`localhost:3306/planb` (o `127.0.0.1`), la de `.env.test`.
+Las pruebas BDD usan la base MySQL local `planb` en `127.0.0.1`.
+`.env.test` proporciona la conexión y el puerto predeterminado es el 3306.
 
 Los usuarios y experiencias temporales utilizados por los
 escenarios se eliminan al finalizar cada uno.
+
+`npm run test:mysql` usa también la base `planb`: no ejecutes las dos baterías a la vez, porque
+chocan al compartir los datos.
 
 ## Ejecución
 
@@ -84,7 +118,7 @@ npm.cmd test -- --runInBand
 ### Pruebas BDD de CS-53
 
 ```powershell
-npm.cmd run test:bdd -- --tags "@cs53"
+npm.cmd run test:bdd -- --tags "@CS-53"
 ```
 
 ### Regresión BDD completa
@@ -92,6 +126,13 @@ npm.cmd run test:bdd -- --tags "@cs53"
 ```powershell
 npm.cmd run test:bdd
 ```
+
+## Histórico
+
+Documentos fechados de fases anteriores, ya no se mantienen:
+
+- [Informe final de CS-70](historico/informe-CS-70.md): pruebas de aceptación y regresión del 03/11.
+- [Plan de pruebas de CS-37](historico/cs37-plan-de-pruebas.md): compartir una experiencia mediante un enlace.
 
 ## Criterios generales
 

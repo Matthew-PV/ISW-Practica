@@ -14,7 +14,10 @@ router.use(requiereSesion);
 // POST /api/seguimientos → seguimientoService.seguirUsuario
 // Sigue a un usuario. Cuerpo: { seguidoId }.
 router.post('/', async (req, res) => {
-  const seguimiento = await seguimientoService.seguirUsuario(req.session.usuarioId, req.body?.seguidoId);
+  const seguimiento = await seguimientoService.seguirUsuario(
+    req.session.usuarioId,
+    req.body?.seguidoId,
+  );
   res.status(201).json(seguimiento);
 });
 
@@ -22,6 +25,13 @@ router.post('/', async (req, res) => {
 // Deja de seguir a un usuario.
 router.delete('/:seguidoId', async (req, res) => {
   await seguimientoService.dejarDeSeguir(req.session.usuarioId, idDeUrl(req.params.seguidoId));
+  res.status(204).send();
+});
+
+// DELETE /api/seguimientos/seguidores/:seguidorId → seguimientoService.quitarSeguidor
+// CS-77: quita a una persona de mis seguidores.
+router.delete('/seguidores/:seguidorId', async (req, res) => {
+  await seguimientoService.quitarSeguidor(req.session.usuarioId, idDeUrl(req.params.seguidorId));
   res.status(204).send();
 });
 

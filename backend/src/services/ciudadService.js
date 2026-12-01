@@ -15,7 +15,7 @@ const ciudadRepository = require('../repositories/ciudadRepository');
 async function cargarCatalogoInicial() {
   // flatMap: cada país puede tener varias capitales y se quiere una lista plana de ciudades
   const capitales = catalogo.paises.flatMap(({ codigoPais, pais, capitales }) =>
-    capitales.map((nombre) => ({ codigoPais, pais, nombre }))
+    capitales.map((nombre) => ({ codigoPais, pais, nombre })),
   );
   return ciudadRepository.cargarCapitales(capitales);
 }

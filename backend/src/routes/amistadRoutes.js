@@ -14,7 +14,10 @@ router.use(requiereSesion);
 // POST /api/amistades → amistadService.enviarSolicitud
 // Envía una solicitud. Cuerpo: { destinatarioId }.
 router.post('/', async (req, res) => {
-  const amistad = await amistadService.enviarSolicitud(req.session.usuarioId, req.body?.destinatarioId);
+  const amistad = await amistadService.enviarSolicitud(
+    req.session.usuarioId,
+    req.body?.destinatarioId,
+  );
   res.status(201).json(amistad);
 });
 
@@ -31,7 +34,7 @@ router.patch('/:id', async (req, res) => {
   const amistad = await amistadService.responderSolicitud(
     req.session.usuarioId,
     idDeUrl(req.params.id),
-    req.body?.aceptar
+    req.body?.aceptar,
   );
   res.json(amistad);
 });

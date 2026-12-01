@@ -16,6 +16,15 @@
   overflow-wrap: anywhere;
 }
 
+/* Reservan su línea antes de que lleguen los datos, para que el resto no baje al rellenarlas */
+#nombre-perfil {
+  min-height: 1.2em;
+}
+
+#ciudad-perfil {
+  min-height: 1.5em;
+}
+
 .cabecera-perfil img {
   width: 96px;
   height: 96px;
@@ -70,7 +79,7 @@
   overflow-y: hidden;
 }
 
-#pestanas-perfil [role="tab"] {
+#pestanas-perfil [role='tab'] {
   flex: 0 0 auto;
 }
 
@@ -83,11 +92,22 @@
 }
 
 .fila-persona::after {
-  content: "›";
+  content: '›';
   margin-left: auto;
   font-size: 24px;
   font-weight: 400;
   color: var(--color-texto-suave);
+}
+
+/* Seguidor: la fila lleva el enlace al perfil y el botón «Quitar» (CS-77) */
+.fila-seguidor {
+  padding-top: var(--espacio-12);
+  padding-bottom: var(--espacio-12);
+}
+
+.fila-seguidor .fila-persona-enlace {
+  padding: 0;
+  color: var(--color-texto);
 }
 
 /* Solicitud recibida: foto y nombre (enlazan al perfil) a la izquierda, botones a la derecha */

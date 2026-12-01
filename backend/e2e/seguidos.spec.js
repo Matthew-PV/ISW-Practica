@@ -1,159 +1,148 @@
 const { test, expect } = require('@playwright/test');
-const { passwordDemo } = require('./credenciales.cjs');
+const { iniciarSesion } = require('./sesion.cjs');
 
 const baseURL = 'http://localhost:3010';
 
 test('El listado de seguidos se actualiza al seguir y dejar de seguir', async ({ page }) => {
+  test.setTimeout(90000);
 
-    test.setTimeout(90000);
+  // 1. Ana inicia sesión
 
-    // 1. Ana inicia sesión
+  await iniciarSesion(page);
 
-    await page.goto(
-        baseURL + '/paginas/acceso/iniciar-sesion.html'
-    );
+  // 2. Consultar el perfil propio
 
-    await page.getByLabel('Email')
-        .fill('demo_ana@planb.local');
+  await page.goto(baseURL + '/paginas/cuenta/perfil.html');
 
-    await page.getByLabel('Contraseña', { exact: true })
-        .fill(passwordDemo);
+  await expect(page.locator('#nombre-perfil')).toHaveText('demo_ana');
 
-    await page.getByRole('button', {
-        name: 'Entrar',
-        exact: true
-    }).click();
+  await expect(page.locator('#total-seguidos')).toHaveText('3');
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_ana');
+  await page
+    .getByRole('tab', {
+      name: 'Siguiendo',
+      exact: true,
+    })
+    .click();
 
-    // 2. Consultar el perfil propio
+  const lista = page.locator('#lista-seguidos');
 
-    await page.goto(
-        baseURL + '/paginas/cuenta/perfil.html'
-    );
+  await expect(
+    lista.locator('a', {
+      hasText: 'demo_sofia',
+    }),
+  ).toBeVisible();
 
-    await expect(page.locator('#nombre-perfil'))
-        .toHaveText('demo_ana');
+  await expect(
+    lista.locator('a', {
+      hasText: 'demo_elena',
+    }),
+  ).toBeVisible();
 
-    await expect(page.locator('#total-seguidos'))
-        .toHaveText('3');
+  await expect(
+    lista.locator('a', {
+      hasText: 'demo_marco',
+    }),
+  ).toBeVisible();
 
-    await page.getByRole('tab', {
-        name: 'Siguiendo',
-        exact: true
-    }).click();
+  await expect(
+    lista.locator('a[href="/paginas/social/usuario.html?nombre=demo_luis"]'),
+  ).toHaveCount(0);
 
-    const lista = page.locator('#lista-seguidos');
+  // 3. Visitar el perfil de Luis
 
-    await expect(lista.locator('a', {
-        hasText: 'demo_sofia'
-    })).toBeVisible();
+  await page.goto(baseURL + '/paginas/social/usuario.html?nombre=demo_luis');
 
-    await expect(lista.locator('a', {
-        hasText: 'demo_elena'
-    })).toBeVisible();
+  await expect(page.locator('#nombre-usuario')).toHaveText('demo_luis');
 
-    await expect(lista.locator('a', {
-        hasText: 'demo_marco'
-    })).toBeVisible();
+  // 4. Seguir a Luis
 
-    await expect(lista.locator(
-        'a[href="/paginas/social/usuario.html?nombre=demo_luis"]'
-    )).toHaveCount(0);
+  await page
+    .getByRole('button', {
+      name: 'Seguir',
+      exact: true,
+    })
+    .click();
 
-    // 3. Visitar el perfil de Luis
+  await expect(
+    page.getByRole('button', {
+      name: 'Dejar de seguir',
+      exact: true,
+    }),
+  ).toBeVisible();
 
-    await page.goto(
-        baseURL + '/paginas/social/usuario.html?nombre=demo_luis'
-    );
+  // 5. Comprobar el listado actualizado
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_luis');
+  await page.goto(baseURL + '/paginas/cuenta/perfil.html');
 
-    // 4. Seguir a Luis
+  await expect(page.locator('#total-seguidos')).toHaveText('4');
 
-    await page.getByRole('button', {
-        name: 'Seguir',
-        exact: true
-    }).click();
+  await page
+    .getByRole('tab', {
+      name: 'Siguiendo',
+      exact: true,
+    })
+    .click();
 
-    await expect(page.getByRole('button', {
-        name: 'Dejar de seguir',
-        exact: true
-    })).toBeVisible();
+  const enlaceLuis = lista.locator('a[href="/paginas/social/usuario.html?nombre=demo_luis"]');
 
-    // 5. Comprobar el listado actualizado
+  await expect(enlaceLuis).toBeVisible();
 
-    await page.goto(
-        baseURL + '/paginas/cuenta/perfil.html'
-    );
+  // 6. Comprobar que persiste después de recargar
 
-    await expect(page.locator('#total-seguidos'))
-        .toHaveText('4');
+  await page.reload();
 
-    await page.getByRole('tab', {
-        name: 'Siguiendo',
-        exact: true
-    }).click();
+  await expect(page.locator('#total-seguidos')).toHaveText('4');
 
-    const enlaceLuis = lista.locator(
-        'a[href="/paginas/social/usuario.html?nombre=demo_luis"]'
-    );
+  await page
+    .getByRole('tab', {
+      name: 'Siguiendo',
+      exact: true,
+    })
+    .click();
 
-    await expect(enlaceLuis).toBeVisible();
+  await expect(enlaceLuis).toBeVisible();
 
-    // 6. Comprobar que persiste después de recargar
+  // 7. Acceder al perfil desde el listado
 
-    await page.reload();
+  await enlaceLuis.click();
 
-    await expect(page.locator('#total-seguidos'))
-        .toHaveText('4');
+  await expect(page.locator('#nombre-usuario')).toHaveText('demo_luis');
 
-    await page.getByRole('tab', {
-        name: 'Siguiendo',
-        exact: true
-    }).click();
+  // 8. Dejar de seguir a Luis
 
-    await expect(enlaceLuis).toBeVisible();
+  await page
+    .getByRole('button', {
+      name: 'Dejar de seguir',
+      exact: true,
+    })
+    .click();
 
-    // 7. Acceder al perfil desde el listado
+  await expect(
+    page.getByRole('button', {
+      name: 'Seguir',
+      exact: true,
+    }),
+  ).toBeVisible();
 
-    await enlaceLuis.click();
+  // 9. Comprobar que desaparece del listado
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_luis');
+  await page.goto(baseURL + '/paginas/cuenta/perfil.html');
 
-    // 8. Dejar de seguir a Luis
+  await expect(page.locator('#total-seguidos')).toHaveText('3');
 
-    await page.getByRole('button', {
-        name: 'Dejar de seguir',
-        exact: true
-    }).click();
+  await page
+    .getByRole('tab', {
+      name: 'Siguiendo',
+      exact: true,
+    })
+    .click();
 
-    await expect(page.getByRole('button', {
-        name: 'Seguir',
-        exact: true
-    })).toBeVisible();
+  await expect(
+    lista.locator('a', {
+      hasText: 'demo_sofia',
+    }),
+  ).toBeVisible();
 
-    // 9. Comprobar que desaparece del listado
-
-    await page.goto(
-        baseURL + '/paginas/cuenta/perfil.html'
-    );
-
-    await expect(page.locator('#total-seguidos'))
-        .toHaveText('3');
-
-    await page.getByRole('tab', {
-        name: 'Siguiendo',
-        exact: true
-    }).click();
-
-    await expect(lista.locator('a', {
-        hasText: 'demo_sofia'
-    })).toBeVisible();
-
-    await expect(enlaceLuis).toHaveCount(0);
-
+  await expect(enlaceLuis).toHaveCount(0);
 });

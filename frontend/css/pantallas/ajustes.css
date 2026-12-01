@@ -11,6 +11,14 @@
   gap: var(--espacio-32);
 }
 
+/* Móvil: la foto va encima de los campos; a dos columnas el formulario se salía de la pantalla */
+@media (max-width: 599.98px) {
+  .ajustes-panel #panel-datos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-24);
+  }
+}
+
 .ajustes-panel #form-password {
   max-width: var(--ancho-formulario);
 }

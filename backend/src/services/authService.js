@@ -2,10 +2,10 @@
 // recuperación de la contraseña por email (CS-64).
 // Capa: servicios (services).
 // Lo usan: routes/authRoutes.js y middlewares/sesionMiddleware.js (obtenerUsuario).
-// Usa: repositories/usuarioRepository.js (leer y crear usuarios), services/captchaService.js
+// Usa: repositories/usuarioRepository.js (leer y crear usuarios), externos/turnstile.js
 //      (comprobar el CAPTCHA), services/shared/nombreUsuario.js (reglas del nombre),
 //      services/shared/password.js (reglas y cifrado de la contraseña, CS-64),
-//      repositories/tokenRecuperacionRepository.js y repositories/emailRepository.js (enlaces
+//      repositories/tokenRecuperacionRepository.js y externos/email.js (enlaces
 //      para restablecer la contraseña, CS-64) y errores.js (errores con código HTTP).
 //
 // Aquí están las reglas: qué datos son válidos, cómo se cifra la contraseña y qué se
@@ -15,8 +15,8 @@ const crypto = require('node:crypto');
 const bcrypt = require('bcrypt');
 const usuarioRepository = require('../repositories/usuarioRepository');
 const tokenRecuperacionRepository = require('../repositories/tokenRecuperacionRepository');
-const emailRepository = require('../repositories/emailRepository');
-const captchaService = require('./captchaService');
+const envioEmail = require('../externos/email');
+const turnstile = require('../externos/turnstile');
 const { validarNombreUsuario } = require('./shared/nombreUsuario');
 const { validarPassword, cifrarPassword, SALT_ROUNDS } = require('./shared/password');
 const { crearError } = require('../errores');
@@ -79,7 +79,7 @@ async function registrar(datos, ip) {
   validarPassword(password, nombreUsuario);
   // El CAPTCHA se comprueba antes de consultar la base de datos: sin él, alguien podría
   // probar emails de forma automática y ver cuáles responden «El email ya está registrado»
-  if (!(await captchaService.verificar(datos.captcha, ip))) {
+  if (!(await turnstile.verificar(datos.captcha, ip))) {
     throw crearError('No se ha podido comprobar que no eres un robot. Inténtalo de nuevo.', 400);
   }
 
@@ -166,11 +166,13 @@ async function solicitarRecuperacion(datos) {
   // El envío no se espera: así la respuesta tarda lo mismo exista o no el email. Si falla, se
   // anota en la consola del servidor y la petición no falla.
   Promise.resolve()
-    .then(() => emailRepository.enviar({
-      para: usuario.email,
-      asunto: 'Restablecer tu contraseña de PlanB',
-      texto: `Para elegir una contraseña nueva, abre este enlace (sirve una sola vez y caduca en ${MINUTOS_ENLACE} minutos):\n\n${enlace}\n\nSi no lo has pedido tú, ignora este email.`,
-    }))
+    .then(() =>
+      envioEmail.enviar({
+        para: usuario.email,
+        asunto: 'Restablecer tu contraseña de PlanB',
+        texto: `Para elegir una contraseña nueva, abre este enlace (sirve una sola vez y caduca en ${MINUTOS_ENLACE} minutos):\n\n${enlace}\n\nSi no lo has pedido tú, ignora este email.`,
+      }),
+    )
     .catch((err) => console.error('No se ha podido enviar el email de recuperación:', err));
 }
 
@@ -190,10 +192,20 @@ async function restablecerPassword(datos) {
   validarPassword(nueva, enlace.usuario.nombreUsuario);
 
   // Si otra petición ha usado el enlace mientras tanto, no se cambia nada
-  const cambiada = await tokenRecuperacionRepository.restablecerPassword(tokenHash, await cifrarPassword(nueva), ahora);
+  const cambiada = await tokenRecuperacionRepository.restablecerPassword(
+    tokenHash,
+    await cifrarPassword(nueva),
+    ahora,
+  );
   if (!cambiada) {
     throw crearError(ENLACE_NO_VALIDO, 400);
   }
 }
 
-module.exports = { registrar, iniciarSesion, obtenerUsuario, solicitarRecuperacion, restablecerPassword };
+module.exports = {
+  registrar,
+  iniciarSesion,
+  obtenerUsuario,
+  solicitarRecuperacion,
+  restablecerPassword,
+};

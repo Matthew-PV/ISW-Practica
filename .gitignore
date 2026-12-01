@@ -4,9 +4,10 @@
 .env
 .env.*
 !.env.example
-# Valores de la base de datos local para las pruebas: son los de docker-compose.yml, no son secretos
+# Valores de la base de datos local para las pruebas y la demo: son los de docker-compose.yml, no son secretos
 !.env.test
 !.env.demo
+!.env.e2e
 *.pem
 *.key
 
@@ -39,8 +40,6 @@ cookies.txt
 # Archivos de bloqueo que crean Office y LibreOffice mientras un documento está abierto
 ~$*
 .~lock.*#
-
-backend/reports/
 
 # Informes generados por las pruebas
 backend/reports/

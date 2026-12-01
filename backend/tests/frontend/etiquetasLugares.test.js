@@ -15,14 +15,22 @@ test.each([
   ['shop', 'desconocido', 'Comercio'],
   ['desconocida', 'stop', 'Lugar'],
 ])('%s/%s se presenta como %s', (categoria, tipo, etiqueta) => {
-  const ficha = window.crearFichaLugar({ proveedorId: `osm:N1:${categoria}`, tipo,
-    nombre: 'La Latina', direccion: 'Madrid' });
+  const ficha = window.crearFichaLugar({
+    proveedorId: `osm:N1:${categoria}`,
+    tipo,
+    nombre: 'La Latina',
+    direccion: 'Madrid',
+  });
   expect(ficha.querySelector('.ficha-lugar-detalle').textContent).toBe(`${etiqueta} · Madrid`);
 });
 
 test('mantiene las etiquetas del catálogo anterior y trata el texto como texto', () => {
-  const ficha = window.crearFichaLugar({ proveedorId: 'demo-plaza', tipo: 'Plaza',
-    nombre: '<img src=x>', direccion: 'Madrid' });
+  const ficha = window.crearFichaLugar({
+    proveedorId: 'demo-plaza',
+    tipo: 'Plaza',
+    nombre: '<img src=x>',
+    direccion: 'Madrid',
+  });
   expect(ficha.querySelector('.ficha-lugar-detalle').textContent).toBe('Plaza · Madrid');
   expect(ficha.querySelector('img')).toBeNull();
 });

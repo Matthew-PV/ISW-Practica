@@ -17,7 +17,13 @@ let usuario;
 let guardadas;
 
 beforeAll(async () => {
-  usuario = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', passwordHash: await bcrypt.hash('secreta123', 4), foto: null };
+  usuario = {
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
+    passwordHash: await bcrypt.hash('secreta123', 4),
+    foto: null,
+  };
 });
 
 beforeEach(() => {
@@ -31,8 +37,15 @@ beforeEach(() => {
     guardadas.push(experiencia);
     return experiencia;
   });
-  experienciaRepository.buscarPorId.mockImplementation(async (id) => guardadas.find((e) => e.id === id) ?? null);
-  experienciaRepository.actualizar.mockImplementation(async (id, cambios) => Object.assign(guardadas.find((e) => e.id === id), cambios));
+  experienciaRepository.buscarPorId.mockImplementation(
+    async (id) => guardadas.find((e) => e.id === id) ?? null,
+  );
+  experienciaRepository.actualizar.mockImplementation(async (id, cambios) =>
+    Object.assign(
+      guardadas.find((e) => e.id === id),
+      cambios,
+    ),
+  );
 });
 
 async function agenteConSesion() {
@@ -57,7 +70,9 @@ test('un valor fuera de la lista no se acepta al crear ni al editar', async () =
   expect(experienciaRepository.crear).not.toHaveBeenCalled();
 
   const creada = await agente.post('/api/experiencias').send({ ...DATOS, tipo: 'Naturaleza' });
-  const editada = await agente.patch(`/api/experiencias/${creada.body.id}`).send({ tipo: 'Escalada' });
+  const editada = await agente
+    .patch(`/api/experiencias/${creada.body.id}`)
+    .send({ tipo: 'Escalada' });
   expect(editada.status).toBe(400);
   expect(guardadas[0].tipo).toBe('Naturaleza');
 });

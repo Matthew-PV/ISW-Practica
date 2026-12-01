@@ -7,6 +7,7 @@
 // modifica la tabla Valoracion.
 const prisma = require('./shared/prisma');
 const { USUARIO_PUBLICO } = require('./shared/camposPublicos');
+const { nullSi } = require('./shared/carreras');
 const { esAmigoDe } = require('./shared/condicionesAmistad');
 
 // Crea la valoración o, si el usuario ya había valorado esa experiencia, sustituye su
@@ -29,6 +30,16 @@ async function guardar({ usuarioId, experienciaId, puntuacion, comentario }) {
     });
     return { valoracion, creada: false };
   }
+}
+
+// CS-77: borra la valoración de un usuario en una experiencia. Devuelve null si no existe (no la
+// había hecho o otra petición ya la borró).
+async function borrar(usuarioId, experienciaId) {
+  return nullSi('P2025', () =>
+    prisma.valoracion.delete({
+      where: { usuarioId_experienciaId: { usuarioId, experienciaId } },
+    }),
+  );
 }
 
 // Datos públicos del autor de cada valoración (nunca su email).
@@ -58,15 +69,19 @@ async function listar(experienciaId, despuesDe, cantidad) {
 // la enviara quien la enviara) o por quienes lo siguen, por páginas. El filtro va dentro de la
 // misma consulta, así que no hace falta cargar antes la lista de amigos y seguidores.
 async function listarDeRelacionados(experienciaId, usuarioId, despuesDe, cantidad) {
-  return listarPagina({
-    experienciaId,
-    usuario: {
-      OR: [
-        ...esAmigoDe(usuarioId),
-        { seguimientosRealizados: { some: { seguidoId: usuarioId } } },
-      ],
+  return listarPagina(
+    {
+      experienciaId,
+      usuario: {
+        OR: [
+          ...esAmigoDe(usuarioId),
+          { seguimientosRealizados: { some: { seguidoId: usuarioId } } },
+        ],
+      },
     },
-  }, despuesDe, cantidad);
+    despuesDe,
+    cantidad,
+  );
 }
 
 // CS-63: la valoración de un usuario en una experiencia, o null si todavía no la ha valorado.
@@ -80,13 +95,27 @@ async function obtenerPorUsuarioYExperiencia(usuarioId, experienciaId) {
 // { porPuntuacion: [{ puntuacion, cantidad }], comentarios } (solo las puntuaciones que aparecen).
 async function resumir(experienciaId) {
   const [grupos, comentarios] = await Promise.all([
-    prisma.valoracion.groupBy({ by: ['puntuacion'], where: { experienciaId }, _count: { _all: true } }),
+    prisma.valoracion.groupBy({
+      by: ['puntuacion'],
+      where: { experienciaId },
+      _count: { _all: true },
+    }),
     prisma.valoracion.count({ where: { experienciaId, comentario: { not: null } } }),
   ]);
   return {
-    porPuntuacion: grupos.map((grupo) => ({ puntuacion: grupo.puntuacion, cantidad: grupo._count._all })),
+    porPuntuacion: grupos.map((grupo) => ({
+      puntuacion: grupo.puntuacion,
+      cantidad: grupo._count._all,
+    })),
     comentarios,
   };
 }
 
-module.exports = { guardar, listar, listarDeRelacionados, obtenerPorUsuarioYExperiencia, resumir };
+module.exports = {
+  guardar,
+  borrar,
+  listar,
+  listarDeRelacionados,
+  obtenerPorUsuarioYExperiencia,
+  resumir,
+};

@@ -25,7 +25,7 @@ describe('cabeceras de seguridad', () => {
     const res = await request(app).get('/');
 
     expect(res.headers['content-security-policy']).toContain(
-      "img-src 'self' data: https://res.cloudinary.com https://tile.openstreetmap.org https://upload.wikimedia.org"
+      "img-src 'self' data: https://res.cloudinary.com https://tile.openstreetmap.org https://upload.wikimedia.org",
     );
   });
 

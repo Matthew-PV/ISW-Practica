@@ -10,7 +10,11 @@
 // Lo único propio de esta capa es la sesión (abrirla y cerrarla), porque es cosa de HTTP.
 const express = require('express');
 const authService = require('../services/authService');
-const { limiteLogin, limiteRegistro, limiteRecuperacion } = require('../middlewares/limitesMiddleware');
+const {
+  limiteLogin,
+  limiteRegistro,
+  limiteRecuperacion,
+} = require('../middlewares/limitesMiddleware');
 const { requiereSesion } = require('../middlewares/sesionMiddleware');
 
 const router = express.Router();
@@ -77,7 +81,10 @@ router.get('/yo', requiereSesion, (req, res) => {
 // Responde siempre lo mismo, exista o no el email, para no revelar qué emails están registrados.
 router.post('/recuperar', limiteRecuperacion, async (req, res) => {
   await authService.solicitarRecuperacion(req.body);
-  res.json({ mensaje: 'Si el email está registrado, te hemos enviado un enlace para restablecer la contraseña.' });
+  res.json({
+    mensaje:
+      'Si el email está registrado, te hemos enviado un enlace para restablecer la contraseña.',
+  });
 });
 
 // POST /api/auth/restablecer → authService.restablecerPassword

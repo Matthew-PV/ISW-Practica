@@ -1,7 +1,7 @@
 # Arte de PlanB: cómo se ve
 
-> Colores, tipografía, bordes, componentes e interacciones, para que todas las pantallas sean consistentes. La estructura de cada pantalla está en [diseno.md](diseno.md). Una vista de conjunto está en [diseno/guia-estilo.svg](diseno/guia-estilo.svg).
-> Estado: **aplicada** en el CSS y las pantallas existentes (dirección «Verbena», ver [la decisión](decisiones/2026-10-27-identidad-verbena.md) y [la de su implementación](decisiones/2026-10-27-implementacion-verbena.md)). Faltan las pantallas del sitemap que aún no existen. Solo escritorio (1024 px o más).
+> Colores, tipografía, bordes, componentes e interacciones, para que todas las pantallas sean consistentes. Las pantallas y su navegación están en [frontend.md](frontend.md). Una vista de conjunto está en [diseno/guia-estilo.svg](diseno/guia-estilo.svg).
+> Estado: **aplicada** en el CSS y las pantallas existentes (dirección «Verbena», ver [la decisión](decisiones/2026-10-27-identidad-verbena.md) y [la de su implementación](decisiones/2026-10-27-implementacion-verbena.md)). Solo escritorio (1024 px o más).
 
 ## Cómo se usa este documento
 
@@ -127,7 +127,7 @@ Escala de múltiplos de 4 px: **4, 8, 12, 16, 24, 32 y 48**. Entre bloques de un
 
 ## Iconos
 
-Iconos de línea en **SVG en línea** (24 px, trazo de 2 px, `currentColor`, `aria-hidden`), siempre acompañados de su texto o de `aria-label`. Sin biblioteca externa: ver la [decisión](decisiones/2026-10-27-implementacion-verbena.md). Iconos de categoría y de navegación: ver [diseno.md](diseno.md).
+Iconos de línea en **SVG en línea** (24 px, trazo de 2 px, `currentColor`, `aria-hidden`), siempre acompañados de su texto o de `aria-label`. Sin biblioteca externa: ver la [decisión](decisiones/2026-10-27-implementacion-verbena.md).
 
 ## Componentes
 
@@ -189,7 +189,7 @@ Para toda acción con espera (buscar, entrar, guardar, cerrar sesión).
 
 ### Barra de pestañas de sección
 
-- Fila bajo la cabecera con las secciones principales: Inicio, Explorar, Mis planes, Amigos (lista definitiva en [sitemap.mmd](sitemap.mmd)).
+- Fila bajo la cabecera con las secciones principales: Inicio, Explorar, Mis planes, Amigos (ver el [mapa de navegación](frontend.md#mapa-de-navegación)).
 - Cada pestaña: 44 px de alto, icono de 20 px y texto. La activa: texto `--color-texto` en negrita, línea de 3 px `--color-primario` debajo y `aria-current="page"`; las demás, texto `--color-texto-suave`.
 - Ratón encima: fondo `--color-superficie`. Pulsada: fondo `--color-melocoton`. Foco: anillo.
 
@@ -313,9 +313,3 @@ Solo en `index.html`, en CSS y sin scripts. Nunca se anima lo que se lee o se pu
 ## Estado de la aplicación
 
 Aplicado: paleta y botones, cabecera blanca con logo y buscador en píldora, pestañas subrayadas, landing con ilustración y banda ciruela, tarjetas con bloque de color por categoría (`crearBloqueCategoria` en `js/shared/pantalla.js`) y estados vacíos con ilustración animada (`.estado-vacio`: mancha de color y un objeto que se mueve; CSS embebido en el SVG).
-
-Pendiente: chips de categoría y filas de actividad en las pantallas con sesión, «Crear plan» y notificaciones en la cabecera, y las pantallas nuevas del sitemap.
-
-## Aplicación pantalla por pantalla
-
-Ninguna pantalla usa todavía esta versión de la guía; la anterior se aplicó en CS-66.

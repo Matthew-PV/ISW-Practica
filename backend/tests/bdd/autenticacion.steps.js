@@ -2,23 +2,9 @@ const assert = require('node:assert/strict');
 const { Given, When, Then, After, AfterAll } = require('@cucumber/cucumber');
 const request = require('supertest');
 const bcrypt = require('bcrypt');
-const captchaService = require('../../src/services/captchaService');
+const turnstile = require('../../src/externos/turnstile');
 const crypto = require('node:crypto');
-const emailRepository = require('../../src/repositories/emailRepository');
-
-// Seguridad: jamás ejecutar estas pruebas contra la BD compartida.
-if (!process.env.DATABASE_URL) {
-  throw new Error('Falta DATABASE_URL para las pruebas BDD');
-}
-
-const base = new URL(process.env.DATABASE_URL);
-
-if (
-  !['localhost', '127.0.0.1'].includes(base.hostname) ||
-  base.pathname !== '/planb'
-) {
-  throw new Error('BDD solo puede utilizar la base de datos local planb');
-}
+const envioEmail = require('../../src/externos/email');
 
 process.env.SESSION_SECRET = 'clave-local-exclusiva-para-bdd';
 
@@ -42,12 +28,10 @@ Given('que existe un usuario registrado', async function () {
 });
 
 When('intenta iniciar sesión con una contraseña incorrecta', async function () {
-  this.respuesta = await this.agente
-    .post('/api/auth/login')
-    .send({
-      email: this.usuario.email,
-      password: 'Incorrecta123',
-    });
+  this.respuesta = await this.agente.post('/api/auth/login').send({
+    email: this.usuario.email,
+    password: 'Incorrecta123',
+  });
 });
 
 Then('recibe un error 401', function () {
@@ -72,14 +56,11 @@ AfterAll(async function () {
   await prisma.$disconnect();
 });
 
-
 When('introduce su email y contraseña correctos', async function () {
-  this.respuesta = await this.agente
-    .post('/api/auth/login')
-    .send({
-      email: this.usuario.email,
-      password: 'Correcta123',
-    });
+  this.respuesta = await this.agente.post('/api/auth/login').send({
+    email: this.usuario.email,
+    password: 'Correcta123',
+  });
 });
 
 Then('puede iniciar sesión', function () {
@@ -110,12 +91,10 @@ Given('que un usuario tiene una sesión iniciada', async function () {
 
   this.agente = request.agent(app);
 
-  const respuesta = await this.agente
-    .post('/api/auth/login')
-    .send({
-      email: this.usuario.email,
-      password: 'Correcta123',
-    });
+  const respuesta = await this.agente.post('/api/auth/login').send({
+    email: this.usuario.email,
+    password: 'Correcta123',
+  });
 
   assert.equal(respuesta.status, 200);
 });
@@ -133,7 +112,6 @@ Then('deja de poder consultar sus datos privados', async function () {
 
   assert.equal(respuesta.status, 401);
 });
-
 
 Given('que una persona no tiene cuenta en PlanB', async function () {
   const sufijo = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
@@ -162,14 +140,12 @@ Given('proporciona datos válidos', function () {
 
 Given('supera la comprobación CAPTCHA', function () {
   // Solo se simula el servicio externo de Cloudflare.
-  this.verificadorCaptchaOriginal = captchaService.verificar;
-  captchaService.verificar = async () => true;
+  this.verificadorCaptchaOriginal = turnstile.verificar;
+  turnstile.verificar = async () => true;
 });
 
 When('solicita registrarse', async function () {
-  this.respuesta = await this.agente
-    .post('/api/auth/registro')
-    .send(this.registro);
+  this.respuesta = await this.agente.post('/api/auth/registro').send(this.registro);
 });
 
 Then('se crea su cuenta', async function () {
@@ -194,7 +170,7 @@ Then('se inicia su sesión automáticamente', async function () {
 // Restaurar CAPTCHA y borrar el usuario temporal.
 After(async function () {
   if (this.verificadorCaptchaOriginal) {
-    captchaService.verificar = this.verificadorCaptchaOriginal;
+    turnstile.verificar = this.verificadorCaptchaOriginal;
   }
 
   if (this.registro?.email) {
@@ -203,7 +179,6 @@ After(async function () {
     });
   }
 });
-
 
 Given('que Ana tiene una cuenta registrada', async function () {
   const sufijo = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
@@ -218,10 +193,10 @@ Given('que Ana tiene una cuenta registrada', async function () {
   });
 
   // Capturamos el email sin enviarlo realmente.
-  this.envioEmailOriginal = emailRepository.enviar;
+  this.envioEmailOriginal = envioEmail.enviar;
   this.correoRecuperacion = null;
 
-  emailRepository.enviar = async (correo) => {
+  envioEmail.enviar = async (correo) => {
     this.correoRecuperacion = correo;
   };
 });
@@ -266,10 +241,9 @@ Then('se genera un enlace de recuperación válido durante 30 minutos', async fu
 // Restauramos el envío original al acabar el escenario.
 After(function () {
   if (this.envioEmailOriginal) {
-    emailRepository.enviar = this.envioEmailOriginal;
+    envioEmail.enviar = this.envioEmailOriginal;
   }
 });
-
 
 Given('que Ana ha solicitado recuperar su contraseña', async function () {
   const sufijo = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
@@ -285,10 +259,10 @@ Given('que Ana ha solicitado recuperar su contraseña', async function () {
   });
 
   // Simulamos el envío del correo sin utilizar SMTP real.
-  this.envioEmailOriginal = emailRepository.enviar;
+  this.envioEmailOriginal = envioEmail.enviar;
   this.correoRecuperacion = null;
 
-  emailRepository.enviar = async (correo) => {
+  envioEmail.enviar = async (correo) => {
     this.correoRecuperacion = correo;
   };
 
@@ -305,17 +279,13 @@ Given('que Ana ha solicitado recuperar su contraseña', async function () {
 Given('dispone de un enlace de recuperación válido', async function () {
   assert.ok(this.correoRecuperacion, 'No se ha generado el correo');
 
-  const coincidencia = this.correoRecuperacion.texto.match(
-    /token=([0-9a-f]{64})/
-  );
+  const coincidencia = this.correoRecuperacion.texto.match(/token=([0-9a-f]{64})/);
 
   assert.ok(coincidencia, 'No se encuentra el token de recuperación');
 
   this.tokenRecuperacion = coincidencia[1];
 
-  const hash = crypto.createHash('sha256')
-    .update(this.tokenRecuperacion)
-    .digest('hex');
+  const hash = crypto.createHash('sha256').update(this.tokenRecuperacion).digest('hex');
 
   const enlace = await prisma.tokenRecuperacion.findFirst({
     where: {
@@ -330,12 +300,10 @@ Given('dispone de un enlace de recuperación válido', async function () {
 });
 
 When('establece una nueva contraseña que cumple los requisitos', async function () {
-  this.respuesta = await request(app)
-    .post('/api/auth/restablecer')
-    .send({
-      token: this.tokenRecuperacion,
-      nueva: 'Nueva12345',
-    });
+  this.respuesta = await request(app).post('/api/auth/restablecer').send({
+    token: this.tokenRecuperacion,
+    nueva: 'Nueva12345',
+  });
 });
 
 Then('la contraseña se actualiza correctamente', async function () {
@@ -347,45 +315,31 @@ Then('la contraseña se actualiza correctamente', async function () {
 
   assert.ok(usuarioActualizado);
 
-  const nuevaFunciona = await bcrypt.compare(
-    'Nueva12345',
-    usuarioActualizado.passwordHash
-  );
+  const nuevaFunciona = await bcrypt.compare('Nueva12345', usuarioActualizado.passwordHash);
 
-  const antiguaFunciona = await bcrypt.compare(
-    'Antigua123',
-    usuarioActualizado.passwordHash
-  );
+  const antiguaFunciona = await bcrypt.compare('Antigua123', usuarioActualizado.passwordHash);
 
   assert.equal(nuevaFunciona, true);
   assert.equal(antiguaFunciona, false);
 });
 
 Then('el enlace de recuperación no puede volver a utilizarse', async function () {
-  const respuesta = await request(app)
-    .post('/api/auth/restablecer')
-    .send({
-      token: this.tokenRecuperacion,
-      nueva: 'Otra123456',
-    });
+  const respuesta = await request(app).post('/api/auth/restablecer').send({
+    token: this.tokenRecuperacion,
+    nueva: 'Otra123456',
+  });
 
   assert.equal(respuesta.status, 400);
-  assert.equal(
-    respuesta.body.error,
-    'El enlace no es válido o ha caducado'
-  );
+  assert.equal(respuesta.body.error, 'El enlace no es válido o ha caducado');
 
   // La nueva contraseña debe seguir funcionando.
-  const login = await request(app)
-    .post('/api/auth/login')
-    .send({
-      email: this.usuario.email,
-      password: 'Nueva12345',
-    });
+  const login = await request(app).post('/api/auth/login').send({
+    email: this.usuario.email,
+    password: 'Nueva12345',
+  });
 
   assert.equal(login.status, 200);
 });
-
 
 Given('que existe un email que no pertenece a ningún usuario', async function () {
   const sufijo = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
@@ -408,10 +362,10 @@ Given('que existe un email que no pertenece a ningún usuario', async function (
   assert.equal(inexistente, null);
 
   // Evitamos enviar correos reales durante la prueba.
-  this.envioEmailOriginal = emailRepository.enviar;
+  this.envioEmailOriginal = envioEmail.enviar;
   this.correosCapturados = [];
 
-  emailRepository.enviar = async (correo) => {
+  envioEmail.enviar = async (correo) => {
     this.correosCapturados.push(correo);
   };
 });
@@ -436,10 +390,7 @@ Then('el servidor responde con estado 200', function () {
 });
 
 Then('muestra el mismo mensaje que para un email registrado', function () {
-  assert.deepEqual(
-    this.respuestaInexistente.body,
-    this.respuestaExistente.body
-  );
+  assert.deepEqual(this.respuestaInexistente.body, this.respuestaExistente.body);
 
   // Solo debe generarse un correo para la cuenta real.
   assert.equal(this.correosCapturados.length, 1);

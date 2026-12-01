@@ -9,7 +9,12 @@ const seguimientoRepository = require('../../src/repositories/seguimientoReposit
 const { obtenerPerfilPublico } = require('../../src/services/usuarioService');
 const { FOTO_POR_DEFECTO } = require('../../src/services/shared/fotoPorDefecto');
 
-const ANA = { id: 2, nombreUsuario: 'ana', foto: 'https://res.cloudinary.com/demo/ana.png', ciudad: 'Madrid' };
+const ANA = {
+  id: 2,
+  nombreUsuario: 'ana',
+  foto: 'https://res.cloudinary.com/demo/ana.png',
+  ciudad: 'Madrid',
+};
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -27,8 +32,13 @@ test('devuelve los datos públicos y los contadores, sin email', async () => {
   expect(amistadRepository.contarAmigos).toHaveBeenCalledWith(2);
   expect(seguimientoRepository.contarSeguidores).toHaveBeenCalledWith(2);
   expect(perfil).toEqual({
-    id: 2, nombreUsuario: 'ana', foto: ANA.foto, ciudad: 'Madrid',
-    amigos: 3, seguidores: 5, esPropio: false,
+    id: 2,
+    nombreUsuario: 'ana',
+    foto: ANA.foto,
+    ciudad: 'Madrid',
+    amigos: 3,
+    seguidores: 5,
+    esPropio: false,
     relacion: { amistad: 'ninguna', amistadId: null, siguiendo: false },
   });
   expect(perfil).not.toHaveProperty('email');
@@ -43,7 +53,12 @@ test('muestra la imagen por defecto si no tiene foto', async () => {
 });
 
 test('relación «enviada»: yo le envié una solicitud pendiente', async () => {
-  amistadRepository.buscarEntreUsuarios.mockResolvedValue({ id: 10, solicitanteId: 1, destinatarioId: 2, estado: 'PENDIENTE' });
+  amistadRepository.buscarEntreUsuarios.mockResolvedValue({
+    id: 10,
+    solicitanteId: 1,
+    destinatarioId: 2,
+    estado: 'PENDIENTE',
+  });
 
   const perfil = await obtenerPerfilPublico(1, 'ana');
 
@@ -52,7 +67,12 @@ test('relación «enviada»: yo le envié una solicitud pendiente', async () => 
 });
 
 test('relación «recibida»: ella me envió una solicitud pendiente', async () => {
-  amistadRepository.buscarEntreUsuarios.mockResolvedValue({ id: 10, solicitanteId: 2, destinatarioId: 1, estado: 'PENDIENTE' });
+  amistadRepository.buscarEntreUsuarios.mockResolvedValue({
+    id: 10,
+    solicitanteId: 2,
+    destinatarioId: 1,
+    estado: 'PENDIENTE',
+  });
 
   const perfil = await obtenerPerfilPublico(1, 'ana');
 
@@ -60,7 +80,12 @@ test('relación «recibida»: ella me envió una solicitud pendiente', async () 
 });
 
 test('relación «amigos»: la amistad está aceptada', async () => {
-  amistadRepository.buscarEntreUsuarios.mockResolvedValue({ id: 10, solicitanteId: 2, destinatarioId: 1, estado: 'ACEPTADA' });
+  amistadRepository.buscarEntreUsuarios.mockResolvedValue({
+    id: 10,
+    solicitanteId: 2,
+    destinatarioId: 1,
+    estado: 'ACEPTADA',
+  });
 
   const perfil = await obtenerPerfilPublico(1, 'ana');
 

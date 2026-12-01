@@ -20,9 +20,15 @@ function claveDePareja(usuarioAId, usuarioBId) {
 // Devuelve null si ya hay una relación entre los dos usuarios, en cualquier sentido: con dos
 // solicitudes cruzadas simultáneas, la restricción única de parejaClave deja crear solo una.
 async function crear(solicitanteId, destinatarioId) {
-  return nullSi('P2002', () => prisma.amistad.create({
-    data: { solicitanteId, destinatarioId, parejaClave: claveDePareja(solicitanteId, destinatarioId) },
-  }));
+  return nullSi('P2002', () =>
+    prisma.amistad.create({
+      data: {
+        solicitanteId,
+        destinatarioId,
+        parejaClave: claveDePareja(solicitanteId, destinatarioId),
+      },
+    }),
+  );
 }
 
 // Condición «amistades de este usuario», la enviara él o la recibiera.
@@ -33,7 +39,9 @@ function deUsuario(usuarioId) {
 // Busca la única relación que puede haber entre dos usuarios, sin importar quién la inició (por
 // su clave de pareja, que es única). El servicio decidirá si el estado permite la acción.
 async function buscarEntreUsuarios(usuarioAId, usuarioBId) {
-  return prisma.amistad.findUnique({ where: { parejaClave: claveDePareja(usuarioAId, usuarioBId) } });
+  return prisma.amistad.findUnique({
+    where: { parejaClave: claveDePareja(usuarioAId, usuarioBId) },
+  });
 }
 
 // Las relaciones (pendientes o aceptadas) de un usuario con cada una de las personas indicadas,
@@ -52,11 +60,13 @@ async function buscarPorId(id) {
 // Cambia una solicitud pendiente a amistad aceptada. Devuelve null si ya no existe
 // (otra petición la borró entre la comprobación del servicio y este cambio).
 async function aceptar(id) {
-  return nullSi('P2025', () => prisma.amistad.update({
-    // Solo si sigue pendiente: otra petición pudo haberla resuelto antes
-    where: { id, estado: 'PENDIENTE' },
-    data: { estado: 'ACEPTADA' },
-  }));
+  return nullSi('P2025', () =>
+    prisma.amistad.update({
+      // Solo si sigue pendiente: otra petición pudo haberla resuelto antes
+      where: { id, estado: 'PENDIENTE' },
+      data: { estado: 'ACEPTADA' },
+    }),
+  );
 }
 
 // Elimina una solicitud rechazada o una amistad aceptada. Con `estado`, solo si sigue en ese estado.
@@ -110,7 +120,6 @@ async function listarAmigos(usuarioId, despuesDe, cantidad) {
     persona: amistad.solicitanteId === usuarioId ? amistad.destinatario : amistad.solicitante,
   }));
 }
-
 
 module.exports = {
   crear,

@@ -9,7 +9,8 @@ const usuarioRepository = require('../../src/repositories/usuarioRepository');
 
 test('pedir el enlace 11 veces seguidas desde la misma IP responde 429', async () => {
   usuarioRepository.buscarPorEmail.mockResolvedValue(null);
-  const intento = () => request(app).post('/api/auth/recuperar').send({ email: 'nadie@ejemplo.com' });
+  const intento = () =>
+    request(app).post('/api/auth/recuperar').send({ email: 'nadie@ejemplo.com' });
 
   for (let i = 0; i < 10; i++) {
     expect((await intento()).status).toBe(200);

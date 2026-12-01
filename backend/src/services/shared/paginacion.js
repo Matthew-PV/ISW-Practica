@@ -19,7 +19,8 @@ function leerPaginacion({ despuesDe, limite } = {}, porDefecto) {
   const cursor = despuesDe === undefined || despuesDe === '' ? null : Number(despuesDe);
   const cantidad = limite === undefined || limite === '' ? porDefecto : Number(limite);
 
-  const cursorValido = cursor === null || (Number.isInteger(cursor) && cursor > 0 && cursor <= ID_MAX);
+  const cursorValido =
+    cursor === null || (Number.isInteger(cursor) && cursor > 0 && cursor <= ID_MAX);
   const cantidadValida = Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= LIMITE_MAX;
   if (!cursorValido || !cantidadValida) {
     throw crearError('La paginación no es válida', 400);

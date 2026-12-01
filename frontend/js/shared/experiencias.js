@@ -17,11 +17,14 @@ const listadoExperiencias = listaConCargarMas({
   pedir: async (cursor) => {
     ocultarMensaje(cajaErrorExperiencias);
     const despuesDe = cursor === null ? '' : `&despuesDe=${cursor}`;
-    const { experiencias, siguiente } = await api(`/experiencias?autor=${encodeURIComponent(autorExperiencias)}${despuesDe}`);
+    const { experiencias, siguiente } = await api(
+      `/experiencias?autor=${encodeURIComponent(autorExperiencias)}${despuesDe}`,
+    );
     return { elementos: experiencias, siguiente };
   },
   crear: (experiencia) => crearTarjetaPlan(experiencia, { conVisibilidad: true }),
-  alFallar: (err, reintentar) => mostrarErrorConReintento(cajaErrorExperiencias, err.message, reintentar),
+  alFallar: (err, reintentar) =>
+    mostrarErrorConReintento(cajaErrorExperiencias, err.message, reintentar),
 });
 
 // Muestra el listado de `nombreUsuario`. La primera vez carga la primera página. Si el listado ya

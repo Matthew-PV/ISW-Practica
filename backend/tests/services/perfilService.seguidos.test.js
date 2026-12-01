@@ -40,13 +40,21 @@ describe('CS-72 · listado de las personas que sigo', () => {
 
   test('lista una página con la foto por defecto de quien no tiene y el cursor de la siguiente', async () => {
     seguimientoRepository.listarSeguidos.mockResolvedValue([
-      { id: 30, persona: ANA }, { id: 29, persona: LUIS }, { id: 28, persona: ANA },
+      { id: 30, persona: ANA },
+      { id: 29, persona: LUIS },
+      { id: 28, persona: ANA },
     ]);
 
-    const resultado = await perfilService.listarSeguidosPropios(7, { despuesDe: '31', limite: '2' });
+    const resultado = await perfilService.listarSeguidosPropios(7, {
+      despuesDe: '31',
+      limite: '2',
+    });
 
     expect(seguimientoRepository.listarSeguidos).toHaveBeenCalledWith(7, 31, 3);
-    expect(resultado).toEqual({ personas: [ANA, { ...LUIS, foto: FOTO_POR_DEFECTO }], siguiente: 29 });
+    expect(resultado).toEqual({
+      personas: [ANA, { ...LUIS, foto: FOTO_POR_DEFECTO }],
+      siguiente: 29,
+    });
   });
 
   test('quien no sigue a nadie recibe una lista vacía y ningún cursor, empezando por el principio con 20', async () => {
@@ -57,8 +65,11 @@ describe('CS-72 · listado de las personas que sigo', () => {
   });
 
   test('rechaza la paginación no válida con un 400 y no consulta la base de datos', async () => {
-    await expect(perfilService.listarSeguidosPropios(7, { despuesDe: 'abc' })).rejects.toMatchObject({
-      status: 400, message: 'La paginación no es válida',
+    await expect(
+      perfilService.listarSeguidosPropios(7, { despuesDe: 'abc' }),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: 'La paginación no es válida',
     });
     expect(seguimientoRepository.listarSeguidos).not.toHaveBeenCalled();
   });

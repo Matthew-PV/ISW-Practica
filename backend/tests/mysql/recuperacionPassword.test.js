@@ -1,13 +1,13 @@
 // CS-64: recuperar la contraseña por email, con MySQL real. El envío del email se simula para
 // leer el enlace que recibiría el usuario. Se ejecuta con `npm run test:mysql`; crea y borra sus datos.
-jest.mock('../../src/repositories/emailRepository', () => ({ enviar: jest.fn(async () => {}) }));
+jest.mock('../../src/externos/email', () => ({ enviar: jest.fn(async () => {}) }));
 
 const crypto = require('node:crypto');
 const request = require('supertest');
 const bcrypt = require('bcrypt');
 const app = require('../../src/app');
 const prisma = require('../../src/repositories/shared/prisma');
-const emailRepository = require('../../src/repositories/emailRepository');
+const envioEmail = require('../../src/externos/email');
 
 const sufijo = `${Date.now()}`;
 let usuario;
@@ -16,13 +16,16 @@ jest.setTimeout(60000);
 
 const sha256 = (texto) => crypto.createHash('sha256').update(texto).digest('hex');
 const pedirEnlace = (email) => request(app).post('/api/auth/recuperar').send({ email });
-const restablecer = (token, nueva) => request(app).post('/api/auth/restablecer').send({ token, nueva });
-const login = (password) => request(app).post('/api/auth/login').send({ email: usuario.email, password });
+const restablecer = (token, nueva) =>
+  request(app).post('/api/auth/restablecer').send({ token, nueva });
+const login = (password) =>
+  request(app).post('/api/auth/login').send({ email: usuario.email, password });
 // El token del último enlace enviado: /paginas/acceso/restablecer.html?token=<64 caracteres hexadecimales>
-const tokenEnviado = () => emailRepository.enviar.mock.calls.at(-1)[0].texto.match(/token=([0-9a-f]{64})/)[1];
+const tokenEnviado = () =>
+  envioEmail.enviar.mock.calls.at(-1)[0].texto.match(/token=([0-9a-f]{64})/)[1];
 
 beforeEach(async () => {
-  emailRepository.enviar.mockClear();
+  envioEmail.enviar.mockClear();
   usuario = await prisma.usuario.create({
     data: {
       nombreUsuario: `ana_${sufijo}_${Math.random().toString(36).slice(2, 7)}`,
@@ -46,8 +49,8 @@ test('la respuesta es la misma exista o no el email, y solo se envía el enlace 
   expect(existente.status).toBe(200);
   expect(inexistente.status).toBe(200);
   expect(inexistente.body).toEqual(existente.body);
-  expect(emailRepository.enviar).toHaveBeenCalledTimes(1);
-  expect(emailRepository.enviar.mock.calls[0][0].para).toBe(usuario.email);
+  expect(envioEmail.enviar).toHaveBeenCalledTimes(1);
+  expect(envioEmail.enviar.mock.calls[0][0].para).toBe(usuario.email);
 });
 
 test('en la base de datos solo se guarda el hash del enlace, que caduca a los 30 minutos', async () => {
@@ -90,11 +93,14 @@ test('el enlace funciona una sola vez: después el login funciona con la nueva y
 test('un enlace caducado o inventado se rechaza y no cambia nada', async () => {
   await pedirEnlace(usuario.email);
   await prisma.tokenRecuperacion.updateMany({
-    where: { usuarioId: usuario.id }, data: { caducaEn: new Date(Date.now() - 1000) },
+    where: { usuarioId: usuario.id },
+    data: { caducaEn: new Date(Date.now() - 1000) },
   });
 
   expect((await restablecer(tokenEnviado(), 'Nueva12345')).status).toBe(400);
-  expect((await restablecer(crypto.randomBytes(32).toString('hex'), 'Nueva12345')).status).toBe(400);
+  expect((await restablecer(crypto.randomBytes(32).toString('hex'), 'Nueva12345')).status).toBe(
+    400,
+  );
   expect((await login('Antigua123')).status).toBe(200);
 });
 
@@ -113,7 +119,10 @@ test('dos restablecimientos simultáneos con el mismo enlace: solo uno funciona'
   await pedirEnlace(usuario.email);
   const token = tokenEnviado();
 
-  const respuestas = await Promise.all([restablecer(token, 'Primera123'), restablecer(token, 'Segunda123')]);
+  const respuestas = await Promise.all([
+    restablecer(token, 'Primera123'),
+    restablecer(token, 'Segunda123'),
+  ]);
 
   expect(respuestas.map((respuesta) => respuesta.status).sort()).toEqual([200, 400]);
 });

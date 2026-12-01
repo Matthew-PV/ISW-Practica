@@ -1,15 +1,17 @@
-
- // Tarjeta de un plan real (los de GET /api/experiencias) y utilidades para
- // todas las pantallas que enseñan planes.
- // Usa crearBloqueCategoria de shared/pantalla.js, que se carga antes.
- //
- // CS-53: mostrar duración y tarifa cuando estén disponibles.
+// Tarjeta de un plan real (los de GET /api/experiencias) y utilidades para
+// todas las pantallas que enseñan planes.
+// Usa crearBloqueCategoria de shared/pantalla.js, que se carga antes.
+//
+// CS-53: mostrar duración y tarifa cuando estén disponibles.
 
 // La tarjeta de un plan, la misma en todas las pantallas. Se puede pulsar entera: el enlace del título
 // se estira hasta cubrirla. Los textos se ponen con textContent para que nunca se interpreten como HTML.
 // `indice` escalona la entrada; `conVisibilidad` añade su etiqueta; `alEditar`, el botón «Editar»;
 // con `enlazar: false` no lleva enlace (vista previa del formulario).
-function crearTarjetaPlan(plan, { indice = 0, conVisibilidad = false, alEditar, enlazar = true } = {}) {
+function crearTarjetaPlan(
+  plan,
+  { indice = 0, conVisibilidad = false, alEditar, enlazar = true } = {},
+) {
   const tarjeta = document.createElement('div');
   tarjeta.className = 'card h-100 tarjeta-experiencia tarjeta-plan';
   tarjeta.dataset.experienciaId = plan.id;
@@ -86,19 +88,11 @@ function crearTarjetaPlan(plan, { indice = 0, conVisibilidad = false, alEditar, 
 // La ciudad del perfil es texto libre.
 // No distingue mayúsculas, acentos ni espacios sobrantes.
 function buscarCiudadPorNombre(nombre, ciudades) {
-  const limpiar = (texto) =>
-    texto
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .trim()
-      .toLowerCase();
+  const limpiar = (texto) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
 
   if (!nombre?.trim()) return null;
 
-  return ciudades.find(
-    (ciudad) =>
-      limpiar(ciudad.nombre) === limpiar(nombre)
-  )?.id ?? null;
+  return ciudades.find((ciudad) => limpiar(ciudad.nombre) === limpiar(nombre))?.id ?? null;
 }
 
 // Pide a GET /api/experiencias los planes que cumplen `filtros`,
@@ -113,12 +107,7 @@ function pedirPlanes(filtros) {
       for (const elemento of valor) parametros.append(nombre, elemento);
       continue;
     }
-    if (
-      valor !== undefined &&
-      valor !== null &&
-      valor !== '' &&
-      valor !== false
-    ) {
+    if (valor !== undefined && valor !== null && valor !== '' && valor !== false) {
       parametros.set(nombre, valor);
     }
   }

@@ -53,7 +53,10 @@ function crearMenuMomentos(raiz, { momentos, vacio, conModo = false }) {
     caja.className = 'menu-momentos-modo';
     caja.setAttribute('role', 'group');
     caja.setAttribute('aria-label', 'Coincidir con');
-    for (const [clave, texto] of [['alguno', 'Alguno'], ['todos', 'Todos']]) {
+    for (const [clave, texto] of [
+      ['alguno', 'Alguno'],
+      ['todos', 'Todos'],
+    ]) {
       const botonModo = document.createElement('button');
       botonModo.type = 'button';
       botonModo.dataset.modo = clave;
@@ -78,12 +81,20 @@ function crearMenuMomentos(raiz, { momentos, vacio, conModo = false }) {
   raiz.replaceChildren(boton, panel);
 
   const casillas = () => [...panel.querySelectorAll('input[name="momentos"]')];
-  const leer = () => casillas().filter((casilla) => casilla.checked).map((casilla) => casilla.value);
+  const leer = () =>
+    casillas()
+      .filter((casilla) => casilla.checked)
+      .map((casilla) => casilla.value);
 
   // El botón resume lo marcado: hasta dos por su nombre y, si hay más, cuántos
   function resumir() {
     const lista = leer();
-    boton.textContent = lista.length === 0 ? vacio : lista.length <= 2 ? lista.join(', ') : `${lista.length} elegidos`;
+    boton.textContent =
+      lista.length === 0
+        ? vacio
+        : lista.length <= 2
+          ? lista.join(', ')
+          : `${lista.length} elegidos`;
     quitar.disabled = lista.length === 0;
   }
 
@@ -96,7 +107,8 @@ function crearMenuMomentos(raiz, { momentos, vacio, conModo = false }) {
   // «Alguno»: planes con cualquiera de los momentos marcados; «Todos»: con todos ellos
   function marcarModo(nuevo) {
     modo = nuevo === 'todos' ? 'todos' : 'alguno';
-    for (const botonModo of botonesModo) botonModo.setAttribute('aria-pressed', String(botonModo.dataset.modo === modo));
+    for (const botonModo of botonesModo)
+      botonModo.setAttribute('aria-pressed', String(botonModo.dataset.modo === modo));
   }
 
   const abrir = (si) => {

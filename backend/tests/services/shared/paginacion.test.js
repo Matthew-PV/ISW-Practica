@@ -8,7 +8,10 @@ describe('leerPaginacion', () => {
   });
 
   test('convierte los parámetros de la URL, que llegan como texto', () => {
-    expect(leerPaginacion({ despuesDe: '57', limite: '20' }, 10)).toEqual({ despuesDe: 57, limite: 20 });
+    expect(leerPaginacion({ despuesDe: '57', limite: '20' }, 10)).toEqual({
+      despuesDe: 57,
+      limite: 20,
+    });
   });
 
   test.each(['1', '50'])('acepta el límite %s', (limite) => {
@@ -16,18 +19,24 @@ describe('leerPaginacion', () => {
   });
 
   test.each([
-    ['limite', '0'], ['limite', '51'], ['limite', 'x'], ['limite', '1.5'],
-    ['despuesDe', '0'], ['despuesDe', '-1'], ['despuesDe', 'x'],
+    ['limite', '0'],
+    ['limite', '51'],
+    ['limite', 'x'],
+    ['limite', '1.5'],
+    ['despuesDe', '0'],
+    ['despuesDe', '-1'],
+    ['despuesDe', 'x'],
   ])('rechaza %s=%p con 400', (parametro, valor) => {
     expect(() => leerPaginacion({ [parametro]: valor }, 10)).toThrow(
-      expect.objectContaining({ status: 400, message: 'La paginación no es válida' })
+      expect.objectContaining({ status: 400, message: 'La paginación no es válida' }),
     );
   });
 });
 
 describe('cortarPagina', () => {
   // El repositorio pide limite + 1 filas, ordenadas por id de mayor a menor
-  const filas = (desde, cantidad) => Array.from({ length: cantidad }, (_, i) => ({ id: desde - i }));
+  const filas = (desde, cantidad) =>
+    Array.from({ length: cantidad }, (_, i) => ({ id: desde - i }));
 
   test('si llega una fila de más, hay otra página y empieza después del último elemento', () => {
     const { elementos, siguiente } = cortarPagina(filas(20, 11), 10);
@@ -37,10 +46,16 @@ describe('cortarPagina', () => {
   });
 
   test.each([[3], [10], [0]])('con %i filas y límite 10 no hay página siguiente', (cantidad) => {
-    expect(cortarPagina(filas(20, cantidad), 10)).toEqual({ elementos: filas(20, cantidad), siguiente: null });
+    expect(cortarPagina(filas(20, cantidad), 10)).toEqual({
+      elementos: filas(20, cantidad),
+      siguiente: null,
+    });
   });
 });
 
 test('despuesDe y limite vacíos (?despuesDe=&limite=) cuentan como ausentes', () => {
-  expect(leerPaginacion({ despuesDe: '', limite: '' }, 10)).toEqual({ despuesDe: null, limite: 10 });
+  expect(leerPaginacion({ despuesDe: '', limite: '' }, 10)).toEqual({
+    despuesDe: null,
+    limite: 10,
+  });
 });

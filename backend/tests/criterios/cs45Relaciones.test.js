@@ -45,8 +45,11 @@ function datosPublicos(usuarioId) {
 
 // Amistades aceptadas de un usuario, las haya enviado o recibido.
 function amistadesAceptadas(usuarioId) {
-  return amistades.filter((amistad) => amistad.estado === 'ACEPTADA'
-    && (amistad.solicitanteId === usuarioId || amistad.destinatarioId === usuarioId));
+  return amistades.filter(
+    (amistad) =>
+      amistad.estado === 'ACEPTADA' &&
+      (amistad.solicitanteId === usuarioId || amistad.destinatarioId === usuarioId),
+  );
 }
 
 // Página por cursor, como la consulta real: de id mayor a menor, solo las anteriores a
@@ -65,18 +68,34 @@ beforeEach(() => {
   siguienteAmistadId = 1;
   siguienteSeguimientoId = 1;
 
-  usuarioRepository.buscarPorEmail.mockImplementation(async (email) => usuarios.find((u) => u.email === email) ?? null);
-  usuarioRepository.buscarPorId.mockImplementation(async (id) => usuarios.find((u) => u.id === id) ?? null);
+  usuarioRepository.buscarPorEmail.mockImplementation(
+    async (email) => usuarios.find((u) => u.email === email) ?? null,
+  );
+  usuarioRepository.buscarPorId.mockImplementation(
+    async (id) => usuarios.find((u) => u.id === id) ?? null,
+  );
 
   amistadRepository.crear.mockImplementation(async (solicitanteId, destinatarioId) => {
-    const amistad = { id: siguienteAmistadId++, solicitanteId, destinatarioId, estado: 'PENDIENTE' };
+    const amistad = {
+      id: siguienteAmistadId++,
+      solicitanteId,
+      destinatarioId,
+      estado: 'PENDIENTE',
+    };
     amistades.push(amistad);
     return amistad;
   });
-  amistadRepository.buscarEntreUsuarios.mockImplementation(async (a, b) => amistades
-    .find((amistad) => (amistad.solicitanteId === a && amistad.destinatarioId === b)
-      || (amistad.solicitanteId === b && amistad.destinatarioId === a)) ?? null);
-  amistadRepository.buscarPorId.mockImplementation(async (id) => amistades.find((amistad) => amistad.id === id) ?? null);
+  amistadRepository.buscarEntreUsuarios.mockImplementation(
+    async (a, b) =>
+      amistades.find(
+        (amistad) =>
+          (amistad.solicitanteId === a && amistad.destinatarioId === b) ||
+          (amistad.solicitanteId === b && amistad.destinatarioId === a),
+      ) ?? null,
+  );
+  amistadRepository.buscarPorId.mockImplementation(
+    async (id) => amistades.find((amistad) => amistad.id === id) ?? null,
+  );
   amistadRepository.aceptar.mockImplementation(async (id) => {
     const amistad = amistades.find((item) => item.id === id);
     amistad.estado = 'ACEPTADA';
@@ -86,30 +105,49 @@ beforeEach(() => {
     const indice = amistades.findIndex((amistad) => amistad.id === id);
     return amistades.splice(indice, 1)[0];
   });
-  amistadRepository.contarAmigos.mockImplementation(async (usuarioId) => amistadesAceptadas(usuarioId).length);
-  amistadRepository.listarAmigos.mockImplementation(async (usuarioId, despuesDe, cantidad) => paginaPorCursor(
-    amistadesAceptadas(usuarioId), despuesDe, cantidad
-  ).map((amistad) => ({
-    id: amistad.id,
-    persona: datosPublicos(amistad.solicitanteId === usuarioId ? amistad.destinatarioId : amistad.solicitanteId),
-  })));
+  amistadRepository.contarAmigos.mockImplementation(
+    async (usuarioId) => amistadesAceptadas(usuarioId).length,
+  );
+  amistadRepository.listarAmigos.mockImplementation(async (usuarioId, despuesDe, cantidad) =>
+    paginaPorCursor(amistadesAceptadas(usuarioId), despuesDe, cantidad).map((amistad) => ({
+      id: amistad.id,
+      persona: datosPublicos(
+        amistad.solicitanteId === usuarioId ? amistad.destinatarioId : amistad.solicitanteId,
+      ),
+    })),
+  );
 
-  seguimientoRepository.sigueA.mockImplementation(async (seguidorId, seguidoId) => seguimientos
-    .some((seguimiento) => seguimiento.seguidorId === seguidorId && seguimiento.seguidoId === seguidoId));
+  seguimientoRepository.sigueA.mockImplementation(async (seguidorId, seguidoId) =>
+    seguimientos.some(
+      (seguimiento) => seguimiento.seguidorId === seguidorId && seguimiento.seguidoId === seguidoId,
+    ),
+  );
   seguimientoRepository.seguir.mockImplementation(async (seguidorId, seguidoId) => {
     const seguimiento = { id: siguienteSeguimientoId++, seguidorId, seguidoId };
     seguimientos.push(seguimiento);
     return seguimiento;
   });
   seguimientoRepository.dejarDeSeguir.mockImplementation(async (seguidorId, seguidoId) => {
-    const indice = seguimientos.findIndex((seguimiento) => seguimiento.seguidorId === seguidorId && seguimiento.seguidoId === seguidoId);
+    const indice = seguimientos.findIndex(
+      (seguimiento) => seguimiento.seguidorId === seguidorId && seguimiento.seguidoId === seguidoId,
+    );
     return seguimientos.splice(indice, 1)[0];
   });
-  seguimientoRepository.contarSeguidores.mockImplementation(async (seguidoId) => seguimientos
-    .filter((seguimiento) => seguimiento.seguidoId === seguidoId).length);
-  seguimientoRepository.listarSeguidores.mockImplementation(async (usuarioId, despuesDe, cantidad) => paginaPorCursor(
-    seguimientos.filter((seguimiento) => seguimiento.seguidoId === usuarioId), despuesDe, cantidad
-  ).map((seguimiento) => ({ id: seguimiento.id, persona: datosPublicos(seguimiento.seguidorId) })));
+  seguimientoRepository.contarSeguidores.mockImplementation(
+    async (seguidoId) =>
+      seguimientos.filter((seguimiento) => seguimiento.seguidoId === seguidoId).length,
+  );
+  seguimientoRepository.listarSeguidores.mockImplementation(
+    async (usuarioId, despuesDe, cantidad) =>
+      paginaPorCursor(
+        seguimientos.filter((seguimiento) => seguimiento.seguidoId === usuarioId),
+        despuesDe,
+        cantidad,
+      ).map((seguimiento) => ({
+        id: seguimiento.id,
+        persona: datosPublicos(seguimiento.seguidorId),
+      })),
+  );
 });
 
 async function agente(usuarioId) {
@@ -206,7 +244,8 @@ test('el listado de seguidores se pagina sin repetir personas', async () => {
   const ana = await agente(1);
 
   const primera = (await ana.get('/api/perfil/seguidores?limite=20')).body;
-  const segunda = (await ana.get(`/api/perfil/seguidores?limite=20&despuesDe=${primera.siguiente}`)).body;
+  const segunda = (await ana.get(`/api/perfil/seguidores?limite=20&despuesDe=${primera.siguiente}`))
+    .body;
 
   expect(await resumen(ana)).toEqual({ amigos: 0, seguidores: 25 });
   expect(primera.personas).toHaveLength(20);

@@ -10,16 +10,25 @@ const { cargarScripts } = require('../helpers/pantalla');
 const FRONTEND = path.join(__dirname, '..', '..', '..', 'frontend');
 const leer = (archivo) => fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
 const HTML = leer('/paginas/cuenta/perfil.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/pestanas.js', 'js/shared/planes.js', 'js/shared/experiencias.js', 'js/cuenta/perfil.js'];
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/pestanas.js',
+  'js/shared/planes.js',
+  'js/shared/experiencias.js',
+  'js/cuenta/perfil.js',
+];
 const PERFIL = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', foto: null, ciudad: null };
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const oculto = (selector) => $(selector).classList.contains('d-none');
 const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const persona = (id) => ({ id, nombreUsuario: `usuario_${id}`, foto: '/img/foto-por-defecto.svg' });
-const personas = (desde, hasta) => Array.from({ length: hasta - desde + 1 }, (_, i) => persona(desde + i));
+const personas = (desde, hasta) =>
+  Array.from({ length: hasta - desde + 1 }, (_, i) => persona(desde + i));
 const listado = (lista, siguiente = null) => ({ personas: lista, siguiente });
 
 const RESUMEN = '/api/perfil/resumen';
@@ -67,7 +76,9 @@ test('lista a las personas que sigo, cada una enlazada a su perfil', async () =>
 
   expect($('#lista-seguidos').children).toHaveLength(2);
   expect($('#lista-seguidos').textContent).toContain('usuario_2');
-  expect($('#lista-seguidos a').getAttribute('href')).toBe('/paginas/social/usuario.html?nombre=usuario_2');
+  expect($('#lista-seguidos a').getAttribute('href')).toBe(
+    '/paginas/social/usuario.html?nombre=usuario_2',
+  );
   expect(oculto('#sin-seguidos')).toBe(true);
 });
 

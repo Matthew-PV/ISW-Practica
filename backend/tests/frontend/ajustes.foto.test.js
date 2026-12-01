@@ -11,15 +11,31 @@ const { cargarScripts } = require('../helpers/pantalla');
 const FRONTEND = path.join(__dirname, '..', '..', '..', 'frontend');
 const leer = (archivo) => fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
 const HTML = leer('/paginas/cuenta/ajustes.html');
-const SCRIPTS = ['js/shared/api.js', 'js/shared/pantalla.js', 'js/shared/pestanas.js', 'js/shared/password.js', 'js/shared/movimiento.js', 'js/cuenta/ajustes.js'];
-const FOTO_ANTERIOR = 'https://res.cloudinary.com/demo/image/upload/v1/planb/perfiles/usuario-1.png';
+const SCRIPTS = [
+  'js/shared/api.js',
+  'js/shared/pantalla.js',
+  'js/shared/pestanas.js',
+  'js/shared/password.js',
+  'js/shared/movimiento.js',
+  'js/cuenta/ajustes.js',
+];
+const FOTO_ANTERIOR =
+  'https://res.cloudinary.com/demo/image/upload/v1/planb/perfiles/usuario-1.png';
 const FOTO_NUEVA = 'https://res.cloudinary.com/demo/image/upload/v2/planb/perfiles/usuario-1.jpg';
-const PERFIL = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', foto: FOTO_ANTERIOR, ciudad: null };
+const PERFIL = {
+  id: 1,
+  nombreUsuario: 'ana',
+  email: 'ana@ejemplo.com',
+  foto: FOTO_ANTERIOR,
+  ciudad: null,
+};
 
 // Respuesta de fetch con el código y el JSON indicados
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
-const visible = (selector) => ($(selector).classList.contains('d-none') ? null : $(selector).textContent);
+const visible = (selector) =>
+  $(selector).classList.contains('d-none') ? null : $(selector).textContent;
 // Deja que terminen las promesas pendientes (la llamada a fetch y lo que viene después)
 const terminar = () => new Promise((r) => setTimeout(r, 0));
 
@@ -34,8 +50,7 @@ beforeEach(async () => {
   // Página nueva en cada prueba: el HTML de /paginas/cuenta/ajustes.html (sus <script> no se ejecutan así)
   // y después api.js y ajustes.js en el ámbito global, como los carga el navegador
   document.documentElement.innerHTML = HTML;
-  window.fetch = jest.fn()
-    .mockReturnValueOnce(respuesta(200, PERFIL)); // GET /api/perfil al cargar
+  window.fetch = jest.fn().mockReturnValueOnce(respuesta(200, PERFIL)); // GET /api/perfil al cargar
   cargarScripts(SCRIPTS);
   await terminar();
 });

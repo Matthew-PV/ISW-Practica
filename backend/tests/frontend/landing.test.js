@@ -10,8 +10,7 @@ const path = require('node:path');
 
 const FRONTEND = path.join(__dirname, '..', '..', '..', 'frontend');
 
-const leer = (archivo) =>
-  fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
+const leer = (archivo) => fs.readFileSync(path.join(FRONTEND, archivo), 'utf8');
 
 beforeEach(() => {
   document.documentElement.innerHTML = leer('index.html');
@@ -21,17 +20,15 @@ describe('landing', () => {
   test('tiene exactamente un h1 con texto', () => {
     const titulos = document.querySelectorAll('h1');
     expect(titulos).toHaveLength(1);
-    expect(titulos[0].textContent.trim()).toBe(
-      'Comparte y descubre planes por tu ciudad'
-    );
+    expect(titulos[0].textContent.trim()).toBe('Comparte y descubre planes por tu ciudad');
   });
 
   test('enlaza a iniciar sesión y a crear cuenta', () => {
     expect(
-      document.querySelectorAll('a[href="/paginas/acceso/iniciar-sesion.html"]').length
+      document.querySelectorAll('a[href="/paginas/acceso/iniciar-sesion.html"]').length,
     ).toBeGreaterThanOrEqual(1);
     expect(
-      document.querySelectorAll('a[href="/paginas/acceso/registro.html"]').length
+      document.querySelectorAll('a[href="/paginas/acceso/registro.html"]').length,
     ).toBeGreaterThanOrEqual(1);
   });
 
@@ -59,7 +56,9 @@ describe('landing', () => {
   });
 
   test('la capa de movimiento es decorativa: oculta a lectores y sin texto ni enlaces', () => {
-    const decorativos = document.querySelectorAll('.landing-fondo, .landing-mancha, .landing-cierre-pin');
+    const decorativos = document.querySelectorAll(
+      '.landing-fondo, .landing-mancha, .landing-cierre-pin',
+    );
     expect(decorativos.length).toBeGreaterThanOrEqual(3);
     decorativos.forEach((el) => {
       expect(el.getAttribute('aria-hidden')).toBe('true');
@@ -80,7 +79,11 @@ describe('landing', () => {
 
   test('solo incluye los scripts de la sesión y de la pausa del movimiento', () => {
     const scripts = [...document.querySelectorAll('script')].map((s) => s.getAttribute('src'));
-    expect(scripts).toEqual(['js/shared/api.js', 'js/landing/landing.js', 'js/shared/movimiento.js']);
+    expect(scripts).toEqual([
+      'js/shared/api.js',
+      'js/landing/landing.js',
+      'js/shared/movimiento.js',
+    ]);
   });
 
   test('no incluye cifras inventadas', () => {
@@ -106,13 +109,25 @@ describe('landing con sesión', () => {
   const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   async function abrir(estado) {
-    Object.defineProperty(window, 'location', { value: { href: '', replace: jest.fn() }, configurable: true, writable: true });
-    window.fetch = jest.fn(() => Promise.resolve({ ok: estado < 400, status: estado, json: async () => ({ id: 1 }) }));
+    Object.defineProperty(window, 'location', {
+      value: { href: '', replace: jest.fn() },
+      configurable: true,
+      writable: true,
+    });
+    window.fetch = jest.fn(() =>
+      Promise.resolve({ ok: estado < 400, status: estado, json: async () => ({ id: 1 }) }),
+    );
     cargarScripts(['js/shared/api.js', 'js/landing/landing.js']);
     await terminar();
   }
 
-  afterEach(() => Object.defineProperty(window, 'location', { value: locationReal, configurable: true, writable: true }));
+  afterEach(() =>
+    Object.defineProperty(window, 'location', {
+      value: locationReal,
+      configurable: true,
+      writable: true,
+    }),
+  );
 
   test('con sesión redirige a Inicio', async () => {
     await abrir(200);

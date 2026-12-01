@@ -10,12 +10,17 @@
   margin-bottom: var(--espacio-16);
   padding: var(--espacio-32);
   overflow: hidden;
-  background: linear-gradient(120deg, var(--color-melocoton), var(--color-crema) 55%, var(--expr-lila));
+  background: linear-gradient(
+    120deg,
+    var(--color-melocoton),
+    var(--color-crema) 55%,
+    var(--expr-lila)
+  );
   border-radius: var(--radio-tarjeta);
 }
 
 .portada-inicio::after {
-  content: "";
+  content: '';
   position: absolute;
   right: -40px;
   top: -60px;
@@ -34,8 +39,13 @@
 }
 
 @keyframes flotar {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(-14px, 12px); }
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, 12px);
+  }
 }
 
 /* Tira: cabecera con «Ver más» y una fila que se desplaza en horizontal */
@@ -124,6 +134,15 @@ a.tarjeta-plan {
   }
 }
 
+/* Reserva el hueco del menú de momentos (se crea al llegar las opciones) */
+#filtro-momento {
+  min-height: 44px;
+}
+
+#total-planes {
+  min-height: 1.5em;
+}
+
 /* El menú de momentos mide lo mismo que los desplegables de al lado */
 .filtros-explorar-campos .menu-momentos-boton {
   min-height: 44px;
@@ -131,6 +150,8 @@ a.tarjeta-plan {
 }
 
 .filtros-explorar {
+  /* Reserva la fila de categorías mientras llegan las opciones, para que nada se desplace */
+  min-height: 40px;
   display: flex;
   flex-wrap: wrap;
   gap: var(--espacio-8);
@@ -147,7 +168,10 @@ a.tarjeta-plan {
   border: 1px solid var(--color-borde-campo);
   border-radius: var(--radio-pildora);
   cursor: pointer;
-  transition: transform var(--duracion-corta), background-color var(--duracion-corta), border-color var(--duracion-corta);
+  transition:
+    transform var(--duracion-corta),
+    background-color var(--duracion-corta),
+    border-color var(--duracion-corta);
 }
 
 .filtro:hover {
@@ -155,7 +179,7 @@ a.tarjeta-plan {
   transform: translateY(-1px);
 }
 
-.filtro[aria-pressed="true"] {
+.filtro[aria-pressed='true'] {
   color: var(--color-blanco);
   background: var(--color-texto);
   border-color: var(--color-texto);
@@ -165,4 +189,16 @@ a.tarjeta-plan {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--espacio-16);
+}
+
+@media (max-width: 991.98px) {
+  .rejilla-planes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 359.98px) {
+  .rejilla-planes {
+    grid-template-columns: 1fr;
+  }
 }

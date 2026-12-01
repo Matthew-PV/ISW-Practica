@@ -6,7 +6,12 @@ let u;
 
 beforeAll(async () => {
   // Se crean desordenados a propósito; todos comparten el sufijo, que es lo que se busca
-  u = await crearUsuarios(['zz', 'aa', 'mm', ...Array.from({ length: 19 }, (_, i) => `n${String(i).padStart(2, '0')}`)]);
+  u = await crearUsuarios([
+    'zz',
+    'aa',
+    'mm',
+    ...Array.from({ length: 19 }, (_, i) => `n${String(i).padStart(2, '0')}`),
+  ]);
 });
 
 afterAll(async () => {
@@ -43,7 +48,11 @@ test('actualizarPassword guarda el hash nuevo', async () => {
 describe('perfil propio (CS-47)', () => {
   test('crear guarda el usuario y buscarPorEmail lo encuentra', async () => {
     const email = `nuevo_${sufijo()}@prueba.local`;
-    const creado = await usuarioRepository.crear({ nombreUsuario: `nuevo_${sufijo()}`, email, passwordHash: 'hash' });
+    const creado = await usuarioRepository.crear({
+      nombreUsuario: `nuevo_${sufijo()}`,
+      email,
+      passwordHash: 'hash',
+    });
     u.nuevo = creado;
 
     expect((await usuarioRepository.buscarPorEmail(email)).id).toBe(creado.id);
@@ -53,9 +62,14 @@ describe('perfil propio (CS-47)', () => {
     const campos = ['ciudad', 'email', 'foto', 'id', 'nombreUsuario'];
 
     expect(Object.keys(await usuarioRepository.obtenerPerfil(u.mm.id)).sort()).toEqual(campos);
-    const editado = await usuarioRepository.actualizarPerfil(u.mm.id, { nombreUsuario: undefined, ciudad: 'Sevilla' });
+    const editado = await usuarioRepository.actualizarPerfil(u.mm.id, {
+      nombreUsuario: undefined,
+      ciudad: 'Sevilla',
+    });
     expect(editado).toMatchObject({ nombreUsuario: u.mm.nombreUsuario, ciudad: 'Sevilla' });
     expect(Object.keys(editado).sort()).toEqual(campos);
-    expect((await usuarioRepository.actualizarFoto(u.mm.id, 'https://res.cloudinary.com/x.png')).foto).toBe('https://res.cloudinary.com/x.png');
+    expect(
+      (await usuarioRepository.actualizarFoto(u.mm.id, 'https://res.cloudinary.com/x.png')).foto,
+    ).toBe('https://res.cloudinary.com/x.png');
   });
 });

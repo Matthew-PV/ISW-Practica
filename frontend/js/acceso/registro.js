@@ -6,7 +6,8 @@ const cajaError = document.getElementById('error-registro');
 const boton = formulario.querySelector('button[type="submit"]');
 const textoBoton = boton.textContent;
 
-const ERROR_CARGA_CAPTCHA = 'No se ha podido cargar el CAPTCHA. Revisa tu conexión y recarga la página.';
+const ERROR_CARGA_CAPTCHA =
+  'No se ha podido cargar el CAPTCHA. Revisa tu conexión y recarga la página.';
 const ERROR_VERIFICAR_CAPTCHA = 'No se ha podido verificar el CAPTCHA. Inténtalo de nuevo.';
 
 // Muestra un mensaje de error encima del botón
@@ -18,11 +19,18 @@ function mostrarError(mensaje) {
 // Si el script de Turnstile no llega (sin red, bloqueado...), su `error` no sube hasta window,
 // pero se puede escuchar en la fase de captura. Sin esto el formulario se quedaría sin CAPTCHA
 // y sin ningún aviso.
-window.addEventListener('error', (e) => {
-  if (e.target instanceof HTMLScriptElement && e.target.src.startsWith('https://challenges.cloudflare.com/')) {
-    mostrarError(ERROR_CARGA_CAPTCHA);
-  }
-}, true);
+window.addEventListener(
+  'error',
+  (e) => {
+    if (
+      e.target instanceof HTMLScriptElement &&
+      e.target.src.startsWith('https://challenges.cloudflare.com/')
+    ) {
+      mostrarError(ERROR_CARGA_CAPTCHA);
+    }
+  },
+  true,
+);
 
 // CAPTCHA del registro (Cloudflare Turnstile). Lo llama el script de Turnstile al cargarse
 // (parámetro onload en /paginas/acceso/registro.html); la clave pública la da el servidor.
@@ -51,7 +59,10 @@ async function iniciarCaptcha() {
 // y de la contraseña los marca la lista de requisitos y los comprueba el servidor.
 const REGLAS_CAMPOS = {
   nombreUsuario: { vacio: 'Escribe un nombre de usuario.' },
-  email: { vacio: 'Escribe tu email.', formato: 'Escribe un email válido, por ejemplo nombre@ejemplo.com.' },
+  email: {
+    vacio: 'Escribe tu email.',
+    formato: 'Escribe un email válido, por ejemplo nombre@ejemplo.com.',
+  },
   password: { vacio: 'Escribe una contraseña.' },
 };
 
@@ -125,7 +136,7 @@ const campoNombre = document.getElementById('nombreUsuario');
 const marcarRequisitos = mostrarRequisitosPassword(
   document.getElementById('password'),
   document.getElementById('requisitos-password'),
-  () => campoNombre.value
+  () => campoNombre.value,
 );
 campoNombre.addEventListener('input', marcarRequisitos);
 

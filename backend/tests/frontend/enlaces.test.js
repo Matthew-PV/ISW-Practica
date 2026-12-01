@@ -44,20 +44,27 @@ test.each(HTMLS)('%s: todos sus enlaces, estilos, scripts e imágenes existen', 
   expect(rotas).toEqual([]);
 });
 
-test.each(JS.map((r) => path.relative(FRONTEND, r)))('%s: las direcciones .html que asigna existen', (js) => {
-  const texto = leer(js);
-  // Cadenas literales asignadas a `location.href` o a `.href`
-  const asignadas = [...texto.matchAll(/\.href\s*=\s*(['"`])([^'"`]*)\1/g)].map((m) => m[2]);
-  // Las plantillas con ${...} (/paginas/social/usuario.html?nombre=...) se comprueban por su archivo
-  const htmls = asignadas.filter((d) => /\.html/.test(d)).map((d) => d.replace(/\$\{[^}]*\}/g, ''));
+test.each(JS.map((r) => path.relative(FRONTEND, r)))(
+  '%s: las direcciones .html que asigna existen',
+  (js) => {
+    const texto = leer(js);
+    // Cadenas literales asignadas a `location.href` o a `.href`
+    const asignadas = [...texto.matchAll(/\.href\s*=\s*(['"`])([^'"`]*)\1/g)].map((m) => m[2]);
+    // Las plantillas con ${...} (/paginas/social/usuario.html?nombre=...) se comprueban por su archivo
+    const htmls = asignadas
+      .filter((d) => /\.html/.test(d))
+      .map((d) => d.replace(/\$\{[^}]*\}/g, ''));
 
-  const rotas = htmls.filter((d) => !fs.existsSync(path.join(FRONTEND, archivoDe(d))));
+    const rotas = htmls.filter((d) => !fs.existsSync(path.join(FRONTEND, archivoDe(d))));
 
-  expect(rotas).toEqual([]);
-});
+    expect(rotas).toEqual([]);
+  },
+);
 
 test('ningún JavaScript asigna «/» a location.href', () => {
-  const culpables = JS.filter((ruta) => /location\.href\s*=\s*['"`]\/['"`]/.test(fs.readFileSync(ruta, 'utf8')));
+  const culpables = JS.filter((ruta) =>
+    /location\.href\s*=\s*['"`]\/['"`]/.test(fs.readFileSync(ruta, 'utf8')),
+  );
 
   expect(culpables.map((r) => path.relative(FRONTEND, r))).toEqual([]);
 });

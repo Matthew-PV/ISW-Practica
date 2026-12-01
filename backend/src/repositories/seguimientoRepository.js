@@ -15,16 +15,20 @@ const { USUARIO_PUBLICO } = require('./shared/camposPublicos');
 // Devuelve null si ya existía: con dos «seguir» simultáneos, la restricción única
 // [seguidorId, seguidoId] deja crear solo uno.
 async function seguir(seguidorId, seguidoId) {
-  return nullSi('P2002', () => prisma.seguimiento.create({
-    data: { seguidorId, seguidoId },
-  }));
+  return nullSi('P2002', () =>
+    prisma.seguimiento.create({
+      data: { seguidorId, seguidoId },
+    }),
+  );
 }
 
 // Elimina exactamente el seguimiento de un usuario a otro. Devuelve null si ya no existe.
 async function dejarDeSeguir(seguidorId, seguidoId) {
-  return nullSi('P2025', () => prisma.seguimiento.delete({
-    where: { seguidorId_seguidoId: { seguidorId, seguidoId } },
-  }));
+  return nullSi('P2025', () =>
+    prisma.seguimiento.delete({
+      where: { seguidorId_seguidoId: { seguidorId, seguidoId } },
+    }),
+  );
 }
 
 // Indica si existe el seguimiento solicitado.

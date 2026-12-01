@@ -44,8 +44,10 @@
 | [`GET /api/experiencias/:id`](#get-apiexperienciasid) | sí | Una experiencia | CS-30, CS-63 |
 | [`POST /api/experiencias`](#post-apiexperiencias) | sí | Crear una experiencia | CS-49, CS-22 |
 | [`PATCH /api/experiencias/:id`](#patch-apiexperienciasid) | sí | Editar mi experiencia | CS-57, CS-22 |
+| [`DELETE /api/experiencias/:id`](#delete-apiexperienciasid) | sí | Borrar mi experiencia | CS-77 |
 | [`GET /api/experiencias/:id/valoracion`](#get-apiexperienciasidvaloracion) | sí | Mi valoración | CS-63 |
 | [`PUT /api/experiencias/:id/valoracion`](#put-apiexperienciasidvaloracion) | sí | Valorar | CS-01 |
+| [`DELETE /api/experiencias/:id/valoracion`](#delete-apiexperienciasidvaloracion) | sí | Borrar mi valoración | CS-77 |
 | [`GET /api/experiencias/:id/valoraciones`](#get-apiexperienciasidvaloraciones) | sí | Todas las valoraciones | CS-63 |
 | [`GET /api/experiencias/:id/valoraciones/amigos`](#get-apiexperienciasidvaloracionesamigos) | sí | Las de amigos y seguidores | CS-48 |
 | [`GET /api/experiencias/:id/resumen`](#get-apiexperienciasidresumen) | sí | Resumen de las valoraciones | CS-14 |
@@ -59,6 +61,7 @@
 | [`DELETE /api/amistades/:id`](#delete-apiamistadesid) | sí | Eliminar una amistad | CS-61 |
 | [`POST /api/seguimientos`](#post-apiseguimientos) | sí | Seguir | CS-61 |
 | [`DELETE /api/seguimientos/:seguidoId`](#delete-apiseguimientosseguidoid) | sí | Dejar de seguir | CS-61 |
+| [`DELETE /api/seguimientos/seguidores/:seguidorId`](#delete-apiseguimientosseguidoresseguidorid) | sí | Quitar un seguidor | CS-77 |
 
 Cada ficha indica la ruta, el servicio que la atiende, qué recibe, qué devuelve y sus errores propios. Los 401 por falta de sesión, los 400 por un identificador no válido y los 500 son comunes y no se repiten.
 
@@ -248,6 +251,14 @@ Una experiencia es `{ id, titulo, descripcion, ciudadId, ciudad: { id, nombre, p
 * **Errores:** los 400 de la creación y «Debes indicar al menos un campo para modificar»; 403 «No puedes editar un plan de otro usuario» (solo si la ve); 404 «Contenido no disponible» si no existe o no la puede ver, o «El plan ya no existe» (se borró mientras tanto).
 * **Notas:** el cambio del plan y la lista de lugares se guarda en una transacción. A diferencia de la lectura, la edición distingue entre «no existe» y «no es tuya». La pantalla solo ofrece «Editar» en las experiencias propias.
 
+### `DELETE /api/experiencias/:id`
+
+`experienciaService.borrarExperiencia`.
+
+* **Responde:** 204 sin cuerpo. Se borran también los lugares, los momentos y las valoraciones del plan (en una transacción); los usuarios y lo demás no cambian.
+* **Errores:** 400 si el identificador no es válido; 403 «No puedes borrar un plan de otro usuario» (solo si lo ve, y también si el plan no tiene autor); 404 «Contenido no disponible» si no existe, no lo puede ver o ya lo borró otra petición.
+* **Notas:** después, su enlace responde 404 y deja de salir en el perfil, las búsquedas y el inicio. La pantalla solo ofrece «Borrar plan» en las experiencias propias, tras una confirmación.
+
 ## Lugares (`lugarRoutes.js` → `lugarService`)
 
 La búsqueda consulta Nominatim a través del backend. Los resultados y las fichas nuevas se verifican por país y posición dentro del límite municipal. Los lugares persistidos se leen de MySQL; el catálogo demo se conserva para resolver identificadores antiguos `demo-*`.
@@ -279,6 +290,13 @@ Están montadas bajo `/api/experiencias/:id`. Todas comprueban antes que el usua
 * **Cuerpo:** `{ puntuacion, comentario? }`. `puntuacion` es un entero del 1 al 5; `comentario`, como mucho 1000 caracteres (se guarda sin espacios exteriores; vacío equivale a `null`).
 * **Responde:** 201 si la crea y 200 si actualiza la que ya tenía. Cada usuario tiene como mucho una valoración por experiencia.
 * **Errores:** 400 «La puntuación debe ser un número entero del 1 al 5», «El comentario debe ser un texto», «El comentario no puede superar los 1000 caracteres»; 403 «No puedes valorar tu propio plan». Ver [F6](flujos.md#f6-valorar).
+
+### `DELETE /api/experiencias/:id/valoracion`
+
+`valoracionService.borrarMiValoracion`.
+
+* **Responde:** 204 sin cuerpo. La valoración sale de las listas, el resumen se recalcula con las que quedan y se puede volver a valorar (la nueva responde 201).
+* **Errores:** 400 si el identificador no es válido; 404 «Contenido no disponible» si el plan no existe o no lo puede ver; 404 «No has valorado este plan» si no tenía valoración (o la borró otra petición a la vez).
 
 ### `GET /api/experiencias/:id/valoraciones`
 
@@ -379,3 +397,10 @@ Ver [F8](flujos.md#f8-seguir-y-dejar-de-seguir).
 
 * **Responde:** 204.
 * **Errores:** 400 «No puedes dejar de seguirte a ti mismo»; 404 «El usuario no existe» o «No sigues a este usuario».
+
+### `DELETE /api/seguimientos/seguidores/:seguidorId`
+
+`seguimientoService.quitarSeguidor`. Borra el seguimiento de esa persona hacia mí: deja de salir en mis seguidores, mi contador baja en uno y yo dejo de salir entre sus seguidos.
+
+* **Responde:** 204.
+* **Errores:** 400 «No puedes quitarte a ti mismo de tus seguidores» o identificador no válido; 404 «Esta persona no te sigue» (también si otra petición ya la quitó).

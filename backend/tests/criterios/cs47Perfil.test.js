@@ -2,13 +2,13 @@
 // perfil y después lo vuelve a consultar (GET /api/perfil) para comprobar qué ha quedado.
 // Se simulan MySQL y Cloudinary; el repositorio simulado guarda el perfil en memoria.
 jest.mock('../../src/repositories/usuarioRepository');
-jest.mock('../../src/repositories/fotoRepository');
+jest.mock('../../src/externos/cloudinary');
 
 const request = require('supertest');
 const bcrypt = require('bcrypt');
 const app = require('../../src/app');
 const usuarioRepository = require('../../src/repositories/usuarioRepository');
-const fotoRepository = require('../../src/repositories/fotoRepository');
+const cloudinary = require('../../src/externos/cloudinary');
 const { FOTO_POR_DEFECTO } = require('../../src/services/shared/fotoPorDefecto');
 
 const URL_FOTO = 'https://res.cloudinary.com/demo/image/upload/v1/planb/perfiles/usuario-1.png';
@@ -22,7 +22,12 @@ let usuario;
 let guardado;
 
 beforeAll(async () => {
-  usuario = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', passwordHash: await bcrypt.hash('secreta123', 4) };
+  usuario = {
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
+    passwordHash: await bcrypt.hash('secreta123', 4),
+  };
 });
 
 beforeEach(() => {
@@ -43,7 +48,7 @@ beforeEach(() => {
     guardado.foto = foto;
     return { ...guardado };
   });
-  fotoRepository.subirFotoPerfil.mockResolvedValue(URL_FOTO);
+  cloudinary.subirFotoPerfil.mockResolvedValue(URL_FOTO);
 });
 
 // Devuelve un agente (guarda la cookie de sesión entre peticiones) ya logueado como `usuario`
@@ -68,7 +73,9 @@ test('con un nombre válido y una foto permitida, al consultar aparecen los dos'
 test('un nombre que ya usa otra persona se rechaza y al consultar sigue el anterior', async () => {
   const agente = await agenteConSesion();
 
-  const res = await agente.put('/api/perfil').send({ nombreUsuario: NOMBRE_OCUPADO, ciudad: 'Madrid' });
+  const res = await agente
+    .put('/api/perfil')
+    .send({ nombreUsuario: NOMBRE_OCUPADO, ciudad: 'Madrid' });
   const perfil = (await agente.get('/api/perfil')).body;
 
   expect(res.status).toBe(400);

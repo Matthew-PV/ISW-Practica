@@ -24,12 +24,15 @@ test.each([
 ])('%s responde 400 indicando qué requisito falla («%s»)', (password, requisito) => {
   const err = rechazo(password);
 
-  expect(err).toMatchObject({ status: 400, message: `La contraseña no cumple estos requisitos: ${requisito}.` });
+  expect(err).toMatchObject({
+    status: 400,
+    message: `La contraseña no cumple estos requisitos: ${requisito}.`,
+  });
 });
 
 test('si fallan varios requisitos, los indica todos', () => {
   expect(rechazo('ana').message).toBe(
-    'La contraseña no cumple estos requisitos: entre 8 y 72 caracteres, al menos una mayúscula, al menos un número, sin el nombre de usuario.'
+    'La contraseña no cumple estos requisitos: entre 8 y 72 caracteres, al menos una mayúscula, al menos un número, sin el nombre de usuario.',
   );
 });
 

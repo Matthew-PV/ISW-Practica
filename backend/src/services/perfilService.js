@@ -2,7 +2,7 @@
 // Capa: servicios (services).
 // Lo usa: routes/perfilRoutes.js.
 // Usa: repositories/usuarioRepository.js (leer y guardar el perfil),
-//      repositories/fotoRepository.js (subir la foto a Cloudinary),
+//      externos/cloudinary.js (subir la foto a Cloudinary),
 //      repositories/amistadRepository.js y repositories/seguimientoRepository.js (contadores y
 //      listados de CS-45), services/shared/nombreUsuario.js (reglas del nombre),
 //      services/shared/fotoPorDefecto.js, services/shared/paginacion.js (cursor de los
@@ -13,7 +13,7 @@
 // ver y cambiar su propio perfil.
 const bcrypt = require('bcrypt');
 const usuarioRepository = require('../repositories/usuarioRepository');
-const fotoRepository = require('../repositories/fotoRepository');
+const cloudinary = require('../externos/cloudinary');
 const amistadRepository = require('../repositories/amistadRepository');
 const seguimientoRepository = require('../repositories/seguimientoRepository');
 const { leerPaginacion, cortarPagina } = require('./shared/paginacion');
@@ -47,7 +47,9 @@ function esFormatoPermitido(contenido) {
   // Lee un trozo del archivo como texto, para las firmas que son letras (RIFF, WEBP)
   const ascii = (inicio, fin) => contenido.subarray(inicio, fin).toString('latin1');
   const jpg = contenido.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]));
-  const png = contenido.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  const png = contenido
+    .subarray(0, 8)
+    .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   const webp = ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP';
   return jpg || png || webp;
 }
@@ -69,7 +71,8 @@ async function obtenerPerfilPropio(id) {
 // Devuelve el perfil actualizado. Error 400 si un dato no es válido o el nombre ya está en uso.
 async function actualizarPerfilPropio(id, datos) {
   // Un campo que no llega no se cambia (Prisma ignora los campos que valen undefined)
-  const nombreUsuario = datos?.nombreUsuario === undefined ? undefined : validarNombreUsuario(datos.nombreUsuario);
+  const nombreUsuario =
+    datos?.nombreUsuario === undefined ? undefined : validarNombreUsuario(datos.nombreUsuario);
   const ciudad = datos?.ciudad === undefined ? undefined : leerCiudad(datos.ciudad);
 
   try {
@@ -99,7 +102,7 @@ async function actualizarFotoPropia(id, archivo) {
 
   let url;
   try {
-    url = await fotoRepository.subirFotoPerfil(id, archivo.buffer);
+    url = await cloudinary.subirFotoPerfil(id, archivo.buffer);
   } catch (err) {
     // Cloudinary responde 400 si el archivo empieza como una imagen pero está dañado
     if (err.http_code === 400) {

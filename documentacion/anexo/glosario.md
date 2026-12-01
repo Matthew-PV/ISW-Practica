@@ -150,7 +150,7 @@ Número máximo de peticiones que una misma IP puede hacer en un periodo; pasado
 ### CAPTCHA
 Prueba para distinguir a una persona de un programa automático.
 
-**En PlanB:** Cloudflare Turnstile en el registro; el servidor confirma el token con `captchaService`.
+**En PlanB:** Cloudflare Turnstile en el registro; el servidor confirma el token con `externos/turnstile.js`.
 
 ### CSP (Content Security Policy)
 Cabecera que dice al navegador de dónde puede cargar scripts y estilos. Bloquea el código JavaScript escrito dentro del HTML, que es la forma habitual de un ataque XSS.
@@ -197,14 +197,14 @@ Función *hash* rápida. Sirve para guardar valores aleatorios largos, como un t
 ### SMTP
 Protocolo para enviar correo electrónico.
 
-**En PlanB:** `emailRepository` usa Nodemailer con la dirección de `SMTP_URL`; sin ella, escribe el email en la consola del servidor.
+**En PlanB:** `externos/email.js` usa Nodemailer con la dirección de `SMTP_URL`; sin ella, escribe el email en la consola del servidor.
 
 ## Datos de PlanB
 
 ### Nodemailer
 Biblioteca de Node.js para enviar correo por SMTP.
 
-**En PlanB:** la usa `emailRepository.js`.
+**En PlanB:** la usa `externos/email.js`.
 
 ### Visibilidad
 Quién puede ver una experiencia: `PRIVADA` (solo su autor), `AMIGOS` (su autor y sus amigos con la amistad aceptada) o `PUBLICA` (cualquier usuario con sesión).

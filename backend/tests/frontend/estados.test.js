@@ -1,4 +1,3 @@
-
 /**
  * @jest-environment jsdom
  */
@@ -8,21 +7,37 @@
 const { leer, cargarScripts } = require('../helpers/pantalla');
 
 const PAGINAS = [
-  'index', 'iniciar-sesion', 'registro', 'recuperar', 'restablecer', 'bienvenida', 'mis-planes', 'explorar', 'perfil', 'ajustes', 'amigos', 'usuario', 'experiencia',
+  'index',
+  'iniciar-sesion',
+  'registro',
+  'recuperar',
+  'restablecer',
+  'bienvenida',
+  'mis-planes',
+  'explorar',
+  'perfil',
+  'ajustes',
+  'amigos',
+  'usuario',
+  'experiencia',
 ];
 
-const respuesta = (status, cuerpo) => Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
+const respuesta = (status, cuerpo) =>
+  Promise.resolve({ ok: status < 400, status, json: async () => cuerpo });
 const $ = (selector) => document.querySelector(selector);
 const oculto = (selector) => $(selector).classList.contains('d-none');
 const terminar = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function pendiente() {
   let resolver;
-  const promesa = new Promise((resolve) => { resolver = resolve; });
+  const promesa = new Promise((resolve) => {
+    resolver = resolve;
+  });
   return { promesa, resolver };
 }
 
-const scriptsDe = (pagina) => [...leer(`${pagina}.html`).matchAll(/src="\/(js\/[^"]+)"/g)].map((m) => m[1]);
+const scriptsDe = (pagina) =>
+  [...leer(`${pagina}.html`).matchAll(/src="\/(js\/[^"]+)"/g)].map((m) => m[1]);
 
 describe('avisos de error: se anuncian a lectores de pantalla', () => {
   test.each(PAGINAS)('%s.html: todo aviso de error lleva role="alert"', (pagina) => {
@@ -38,8 +53,14 @@ describe('avisos de error: se anuncian a lectores de pantalla', () => {
 
 describe('/paginas/cuenta/mis-planes.html', () => {
   const EXPERIENCIA = {
-    id: 10, titulo: 'Tarde cultural', descripcion: 'Museos', ciudadId: 1, ciudad: { id: 1, nombre: 'Madrid' },
-    tipo: 'Cultural', momentos: ['Por la tarde'], visibilidad: 'PUBLICA',
+    id: 10,
+    titulo: 'Tarde cultural',
+    descripcion: 'Museos',
+    ciudadId: 1,
+    ciudad: { id: 1, nombre: 'Madrid' },
+    tipo: 'Cultural',
+    momentos: ['Por la tarde'],
+    visibilidad: 'PUBLICA',
   };
 
   function arrancar(rutas) {
@@ -57,7 +78,8 @@ describe('/paginas/cuenta/mis-planes.html', () => {
 
   const base = (experiencias) => ({
     'GET /api/perfil': () => respuesta(200, { id: 1, nombreUsuario: 'ana', ciudad: 'Madrid' }),
-    'GET /api/experiencias/opciones': () => respuesta(200, { categorias: ['Cultura'], momentos: [] }),
+    'GET /api/experiencias/opciones': () =>
+      respuesta(200, { categorias: ['Cultura'], momentos: [] }),
     'GET /api/ciudades': () => respuesta(200, [{ id: 1, nombre: 'Madrid', pais: 'España' }]),
     'GET /api/experiencias?autor=ana': () => respuesta(200, { experiencias, siguiente: null }),
   });
@@ -99,7 +121,11 @@ describe('/paginas/cuenta/mis-planes.html', () => {
   });
 
   test('si falla la carga se quita «Cargando…» y se muestra el error', async () => {
-    arrancar({ ...base([]), 'GET /api/experiencias?autor=ana': () => respuesta(500, { error: 'Error interno del servidor' }) });
+    arrancar({
+      ...base([]),
+      'GET /api/experiencias?autor=ana': () =>
+        respuesta(500, { error: 'Error interno del servidor' }),
+    });
     await terminar();
     await terminar();
 
@@ -124,11 +150,19 @@ describe('/paginas/cuenta/mis-planes.html', () => {
 });
 
 describe('/paginas/cuenta/perfil.html', () => {
-  const PERFIL = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com', foto: null, ciudad: null };
+  const PERFIL = {
+    id: 1,
+    nombreUsuario: 'ana',
+    email: 'ana@ejemplo.com',
+    foto: null,
+    ciudad: null,
+  };
 
   function arrancar(perfil) {
     document.documentElement.innerHTML = leer('/paginas/cuenta/perfil.html');
-    window.fetch = jest.fn((ruta) => (ruta === '/api/perfil' ? perfil : respuesta(500, { error: 'otro' })));
+    window.fetch = jest.fn((ruta) =>
+      ruta === '/api/perfil' ? perfil : respuesta(500, { error: 'otro' }),
+    );
     cargarScripts(scriptsDe('perfil'));
   }
 
@@ -150,16 +184,22 @@ describe('/paginas/cuenta/perfil.html', () => {
 
 describe('/paginas/social/usuario.html', () => {
   const PERFIL = {
-    id: 2, nombreUsuario: 'ana', foto: '/img/foto-por-defecto.svg', ciudad: null, amigos: 0, seguidores: 0,
-    esPropio: false, relacion: { amistad: 'ninguna', amistadId: null, siguiendo: false },
+    id: 2,
+    nombreUsuario: 'ana',
+    foto: '/img/foto-por-defecto.svg',
+    ciudad: null,
+    amigos: 0,
+    seguidores: 0,
+    esPropio: false,
+    relacion: { amistad: 'ninguna', amistadId: null, siguiendo: false },
   };
 
   function arrancar(perfil) {
     window.history.pushState({}, '', '/paginas/social/usuario.html?nombre=ana');
     document.documentElement.innerHTML = leer('/paginas/social/usuario.html');
-    window.fetch = jest.fn((ruta) => (
-      ruta === '/api/usuarios/ana' ? perfil : respuesta(200, { experiencias: [], siguiente: null })
-    ));
+    window.fetch = jest.fn((ruta) =>
+      ruta === '/api/usuarios/ana' ? perfil : respuesta(200, { experiencias: [], siguiente: null }),
+    );
     cargarScripts(scriptsDe('usuario'));
   }
 

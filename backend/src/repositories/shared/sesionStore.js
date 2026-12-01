@@ -14,7 +14,9 @@ const prisma = require('./prisma');
 // cerraba el servidor entero. Se avisa y se sigue; Prisma vuelve a conectar en la próxima consulta.
 class AlmacenSesiones extends PrismaSessionStore {
   connect() {
-    return super.connect().catch((err) => console.error(`Sin conexión con la base de datos: ${err.message}`));
+    return super
+      .connect()
+      .catch((err) => console.error(`Sin conexión con la base de datos: ${err.message}`));
   }
 }
 

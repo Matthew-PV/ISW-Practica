@@ -3,7 +3,10 @@
 jest.mock('../../../src/services/amistadService', () => ({ sonAmigos: jest.fn() }));
 
 const amistadService = require('../../../src/services/amistadService');
-const { puedeVerExperiencia, nivelesVisibles } = require('../../../src/services/shared/visibilidad');
+const {
+  puedeVerExperiencia,
+  nivelesVisibles,
+} = require('../../../src/services/shared/visibilidad');
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -67,14 +70,19 @@ describe('CS-44 - niveles de visibilidad que puede ver cada usuario en el listad
 
   // Verificación cruzada: las dos funciones aplican la misma regla en toda la tabla
   test.each([
-    ['el autor', 2, false], ['un amigo', 1, true], ['otro usuario', 1, false],
-  ])('para %s, nivelesVisibles coincide con puedeVerExperiencia en los tres niveles', async (_quien, usuarioId, amigos) => {
-    amistadService.sonAmigos.mockResolvedValue(amigos);
-    const niveles = await nivelesVisibles(usuarioId, 2);
+    ['el autor', 2, false],
+    ['un amigo', 1, true],
+    ['otro usuario', 1, false],
+  ])(
+    'para %s, nivelesVisibles coincide con puedeVerExperiencia en los tres niveles',
+    async (_quien, usuarioId, amigos) => {
+      amistadService.sonAmigos.mockResolvedValue(amigos);
+      const niveles = await nivelesVisibles(usuarioId, 2);
 
-    for (const visibilidad of ['PRIVADA', 'AMIGOS', 'PUBLICA']) {
-      const puede = await puedeVerExperiencia(usuarioId, { autorId: 2, visibilidad });
-      expect(niveles.includes(visibilidad)).toBe(puede);
-    }
-  });
+      for (const visibilidad of ['PRIVADA', 'AMIGOS', 'PUBLICA']) {
+        const puede = await puedeVerExperiencia(usuarioId, { autorId: 2, visibilidad });
+        expect(niveles.includes(visibilidad)).toBe(puede);
+      }
+    },
+  );
 });

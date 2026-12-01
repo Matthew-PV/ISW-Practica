@@ -24,7 +24,9 @@ test('incluye los observadores y las capitales o sedes de los casos especiales',
   const capitales = (codigo) => catalogo.paises.find((p) => p.codigoPais === codigo).capitales;
   expect(capitales('VA')).toEqual(['Vatican City']);
   expect(capitales('PS')).toEqual(['East Jerusalem', 'Ramallah']);
-  expect(capitales('ZA')).toEqual(expect.arrayContaining(['Pretoria', 'Bloemfontein', 'Cape Town']));
+  expect(capitales('ZA')).toEqual(
+    expect.arrayContaining(['Pretoria', 'Bloemfontein', 'Cape Town']),
+  );
   expect(capitales('LK')).toEqual(expect.arrayContaining(['Sri Jayawardenepura Kotte', 'Colombo']));
   expect(capitales('NR')).toEqual(['Yaren']);
   expect(capitales('ES')).toEqual(['Madrid']);
@@ -32,8 +34,16 @@ test('incluye los observadores y las capitales o sedes de los casos especiales',
 });
 
 test('el servicio entrega las 201 entradas al repositorio sin acceder a Prisma', async () => {
-  ciudadRepository.cargarCapitales.mockResolvedValue({ creadas: 201, reutilizadas: 0, existentes: 0 });
-  await expect(cargarCatalogoInicial()).resolves.toEqual({ creadas: 201, reutilizadas: 0, existentes: 0 });
+  ciudadRepository.cargarCapitales.mockResolvedValue({
+    creadas: 201,
+    reutilizadas: 0,
+    existentes: 0,
+  });
+  await expect(cargarCatalogoInicial()).resolves.toEqual({
+    creadas: 201,
+    reutilizadas: 0,
+    existentes: 0,
+  });
   const entradas = ciudadRepository.cargarCapitales.mock.calls[0][0];
   expect(entradas).toHaveLength(201);
   expect(entradas).toContainEqual({ codigoPais: 'ES', pais: 'España', nombre: 'Madrid' });

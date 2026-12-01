@@ -255,13 +255,19 @@ body:has(.landing) .cabecera-interior {
 }
 
 @keyframes landing-flotar {
-  from { transform: translate(0, 0) rotate(0deg); }
-  to { transform: translate(-16px, 20px) rotate(8deg); }
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(-16px, 20px) rotate(8deg);
+  }
 }
 
 /* Chips: al pasar el ratón se inclinan un poco, cada uno hacia su lado */
 .chip-categoria {
-  transition: transform var(--duracion-corta), border-color var(--duracion-corta);
+  transition:
+    transform var(--duracion-corta),
+    border-color var(--duracion-corta);
 }
 
 .chip-categoria:hover {
@@ -287,19 +293,39 @@ body:has(.landing) .cabecera-interior {
   position: absolute;
   width: 32px;
   height: 32px;
-  background: url("/img/logo-pin.svg") center / contain no-repeat;
+  background: url('/img/logo-pin.svg') center / contain no-repeat;
   opacity: 0.35;
   pointer-events: none;
   animation: landing-subir 9s ease-in-out infinite alternate;
 }
 
-.landing-cierre-pin-1 { top: 24%; left: 12%; }
-.landing-cierre-pin-2 { top: 54%; right: 14%; width: 24px; height: 24px; animation-duration: 12s; }
-.landing-cierre-pin-3 { top: 18%; right: 32%; width: 20px; height: 20px; animation-duration: 7s; animation-direction: alternate-reverse; }
+.landing-cierre-pin-1 {
+  top: 24%;
+  left: 12%;
+}
+.landing-cierre-pin-2 {
+  top: 54%;
+  right: 14%;
+  width: 24px;
+  height: 24px;
+  animation-duration: 12s;
+}
+.landing-cierre-pin-3 {
+  top: 18%;
+  right: 32%;
+  width: 20px;
+  height: 20px;
+  animation-duration: 7s;
+  animation-direction: alternate-reverse;
+}
 
 @keyframes landing-subir {
-  from { transform: translateY(8px); }
-  to { transform: translateY(-14px) rotate(-6deg); }
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: translateY(-14px) rotate(-6deg);
+  }
 }
 
 /* Con scroll: la ruta se dibuja, las paradas se encienden y los bloques entran al verse */
@@ -316,12 +342,20 @@ body:has(.landing) .cabecera-interior {
     animation-timeline: scroll(root block);
   }
 
-  .landing-parada:nth-of-type(2) { animation-range: 28% 36%; }
-  .landing-parada:nth-of-type(3) { animation-range: 60% 68%; }
-  .landing-parada:nth-of-type(4) { animation-range: 92% 100%; }
+  .landing-parada:nth-of-type(2) {
+    animation-range: 28% 36%;
+  }
+  .landing-parada:nth-of-type(3) {
+    animation-range: 60% 68%;
+  }
+  .landing-parada:nth-of-type(4) {
+    animation-range: 92% 100%;
+  }
 
   .landing-mancha-1 {
-    animation: landing-flotar 16s ease-in-out infinite alternate, landing-subir-mancha linear both;
+    animation:
+      landing-flotar 16s ease-in-out infinite alternate,
+      landing-subir-mancha linear both;
     animation-timeline: auto, scroll(root block);
   }
 
@@ -334,36 +368,57 @@ body:has(.landing) .cabecera-interior {
 }
 
 @keyframes landing-dibujar {
-  to { stroke-dashoffset: 0; }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 @keyframes landing-encender {
-  to { stroke-width: 14px; }
+  to {
+    stroke-width: 14px;
+  }
 }
 
 @keyframes landing-subir-mancha {
-  to { translate: 0 -120px; }
+  to {
+    translate: 0 -120px;
+  }
 }
 
 @keyframes landing-entrar {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Estático (sin scroll animado): la ruta se ve entera */
 @media (prefers-reduced-motion: reduce) {
-  .landing-ruta-trazo { stroke-dashoffset: 0; }
-  .landing-parada { stroke-width: 14px; }
+  .landing-ruta-trazo {
+    stroke-dashoffset: 0;
+  }
+  .landing-parada {
+    stroke-width: 14px;
+  }
 }
-:root[data-movimiento="pausado"] .landing-ruta-trazo { stroke-dashoffset: 0; }
-:root[data-movimiento="pausado"] .landing-parada { stroke-width: 14px; }
+:root[data-movimiento='pausado'] .landing-ruta-trazo {
+  stroke-dashoffset: 0;
+}
+:root[data-movimiento='pausado'] .landing-parada {
+  stroke-width: 14px;
+}
 
 /* ---------- Capa expresiva ampliada: formas libres, colores extra y dibujos ---------- */
 
 /* Palabra subrayada a mano en el titular */
 .subrayado {
   padding-bottom: 0.15em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8C20 2 40 11 60 6S88 3 98 7' fill='none' stroke='%23FF5A36' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 100% 0.32em no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8C20 2 40 11 60 6S88 3 98 7' fill='none' stroke='%23FF5A36' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
+    left bottom / 100% 0.32em no-repeat;
 }
 
 /* Pegatinas alrededor de la ilustración de portada */
@@ -406,17 +461,33 @@ body:has(.landing) .cabecera-interior {
 }
 
 @keyframes landing-brillo {
-  from { transform: scale(0.6) rotate(0deg); }
-  to { transform: scale(1.1) rotate(35deg); }
+  from {
+    transform: scale(0.6) rotate(0deg);
+  }
+  to {
+    transform: scale(1.1) rotate(35deg);
+  }
 }
 
 /* Chips con un color cada uno */
-.chip-categoria:nth-child(1) { background: var(--color-melocoton); }
-.chip-categoria:nth-child(2) { background: var(--expr-lila); }
-.chip-categoria:nth-child(3) { background: var(--expr-menta); }
-.chip-categoria:nth-child(4) { background: var(--expr-cielo); }
-.chip-categoria:nth-child(5) { background: var(--expr-sol); }
-.chip-categoria:nth-child(6) { background: var(--color-crema); }
+.chip-categoria:nth-child(1) {
+  background: var(--color-melocoton);
+}
+.chip-categoria:nth-child(2) {
+  background: var(--expr-lila);
+}
+.chip-categoria:nth-child(3) {
+  background: var(--expr-menta);
+}
+.chip-categoria:nth-child(4) {
+  background: var(--expr-cielo);
+}
+.chip-categoria:nth-child(5) {
+  background: var(--expr-sol);
+}
+.chip-categoria:nth-child(6) {
+  background: var(--color-crema);
+}
 
 /* Bloques de valor: forma de icono distinta, mancha de color en la esquina y ritmo vertical irregular */
 .bloque-landing {
@@ -429,7 +500,7 @@ body:has(.landing) .cabecera-interior {
 }
 
 .bloque-landing::after {
-  content: "";
+  content: '';
   position: absolute;
   top: -36px;
   right: -36px;
@@ -439,9 +510,16 @@ body:has(.landing) .cabecera-interior {
   border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
 }
 
-.bloque-landing:nth-child(1) { --tinte: var(--color-melocoton); }
-.bloque-landing:nth-child(2) { --tinte: var(--expr-lila); margin-top: var(--espacio-24); }
-.bloque-landing:nth-child(3) { --tinte: var(--expr-menta); }
+.bloque-landing:nth-child(1) {
+  --tinte: var(--color-melocoton);
+}
+.bloque-landing:nth-child(2) {
+  --tinte: var(--expr-lila);
+  margin-top: var(--espacio-24);
+}
+.bloque-landing:nth-child(3) {
+  --tinte: var(--expr-menta);
+}
 
 .bloque-landing-icono {
   width: 56px;
@@ -449,9 +527,15 @@ body:has(.landing) .cabecera-interior {
   background: var(--tinte);
 }
 
-.bloque-landing:nth-child(1) .bloque-landing-icono { border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%; }
-.bloque-landing:nth-child(2) .bloque-landing-icono { border-radius: 40% 60% 45% 55% / 55% 45% 60% 40%; }
-.bloque-landing:nth-child(3) .bloque-landing-icono { border-radius: 50% 50% 38% 62% / 60% 42% 58% 40%; }
+.bloque-landing:nth-child(1) .bloque-landing-icono {
+  border-radius: 58% 42% 55% 45% / 50% 55% 45% 50%;
+}
+.bloque-landing:nth-child(2) .bloque-landing-icono {
+  border-radius: 40% 60% 45% 55% / 55% 45% 60% 40%;
+}
+.bloque-landing:nth-child(3) .bloque-landing-icono {
+  border-radius: 50% 50% 38% 62% / 60% 42% 58% 40%;
+}
 
 /* Cómo funciona: un dibujo por paso unidos por un camino de puntos */
 .landing-pasos ol {
@@ -478,17 +562,22 @@ body:has(.landing) .cabecera-interior {
 }
 
 .landing-pasos li:not(:last-child)::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 80px;
   right: -56px;
   width: 48px;
   height: 24px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' fill='none' stroke='%23FF5A36' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 18C14 4 30 4 42 14' stroke-dasharray='0 7'/%3E%3Cpath d='M35 7l8 7-10 3'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' fill='none' stroke='%23FF5A36' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 18C14 4 30 4 42 14' stroke-dasharray='0 7'/%3E%3Cpath d='M35 7l8 7-10 3'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
-.landing-pasos li:nth-child(2) .paso-dibujo { transform: rotate(1.5deg); }
-.landing-pasos li:nth-child(3) .paso-dibujo { transform: rotate(-1.5deg); }
+.landing-pasos li:nth-child(2) .paso-dibujo {
+  transform: rotate(1.5deg);
+}
+.landing-pasos li:nth-child(3) .paso-dibujo {
+  transform: rotate(-1.5deg);
+}
 
 /* Onda que lleva a la banda de cierre */
 .landing-onda {
@@ -506,4 +595,66 @@ body:has(.landing) .cabecera-interior {
 
 .landing-onda + .landing-cierre {
   margin-top: -1px;
+}
+
+@media (max-width: 1279.98px) {
+  .landing-mancha-1 {
+    top: -24px;
+    right: 0;
+    width: min(280px, calc(100vw - 64px));
+    height: 260px;
+  }
+
+  .landing-sticker-estrellas {
+    left: 0;
+  }
+
+  .landing-sticker-garabato,
+  .landing-sticker-sol {
+    right: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .landing {
+    width: calc(100% - 32px);
+    padding: var(--espacio-32) 0;
+  }
+
+  .landing-portada {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-24);
+  }
+
+  .landing-ilustracion {
+    max-width: 32rem;
+    margin-inline: auto;
+  }
+
+  .landing-bloques {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .landing-bloques .bloque-landing:nth-child(2) {
+    margin-top: 0;
+  }
+
+  .landing-pasos ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-24);
+  }
+
+  .landing-pasos li:not(:last-child)::after {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .landing-bloques {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-cierre-acciones {
+    flex-wrap: wrap;
+  }
 }

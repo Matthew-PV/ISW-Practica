@@ -20,9 +20,14 @@ jest.setTimeout(30000);
 
 beforeAll(async () => {
   const passwordHash = await bcrypt.hash('secreta123', 4);
-  const crear = (nombre) => prisma.usuario.create({
-    data: { nombreUsuario: `${nombre}_${sufijo}`, email: `${nombre}_${sufijo}@prueba.local`, passwordHash },
-  });
+  const crear = (nombre) =>
+    prisma.usuario.create({
+      data: {
+        nombreUsuario: `${nombre}_${sufijo}`,
+        email: `${nombre}_${sufijo}@prueba.local`,
+        passwordHash,
+      },
+    });
   ana = await crear('ana');
   beatriz = await crear('beatriz');
   ids = [ana.id, beatriz.id];
@@ -41,14 +46,17 @@ afterAll(async () => {
 
 async function agente(usuario) {
   const cliente = request.agent(app);
-  const login = await cliente.post('/api/auth/login').send({ email: usuario.email, password: 'secreta123' });
+  const login = await cliente
+    .post('/api/auth/login')
+    .send({ email: usuario.email, password: 'secreta123' });
   expect(login.status).toBe(200);
   return cliente;
 }
 
-const contarAmistades = () => prisma.amistad.count({
-  where: { solicitanteId: { in: ids }, destinatarioId: { in: ids } },
-});
+const contarAmistades = () =>
+  prisma.amistad.count({
+    where: { solicitanteId: { in: ids }, destinatarioId: { in: ids } },
+  });
 
 test('MySQL no admite una segunda relación entre la misma pareja, aunque sea en el otro sentido', async () => {
   expect(await amistadRepository.crear(ana.id, beatriz.id)).toMatchObject({ estado: 'PENDIENTE' });
@@ -72,13 +80,18 @@ test('dos solicitudes cruzadas simultáneas dejan una sola relación y ningún e
 test(`${PETICIONES} «seguir» simultáneos dejan un solo seguimiento y ningún error 500`, async () => {
   const clienteAna = await agente(ana);
 
-  const respuestas = await Promise.all(Array.from({ length: PETICIONES }, () =>
-    clienteAna.post('/api/seguimientos').send({ seguidoId: beatriz.id })));
+  const respuestas = await Promise.all(
+    Array.from({ length: PETICIONES }, () =>
+      clienteAna.post('/api/seguimientos').send({ seguidoId: beatriz.id }),
+    ),
+  );
 
   const codigos = respuestas.map((respuesta) => respuesta.status);
   expect(codigos.filter((codigo) => codigo === 201)).toHaveLength(1);
   expect(codigos.filter((codigo) => codigo === 400)).toHaveLength(PETICIONES - 1);
-  expect(await prisma.seguimiento.count({ where: { seguidorId: ana.id, seguidoId: beatriz.id } })).toBe(1);
+  expect(
+    await prisma.seguimiento.count({ where: { seguidorId: ana.id, seguidoId: beatriz.id } }),
+  ).toBe(1);
 });
 
 test('aceptar, borrar o dejar de seguir algo que ya no existe devuelve null en lugar de fallar', async () => {

@@ -8,8 +8,6 @@ const seguimientoRepository = require('../repositories/seguimientoRepository');
 const { leerId } = require('./shared/identificadores');
 const { crearError } = require('../errores');
 
-
-
 // Comprueba que la persona a seguir o dejar de seguir existe.
 async function comprobarUsuarioDestino(usuarioId) {
   leerId(usuarioId, 'del usuario');
@@ -52,4 +50,21 @@ async function dejarDeSeguir(seguidorId, seguidoId) {
   return borrado;
 }
 
-module.exports = { seguirUsuario, dejarDeSeguir };
+// CS-77: el usuario quita a una persona de sus seguidores (borra el seguimiento de ella hacia él).
+// Ella deja de aparecer en sus seguidores y él en sus seguidos.
+async function quitarSeguidor(usuarioId, seguidorId) {
+  leerId(seguidorId, 'del usuario');
+  if (usuarioId === seguidorId) {
+    throw crearError('No puedes quitarte a ti mismo de tus seguidores', 400);
+  }
+  // null: no lo seguía o otra petición lo quitó mientras tanto
+  const borrado = (await seguimientoRepository.sigueA(seguidorId, usuarioId))
+    ? await seguimientoRepository.dejarDeSeguir(seguidorId, usuarioId)
+    : null;
+  if (!borrado) {
+    throw crearError('Esta persona no te sigue', 404);
+  }
+  return borrado;
+}
+
+module.exports = { seguirUsuario, dejarDeSeguir, quitarSeguidor };

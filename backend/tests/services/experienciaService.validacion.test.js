@@ -48,61 +48,88 @@ describe('CS-49: rechazar datos incorrectos antes de consultar la ciudad', () =>
     ['momento no textual', { momentos: [false] }],
   ])('%s', async (_, cambios) => {
     await expect(validarCreacion({ ...VALIDA, ...cambios })).rejects.toMatchObject({
-      status: 400, message: expect.any(String),
+      status: 400,
+      message: expect.any(String),
     });
     expect(ciudadRepository.buscarPorId).not.toHaveBeenCalled();
   });
-
 });
 
 test('CS-49: rechaza una ciudad que no está registrada', async () => {
   ciudadRepository.buscarPorId.mockResolvedValue(null);
   await expect(validarCreacion(VALIDA)).rejects.toMatchObject({
-    status: 400, message: 'La ciudad seleccionada no existe',
+    status: 400,
+    message: 'La ciudad seleccionada no existe',
   });
   expect(ciudadRepository.buscarPorId).toHaveBeenCalledWith(1);
 });
 
 test('acepta los obligatorios sin tipo ni momento', async () => {
   await expect(validarCreacion(VALIDA)).resolves.toEqual({
-    ...VALIDA, tipo: null, momentos: [], visibilidad: 'PUBLICA',
+    ...VALIDA,
+    tipo: null,
+    momentos: [],
+    visibilidad: 'PUBLICA',
   });
 });
 
 test('acepta visibilidad válida y usa pública por defecto', async () => {
   await expect(validarCreacion({ ...VALIDA, visibilidad: 'AMIGOS' })).resolves.toEqual({
-    ...VALIDA, tipo: null, momentos: [], visibilidad: 'AMIGOS',
+    ...VALIDA,
+    tipo: null,
+    momentos: [],
+    visibilidad: 'AMIGOS',
   });
 
   await expect(validarCreacion(VALIDA)).resolves.toEqual({
-    ...VALIDA, tipo: null, momentos: [], visibilidad: 'PUBLICA',
+    ...VALIDA,
+    tipo: null,
+    momentos: [],
+    visibilidad: 'PUBLICA',
   });
 });
 
 test('rechaza una visibilidad no permitida', async () => {
   await expect(validarCreacion({ ...VALIDA, visibilidad: 'SECRETA' })).rejects.toMatchObject({
-    status: 400, message: expect.stringMatching(/visibilidad/i),
+    status: 400,
+    message: expect.stringMatching(/visibilidad/i),
   });
 });
 
 test('normaliza textos y conserva los opcionales con contenido', async () => {
-  await expect(validarCreacion({
-    ...VALIDA, titulo: '  Cafe\u0301  ', descripcion: '  Primera parada\nSegunda parada  ',
-    tipo: ' Cultura ', momentos: [' Por la tarde ', 'Verano'], id: 999,
-  })).resolves.toEqual({
-    titulo: 'Café', descripcion: 'Primera parada\nSegunda parada', ciudadId: 1,
-    tipo: 'Cultura', momentos: ['Por la tarde', 'Verano'], visibilidad: 'PUBLICA',
+  await expect(
+    validarCreacion({
+      ...VALIDA,
+      titulo: '  Cafe\u0301  ',
+      descripcion: '  Primera parada\nSegunda parada  ',
+      tipo: ' Cultura ',
+      momentos: [' Por la tarde ', 'Verano'],
+      id: 999,
+    }),
+  ).resolves.toEqual({
+    titulo: 'Café',
+    descripcion: 'Primera parada\nSegunda parada',
+    ciudadId: 1,
+    tipo: 'Cultura',
+    momentos: ['Por la tarde', 'Verano'],
+    visibilidad: 'PUBLICA',
   });
 });
 
 test('los opcionales vacíos se guardarán como ausencia de valor', async () => {
-  await expect(validarCreacion({ ...VALIDA, tipo: '   ', momentos: null }))
-    .resolves.toEqual({ ...VALIDA, tipo: null, momentos: [], visibilidad: 'PUBLICA' });
+  await expect(validarCreacion({ ...VALIDA, tipo: '   ', momentos: null })).resolves.toEqual({
+    ...VALIDA,
+    tipo: null,
+    momentos: [],
+    visibilidad: 'PUBLICA',
+  });
 });
 
 test('acepta los límites de caracteres y bytes de MySQL', async () => {
   const datos = {
-    ...VALIDA, titulo: '😀'.repeat(191), descripcion: 'a'.repeat(65535),
+    ...VALIDA,
+    titulo: '😀'.repeat(191),
+    descripcion: 'a'.repeat(65535),
     visibilidad: 'PUBLICA',
   };
   await expect(validarCreacion(datos)).resolves.toEqual({ ...datos, tipo: null, momentos: [] });
@@ -130,12 +157,21 @@ describe('CS-50: validar lugares de la experiencia', () => {
     ['la latitud no es numérica', { lugares: [{ ...lugarValido, lat: '40.4' }] }],
     ['la longitud está fuera de rango', { lugares: [{ ...lugarValido, lon: 181 }] }],
     ['la web no usa HTTP(S)', { lugares: [{ ...lugarValido, web: 'javascript:alert(1)' }] }],
-    ['la imagen no usa HTTP(S)', { lugares: [{ ...lugarValido, imagen: '//images.example/lugar.jpg' }] }],
+    [
+      'la imagen no usa HTTP(S)',
+      { lugares: [{ ...lugarValido, imagen: '//images.example/lugar.jpg' }] },
+    ],
     ['la nota supera 300 caracteres', { lugares: [{ ...lugarValido, nota: '😀'.repeat(301) }] }],
     ['hay identificadores duplicados', { lugares: [lugarValido, lugarValido] }],
-    ['hay más de 20 lugares', {
-      lugares: Array.from({ length: 21 }, (_, i) => ({ ...lugarValido, proveedorId: `demo-${i}` })),
-    }],
+    [
+      'hay más de 20 lugares',
+      {
+        lugares: Array.from({ length: 21 }, (_, i) => ({
+          ...lugarValido,
+          proveedorId: `demo-${i}`,
+        })),
+      },
+    ],
   ])('rechaza cuando %s antes de consultar la ciudad', async (_caso, cambios) => {
     await expect(validarCreacion({ ...VALIDA, ...cambios })).rejects.toMatchObject({
       status: 400,
@@ -161,7 +197,9 @@ describe('CS-50: validar lugares de la experiencia', () => {
   });
 
   test('crear con una lista vacía produce una lista validada sin lugares', async () => {
-    await expect(validarCreacion({ ...VALIDA, lugares: [] })).resolves.toMatchObject({ lugares: [] });
+    await expect(validarCreacion({ ...VALIDA, lugares: [] })).resolves.toMatchObject({
+      lugares: [],
+    });
   });
 });
 
@@ -172,8 +210,11 @@ test('un fallo de base de datos no se presenta como ciudad inexistente', async (
 });
 
 test('validarEdicion acepta visibilidad válida y rechaza valores no permitidos', async () => {
-  await expect(validarEdicion({ visibilidad: 'amigos' })).resolves.toEqual({ visibilidad: 'AMIGOS' });
+  await expect(validarEdicion({ visibilidad: 'amigos' })).resolves.toEqual({
+    visibilidad: 'AMIGOS',
+  });
   await expect(validarEdicion({ visibilidad: 'SECRETA' })).rejects.toMatchObject({
-    status: 400, message: expect.stringMatching(/visibilidad/i),
+    status: 400,
+    message: expect.stringMatching(/visibilidad/i),
   });
 });

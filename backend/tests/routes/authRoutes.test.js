@@ -6,7 +6,7 @@ const request = require('supertest');
 const bcrypt = require('bcrypt');
 const app = require('../../src/app');
 const usuarioRepository = require('../../src/repositories/usuarioRepository');
-const captchaService = require('../../src/services/captchaService');
+const turnstile = require('../../src/externos/turnstile');
 
 const DATOS_PUBLICOS = { id: 1, nombreUsuario: 'ana', email: 'ana@ejemplo.com' };
 let usuario;
@@ -42,7 +42,10 @@ describe('POST /api/auth/registro', () => {
 
   // MySQL rechaza los duplicados por los índices únicos; Prisma lo indica con el código P2002
   test('con un email ya registrado responde 400', async () => {
-    usuarioRepository.crear.mockRejectedValue({ code: 'P2002', meta: { target: 'Usuario_email_key' } });
+    usuarioRepository.crear.mockRejectedValue({
+      code: 'P2002',
+      meta: { target: 'Usuario_email_key' },
+    });
 
     const res = await request(app)
       .post('/api/auth/registro')
@@ -53,7 +56,10 @@ describe('POST /api/auth/registro', () => {
   });
 
   test('con un nombre de usuario ya en uso responde 400', async () => {
-    usuarioRepository.crear.mockRejectedValue({ code: 'P2002', meta: { target: 'Usuario_nombreUsuario_key' } });
+    usuarioRepository.crear.mockRejectedValue({
+      code: 'P2002',
+      meta: { target: 'Usuario_nombreUsuario_key' },
+    });
 
     const res = await request(app)
       .post('/api/auth/registro')
@@ -78,11 +84,14 @@ describe('POST /api/auth/registro', () => {
   });
 
   test('sin superar el CAPTCHA responde 400 y no consulta la base de datos', async () => {
-    jest.spyOn(captchaService, 'verificar').mockResolvedValue(false);
+    jest.spyOn(turnstile, 'verificar').mockResolvedValue(false);
 
-    const res = await request(app)
-      .post('/api/auth/registro')
-      .send({ nombreUsuario: 'ana', email: 'ana@ejemplo.com', password: 'Secreta123', captcha: 'malo' });
+    const res = await request(app).post('/api/auth/registro').send({
+      nombreUsuario: 'ana',
+      email: 'ana@ejemplo.com',
+      password: 'Secreta123',
+      captcha: 'malo',
+    });
 
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/robot/);
@@ -126,7 +135,9 @@ describe('POST /api/auth/login', () => {
     usuarioRepository.buscarPorEmail.mockResolvedValue(null);
     const compare = jest.spyOn(bcrypt, 'compare');
 
-    await request(app).post('/api/auth/login').send({ email: 'nadie@ejemplo.com', password: 'secreta123' });
+    await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'nadie@ejemplo.com', password: 'secreta123' });
 
     expect(compare).toHaveBeenCalledTimes(1);
   });
@@ -188,8 +199,12 @@ function idDeSesion(res) {
 describe('seguridad de la sesión', () => {
   test('iniciar sesión crea un id de sesión nuevo (evita la fijación de sesión)', async () => {
     const agente = await agenteConSesion();
-    const antes = await agente.post('/api/auth/login').send({ email: usuario.email, password: 'secreta123' });
-    const despues = await agente.post('/api/auth/login').send({ email: usuario.email, password: 'secreta123' });
+    const antes = await agente
+      .post('/api/auth/login')
+      .send({ email: usuario.email, password: 'secreta123' });
+    const despues = await agente
+      .post('/api/auth/login')
+      .send({ email: usuario.email, password: 'secreta123' });
 
     expect(idDeSesion(antes)).toBeDefined();
     expect(idDeSesion(despues)).toBeDefined();

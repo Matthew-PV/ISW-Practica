@@ -1,207 +1,155 @@
 const { test, expect } = require('@playwright/test');
-const { passwordDemo } = require('./credenciales.cjs');
+const { iniciarSesion } = require('./sesion.cjs');
 
 const baseURL = 'http://localhost:3010';
 
 test('La ciudad de un plan permite descubrir otros planes de esa ciudad', async ({ page }) => {
+  test.setTimeout(90000);
 
-    test.setTimeout(90000);
+  const prefijo = 'Ciudad E2E ' + Date.now();
 
-    const prefijo = 'Ciudad E2E ' + Date.now();
+  const tituloMadrid1 = prefijo + ' Madrid 1';
+  const tituloMadrid2 = prefijo + ' Madrid 2';
+  const tituloLisboa = prefijo + ' Lisboa';
 
-    const tituloMadrid1 = prefijo + ' Madrid 1';
-    const tituloMadrid2 = prefijo + ' Madrid 2';
-    const tituloLisboa = prefijo + ' Lisboa';
+  // 1. Iniciar sesión
 
-    // 1. Iniciar sesión
+  await iniciarSesion(page);
 
-    await page.goto(
-        baseURL + '/paginas/acceso/iniciar-sesion.html'
-    );
+  // 2. Obtener las ciudades del catálogo
 
-    await page.getByLabel('Email')
-        .fill('demo_ana@planb.local');
+  const respuestaCiudades = await page.request.get(baseURL + '/api/ciudades');
 
-    await page.getByLabel('Contraseña', { exact: true })
-        .fill(passwordDemo);
+  expect(respuestaCiudades.ok()).toBe(true);
 
-    await page.getByRole('button', {
-        name: 'Entrar',
-        exact: true
-    }).click();
+  const ciudades = await respuestaCiudades.json();
 
-    await expect(page.locator('#nombre-usuario'))
-        .toHaveText('demo_ana');
+  const madrid = ciudades.find((ciudad) => ciudad.nombre === 'Madrid');
 
-    // 2. Obtener las ciudades del catálogo
+  const lisboa = ciudades.find((ciudad) => ciudad.nombre === 'Lisbon');
 
-    const respuestaCiudades = await page.request.get(
-        baseURL + '/api/ciudades'
-    );
+  expect(madrid).toBeDefined();
+  expect(lisboa).toBeDefined();
 
-    expect(respuestaCiudades.ok()).toBe(true);
+  // 3. Función para preparar planes de prueba
 
-    const ciudades = await respuestaCiudades.json();
+  async function crearPlan(titulo, ciudadId) {
+    const respuesta = await page.request.post(baseURL + '/api/experiencias', {
+      data: {
+        titulo,
+        descripcion: 'Plan para probar la navegación por ciudades.',
+        ciudadId,
+        tipo: 'Cultura',
+        duracionMinutos: 120,
+        tarifa: 20,
+        visibilidad: 'PUBLICA',
+      },
+    });
 
-    const madrid = ciudades.find(
-        ciudad => ciudad.nombre === 'Madrid'
-    );
+    expect(respuesta.status()).toBe(201);
 
-    const lisboa = ciudades.find(
-        ciudad => ciudad.nombre === 'Lisbon'
-    );
+    return await respuesta.json();
+  }
 
-    expect(madrid).toBeDefined();
-    expect(lisboa).toBeDefined();
+  // 4. Crear dos planes de Madrid y uno de Lisboa
 
-    // 3. Función para preparar planes de prueba
+  const planMadrid1 = await crearPlan(tituloMadrid1, madrid.id);
 
-    async function crearPlan(titulo, ciudadId) {
+  await crearPlan(tituloMadrid2, madrid.id);
 
-        const respuesta = await page.request.post(
-            baseURL + '/api/experiencias',
-            {
-                data: {
-                    titulo,
-                    descripcion: 'Plan para probar la navegación por ciudades.',
-                    ciudadId,
-                    tipo: 'Cultura',
-                    duracionMinutos: 120,
-                    tarifa: 20,
-                    visibilidad: 'PUBLICA'
-                }
-            }
-        );
+  await crearPlan(tituloLisboa, lisboa.id);
 
-        expect(respuesta.status()).toBe(201);
+  // 5. Abrir el detalle del primer plan
 
-        return await respuesta.json();
+  await page.goto(baseURL + '/paginas/experiencias/experiencia.html?id=' + planMadrid1.id);
 
-    }
+  await expect(page.locator('#detalle-titulo')).toHaveText(tituloMadrid1);
 
-    // 4. Crear dos planes de Madrid y uno de Lisboa
+  // 6. Comprobar el enlace de la ciudad
 
-    const planMadrid1 = await crearPlan(
-        tituloMadrid1,
-        madrid.id
-    );
+  const enlaceCiudad = page.locator('#detalle-ciudad').getByRole('link', {
+    name: 'Madrid',
+    exact: true,
+  });
 
-    await crearPlan(
-        tituloMadrid2,
-        madrid.id
-    );
+  await expect(enlaceCiudad).toBeVisible();
 
-    await crearPlan(
-        tituloLisboa,
-        lisboa.id
-    );
+  await expect(enlaceCiudad).toHaveAttribute(
+    'href',
+    '/paginas/experiencias/explorar.html?ciudad=' + madrid.id,
+  );
 
-    // 5. Abrir el detalle del primer plan
+  // 7. Pulsar sobre Madrid
 
-    await page.goto(
-        baseURL +
-        '/paginas/experiencias/experiencia.html?id=' +
-        planMadrid1.id
-    );
+  await enlaceCiudad.click();
 
-    await expect(page.locator('#detalle-titulo'))
-        .toHaveText(tituloMadrid1);
+  await expect(page).toHaveURL(/\/paginas\/experiencias\/explorar\.html/);
 
-    // 6. Comprobar el enlace de la ciudad
+  await expect(page.locator('#titulo-explorar')).toHaveText('Planes en Madrid');
 
-    const enlaceCiudad = page.locator('#detalle-ciudad')
-        .getByRole('link', {
-            name: 'Madrid',
-            exact: true
-        });
+  await expect(page.locator('#filtro-ciudad')).toHaveValue(String(madrid.id));
 
-    await expect(enlaceCiudad).toBeVisible();
+  // 8. Comprobar los planes encontrados
 
-    await expect(enlaceCiudad).toHaveAttribute(
-        'href',
-        '/paginas/experiencias/explorar.html?ciudad=' +
-        madrid.id
-    );
+  const tarjetas = page.locator('#resultados .tarjeta-plan');
 
-    // 7. Pulsar sobre Madrid
+  await expect(
+    tarjetas.filter({
+      hasText: tituloMadrid1,
+    }),
+  ).toBeVisible();
 
-    await enlaceCiudad.click();
+  await expect(
+    tarjetas.filter({
+      hasText: tituloMadrid2,
+    }),
+  ).toBeVisible();
 
-    await expect(page).toHaveURL(
-        /\/paginas\/experiencias\/explorar\.html/
-    );
+  await expect(
+    tarjetas.filter({
+      hasText: tituloLisboa,
+    }),
+  ).toHaveCount(0);
 
-    await expect(page.locator('#titulo-explorar'))
-        .toHaveText('Planes en Madrid');
+  // 9. Verificar que todas las tarjetas son de Madrid
 
-    await expect(page.locator('#filtro-ciudad'))
-        .toHaveValue(String(madrid.id));
+  const subtitulos = await tarjetas.locator('.card-subtitle').allTextContents();
 
-    // 8. Comprobar los planes encontrados
+  expect(subtitulos.length).toBeGreaterThanOrEqual(2);
 
-    const tarjetas = page.locator(
-        '#resultados .tarjeta-plan'
-    );
+  for (const subtitulo of subtitulos) {
+    expect(subtitulo.split(' · ')[0]).toBe('Madrid');
+  }
 
-    await expect(tarjetas.filter({
-        hasText: tituloMadrid1
-    })).toBeVisible();
+  // 10. Comprobar que el filtro persiste al recargar
 
-    await expect(tarjetas.filter({
-        hasText: tituloMadrid2
-    })).toBeVisible();
+  await page.reload();
 
-    await expect(tarjetas.filter({
-        hasText: tituloLisboa
-    })).toHaveCount(0);
+  await expect(page.locator('#titulo-explorar')).toHaveText('Planes en Madrid');
 
-    // 9. Verificar que todas las tarjetas son de Madrid
+  await expect(page.locator('#filtro-ciudad')).toHaveValue(String(madrid.id));
 
-    const subtitulos = await tarjetas
-        .locator('.card-subtitle')
-        .allTextContents();
+  await expect(
+    tarjetas.filter({
+      hasText: tituloMadrid2,
+    }),
+  ).toBeVisible();
 
-    expect(subtitulos.length).toBeGreaterThanOrEqual(2);
+  // 11. Limpiar el filtro de ciudad
 
-    for (const subtitulo of subtitulos) {
+  await page.locator('#limpiar-filtros').click();
 
-        expect(subtitulo.split(' · ')[0])
-            .toBe('Madrid');
+  await expect(page.locator('#titulo-explorar')).toHaveText('Explorar');
 
-    }
+  await expect(page.locator('#filtro-ciudad')).toHaveValue('');
 
-    // 10. Comprobar que el filtro persiste al recargar
+  // Ahora también debe aparecer el plan de Lisboa
 
-    await page.reload();
+  await expect(
+    tarjetas.filter({
+      hasText: tituloLisboa,
+    }),
+  ).toBeVisible();
 
-    await expect(page.locator('#titulo-explorar'))
-        .toHaveText('Planes en Madrid');
-
-    await expect(page.locator('#filtro-ciudad'))
-        .toHaveValue(String(madrid.id));
-
-    await expect(tarjetas.filter({
-        hasText: tituloMadrid2
-    })).toBeVisible();
-
-    // 11. Limpiar el filtro de ciudad
-
-    await page.locator('#limpiar-filtros').click();
-
-    await expect(page.locator('#titulo-explorar'))
-        .toHaveText('Explorar');
-
-    await expect(page.locator('#filtro-ciudad'))
-        .toHaveValue('');
-
-    // Ahora también debe aparecer el plan de Lisboa
-
-    await expect(tarjetas.filter({
-        hasText: tituloLisboa
-    })).toBeVisible();
-
-    expect(
-        new URL(page.url()).searchParams.has('ciudad')
-    ).toBe(false);
-
+  expect(new URL(page.url()).searchParams.has('ciudad')).toBe(false);
 });
